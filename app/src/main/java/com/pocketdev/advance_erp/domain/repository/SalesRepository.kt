@@ -229,6 +229,7 @@ interface SalesRepository {
 
     // Customer
     suspend fun getCustomerSummary(customerId: String): CustomerSummary?
+    suspend fun getCustomerHistoricalItemPrices(customerId: String): List<com.pocketdev.advance_erp.core.engine.CustomerHistoricalSaleRecord> = emptyList()
     suspend fun searchCustomers(query: String): List<Customer>
 
     // Payments

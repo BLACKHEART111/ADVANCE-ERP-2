@@ -512,6 +512,8 @@ fun SalesScreen(
             variantImages = uiState.variantImages,
             userRole = uiState.userRole,
             customerSummary = uiState.selectedCustomerSummary,
+            customerPriceHistory = uiState.selectedCustomerPriceHistory,
+            priceHistoryCustomerId = uiState.selectedCustomerIdForPrices,
             isBangla = isBangla,
             editContext = editCtx,
             onDismiss = { viewModel.clearEditingInvoice() },
@@ -552,6 +554,8 @@ fun SalesScreen(
             variantImages = uiState.variantImages,
             userRole = uiState.userRole,
             customerSummary = uiState.selectedCustomerSummary,
+            customerPriceHistory = uiState.selectedCustomerPriceHistory,
+            priceHistoryCustomerId = uiState.selectedCustomerIdForPrices,
             isBangla = isBangla,
             onDismiss = { showCreateInvoiceDialog = false },
             onCustomerSelected = { custId ->

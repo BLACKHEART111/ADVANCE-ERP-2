@@ -16,6 +16,17 @@ data class SalesInvoiceWithItems(
     val items: List<SalesInvoiceItem>
 )
 
+data class CustomerItemPriceHistoryRow(
+    val invoiceId: String,
+    val invoiceNumber: String,
+    val invoiceDate: Long,
+    val createdAt: Long,
+    val productId: String,
+    val variantId: String?,
+    val unitPriceMinor: Long,
+    val quantity: Int
+)
+
 @Dao
 interface SalesDao {
 
@@ -111,6 +122,25 @@ interface SalesDao {
 
     @Query("SELECT COUNT(*) FROM sales_invoices WHERE customerId = :customerId")
     suspend fun getInvoiceCountForCustomer(customerId: String): Int
+
+    @Query("""
+        SELECT
+            inv.id AS invoiceId,
+            inv.invoiceNumber AS invoiceNumber,
+            inv.invoiceDate AS invoiceDate,
+            inv.createdAt AS createdAt,
+            itm.productId AS productId,
+            itm.variantId AS variantId,
+            itm.unitPriceMinor AS unitPriceMinor,
+            itm.quantity AS quantity
+        FROM sales_invoice_items itm
+        INNER JOIN sales_invoices inv ON inv.id = itm.invoiceId
+        WHERE inv.customerId = :customerId
+          AND inv.isPosted = 1
+          AND inv.status != 'CANCELLED'
+        ORDER BY inv.invoiceDate DESC, inv.createdAt DESC
+    """)
+    suspend fun getCustomerPostedItemPriceHistory(customerId: String): List<CustomerItemPriceHistoryRow>
 
     @Query("UPDATE sales_invoices SET validUntilDate = :validUntilDate, scheduledDeliveryInfo = :scheduledDeliveryInfo, updatedAt = :updatedAt WHERE id = :invoiceId")
     suspend fun updateDocumentCommunicationMetadata(

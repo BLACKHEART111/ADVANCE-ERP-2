@@ -44,6 +44,10 @@ import com.pocketdev.advance_erp.core.designsystem.PosTerminalIcon
 import com.pocketdev.advance_erp.core.designsystem.PrimaryPurple
 import com.pocketdev.advance_erp.core.designsystem.SecondaryTeal
 import com.pocketdev.advance_erp.core.designsystem.TextMuted
+import com.pocketdev.advance_erp.core.engine.CustomerLastPriceResolver
+import com.pocketdev.advance_erp.core.engine.ResolvedCustomerItemPrice
+import com.pocketdev.advance_erp.core.engine.ResolvedPriceSource
+import com.pocketdev.advance_erp.core.engine.SalesInvoiceCalculator
 import com.pocketdev.advance_erp.core.util.Formatters
 import com.pocketdev.advance_erp.core.util.firstInStockVariant
 import com.pocketdev.advance_erp.core.util.resolveUnitCostMinorForSale
@@ -65,7 +69,8 @@ data class PosCartItem(
     val variant: ProductVariant? = null,
     var quantity: Int = 1,
     var unitPriceMinor: Long,
-    var discountMinor: Long = 0L
+    var discountMinor: Long = 0L,
+    val isPriceManuallyEdited: Boolean = false
 ) {
     val lineGrossMinor: Long get() = quantity * unitPriceMinor
     val lineTotalMinor: Long get() = (lineGrossMinor - discountMinor).coerceAtLeast(0L)
@@ -133,6 +138,52 @@ fun PosDialog(
 
     val variantsByProduct = remember(variants) { variants.groupBy { it.productId } }
 
+    LaunchedEffect(selectedCustomer?.id) {
+        salesViewModel.loadCustomerSummary(selectedCustomer?.id.orEmpty())
+    }
+
+    val activePosCustomerHistory = remember(
+        selectedCustomer?.id,
+        posUiState.selectedCustomerIdForPrices,
+        posUiState.selectedCustomerPriceHistory
+    ) {
+        val custId = selectedCustomer?.id
+        if (!custId.isNullOrBlank() && posUiState.selectedCustomerIdForPrices == custId) {
+            posUiState.selectedCustomerPriceHistory
+        } else {
+            emptyList()
+        }
+    }
+
+    fun resolvePosPriceInfo(prod: Product, variant: ProductVariant?): ResolvedCustomerItemPrice {
+        return CustomerLastPriceResolver.resolvePrice(
+            customer = selectedCustomer,
+            product = prod,
+            selectedVariant = variant,
+            allVariantsOfProduct = variantsByProduct[prod.id].orEmpty(),
+            historyRecords = activePosCustomerHistory
+        )
+    }
+
+    fun defaultPosPriceMinor(prod: Product, variant: ProductVariant?): Long {
+        val resolved = resolvePosPriceInfo(prod, variant)
+        if (resolved.isFromCustomerHistory) return resolved.unitPriceMinor
+        val basePrice = resolved.catalogPriceMinor
+        return if (isWholesale) (basePrice * 90L) / 100L else basePrice
+    }
+
+    LaunchedEffect(selectedCustomer?.id, posUiState.selectedCustomerIdForPrices, posUiState.selectedCustomerPriceHistory) {
+        val custId = selectedCustomer?.id
+        val ready = custId.isNullOrBlank() || posUiState.selectedCustomerIdForPrices == custId
+        if (!ready) return@LaunchedEffect
+        for (i in cartItems.indices) {
+            val item = cartItems[i]
+            if (!item.isPriceManuallyEdited) {
+                cartItems[i] = item.copy(unitPriceMinor = defaultPosPriceMinor(item.product, item.variant))
+            }
+        }
+    }
+
     fun addOrIncrementBarcode(rawCode: String) {
         checkoutError = null
         val code = rawCode.trim()
@@ -156,9 +207,8 @@ fun PosDialog(
                     val idx = cartItems.indexOf(existing)
                     cartItems[idx] = existing.copy(quantity = existing.quantity + 1)
                 } else {
-                    val basePrice = matchedVariant.variantPriceMinor
-                    val price = if (isWholesale) (basePrice * 90L) / 100L else basePrice
-                    cartItems.add(PosCartItem(prod, matchedVariant, 1, price))
+                    val price = defaultPosPriceMinor(prod, matchedVariant)
+                    cartItems.add(PosCartItem(prod, matchedVariant, 1, price, isPriceManuallyEdited = false))
                 }
                 barcodeInput = ""
                 return
@@ -183,9 +233,8 @@ fun PosDialog(
                     val idx = cartItems.indexOf(existing)
                     cartItems[idx] = existing.copy(quantity = existing.quantity + 1)
                 } else {
-                    val basePrice = inStockVariant.variantPriceMinor
-                    val price = if (isWholesale) (basePrice * 90L) / 100L else basePrice
-                    cartItems.add(PosCartItem(matchedProduct, inStockVariant, 1, price))
+                    val price = defaultPosPriceMinor(matchedProduct, inStockVariant)
+                    cartItems.add(PosCartItem(matchedProduct, inStockVariant, 1, price, isPriceManuallyEdited = false))
                 }
                 barcodeInput = ""
                 return
@@ -199,9 +248,8 @@ fun PosDialog(
                 val idx = cartItems.indexOf(existing)
                 cartItems[idx] = existing.copy(quantity = existing.quantity + 1)
             } else {
-                val basePrice = matchedProduct.sellingPriceMinor
-                val price = if (isWholesale) (basePrice * 90L) / 100L else basePrice
-                cartItems.add(PosCartItem(matchedProduct, null, 1, price))
+                val price = defaultPosPriceMinor(matchedProduct, null)
+                cartItems.add(PosCartItem(matchedProduct, null, 1, price, isPriceManuallyEdited = false))
             }
             barcodeInput = ""
         }
@@ -264,8 +312,9 @@ fun PosDialog(
                             isWholesale = !isWholesale
                             for (i in cartItems.indices) {
                                 val item = cartItems[i]
-                                val basePrice = item.variant?.variantPriceMinor ?: item.product.sellingPriceMinor
-                                cartItems[i] = item.copy(unitPriceMinor = if (isWholesale) (basePrice * 90L) / 100L else basePrice)
+                                if (!item.isPriceManuallyEdited) {
+                                    cartItems[i] = item.copy(unitPriceMinor = defaultPosPriceMinor(item.product, item.variant))
+                                }
                             }
                         },
                         label = { Text(if (isWholesale) "পাইকারি" else "খুচরা", maxLines = 1) }
@@ -374,14 +423,25 @@ fun PosDialog(
                                 maxLines = 1,
                                 color = if (isProdInStock) Color.Unspecified else washedColor
                             )
+                            val previewVariant = if (pVars.isNotEmpty()) {
+                                firstInStockVariant(stockBalances, selectedWarehouse?.id.orEmpty(), p.id, pVars)
+                            } else null
+                            val resolvedSugPrice = resolvePosPriceInfo(p, previewVariant)
                             Text(
-                                text = if (isProdInStock) {
-                                    "৳${Formatters.formatMinorUnit(p.sellingPriceMinor)} • স্টক: $prodStock"
-                                } else {
-                                    "স্টক নেই"
+                                text = when {
+                                    !isProdInStock -> "স্টক নেই"
+                                    resolvedSugPrice.isFromCustomerHistory ->
+                                        "পূর্বের: ৳${Formatters.formatMinorUnit(resolvedSugPrice.unitPriceMinor)} • ক্যাটালগ: ৳${Formatters.formatMinorUnit(resolvedSugPrice.catalogPriceMinor)} • স্টক: $prodStock"
+                                    else ->
+                                        "৳${Formatters.formatMinorUnit(resolvedSugPrice.catalogPriceMinor)} • স্টক: $prodStock"
                                 },
+                                style = MaterialTheme.typography.bodySmall,
                                 fontWeight = if (isProdInStock) FontWeight.SemiBold else FontWeight.Normal,
-                                color = if (isProdInStock) Color.Unspecified else washedColor
+                                color = when {
+                                    !isProdInStock -> washedColor
+                                    resolvedSugPrice.isFromCustomerHistory -> PrimaryPurple
+                                    else -> Color.Unspecified
+                                }
                             )
                         }
                     }
@@ -436,7 +496,17 @@ fun PosDialog(
                                             if (idx >= 0) cartItems[idx] = item.copy(quantity = item.quantity + 1)
                                         }, modifier = Modifier.size(32.dp)) { Icon(Icons.Outlined.Add, contentDescription = "Increase") }
                                         // Editable unit price
-                                        var priceText by remember(item.product.id, item.variant?.id) { mutableStateOf(Formatters.formatMinorUnit(item.unitPriceMinor).replace(",", "")) }
+                                        var priceText by remember(item.product.id, item.variant?.id) {
+                                            mutableStateOf(SalesInvoiceCalculator.formatMajorEditable(item.unitPriceMinor))
+                                        }
+                                        LaunchedEffect(item.unitPriceMinor) {
+                                            val parsedFieldMinor = Formatters.normalizeAsciiNumberInput(priceText)
+                                                .toDoubleOrNull()
+                                                ?.let { Math.round(it * 100) }
+                                            if (parsedFieldMinor != item.unitPriceMinor) {
+                                                priceText = SalesInvoiceCalculator.formatMajorEditable(item.unitPriceMinor)
+                                            }
+                                        }
                                         OutlinedTextField(
                                             value = priceText,
                                             onValueChange = { t ->
@@ -444,7 +514,13 @@ fun PosDialog(
                                                 priceText = t
                                                 val v = Formatters.normalizeAsciiNumberInput(t).toDoubleOrNull()
                                                 val idx = cartItems.indexOf(item)
-                                                if (idx >= 0 && v != null && v >= 0) cartItems[idx] = item.copy(unitPriceMinor = Math.round(v * 100))
+                                                if (idx >= 0) {
+                                                    val newMinor = if (v != null && v >= 0) Math.round(v * 100) else cartItems[idx].unitPriceMinor
+                                                    cartItems[idx] = cartItems[idx].copy(
+                                                        unitPriceMinor = newMinor,
+                                                        isPriceManuallyEdited = true
+                                                    )
+                                                }
                                             },
                                             label = { Text("Price ৳") }, singleLine = true,
                                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -453,15 +529,99 @@ fun PosDialog(
                                     }
                                     Text("Line total: ৳${Formatters.formatMinorUnit(item.lineTotalMinor)}", fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.End))
 
+                                    val posResolvedPrice = resolvePosPriceInfo(item.product, item.variant)
+                                    val posUnitCostMinor = resolveUnitCostMinorForSale(
+                                        layers = costLayers,
+                                        productId = item.product.id,
+                                        variantId = item.variant?.id,
+                                        warehouseId = selectedWarehouse?.id,
+                                        variantCostMinor = item.variant?.variantCostMinor,
+                                        productPurchasePriceMinor = item.product.purchasePriceMinor
+                                    )
+                                    if (posResolvedPrice.isFromCustomerHistory) {
+                                        val isAtLastRate = item.unitPriceMinor == posResolvedPrice.unitPriceMinor
+                                        val catalogRateMinor = if (isWholesale) (posResolvedPrice.catalogPriceMinor * 90L) / 100L else posResolvedPrice.catalogPriceMinor
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .background(PrimaryPurple.copy(alpha = 0.08f), RoundedCornerShape(6.dp))
+                                                .padding(horizontal = 8.dp, vertical = 4.dp),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text(
+                                                text = if (isAtLastRate) {
+                                                    val srcTag = if (posResolvedPrice.source == ResolvedPriceSource.CUSTOMER_SAME_PRODUCT_VARIANT) "একই পণ্য • " else ""
+                                                    "${srcTag}পূর্বের দর • ক্যাটালগ: ৳${Formatters.formatMinorUnit(catalogRateMinor)}"
+                                                } else {
+                                                    "পূর্বের দর: ৳${Formatters.formatMinorUnit(posResolvedPrice.unitPriceMinor)}"
+                                                },
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = PrimaryPurple,
+                                                modifier = Modifier.weight(1f)
+                                            )
+                                            if (!isAtLastRate) {
+                                                Text(
+                                                    text = "পূর্বের দর বসান",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = PrimaryPurple,
+                                                    modifier = Modifier
+                                                        .clickable {
+                                                            val idx = cartItems.indexOf(item)
+                                                            if (idx >= 0) {
+                                                                cartItems[idx] = cartItems[idx].copy(
+                                                                    unitPriceMinor = posResolvedPrice.unitPriceMinor,
+                                                                    isPriceManuallyEdited = false
+                                                                )
+                                                            }
+                                                        }
+                                                        .padding(horizontal = 4.dp, vertical = 2.dp)
+                                                )
+                                            } else if (item.unitPriceMinor != catalogRateMinor) {
+                                                Text(
+                                                    text = "ক্যাটালগ দর",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = PrimaryPurple,
+                                                    modifier = Modifier
+                                                        .clickable {
+                                                            val idx = cartItems.indexOf(item)
+                                                            if (idx >= 0) {
+                                                                cartItems[idx] = cartItems[idx].copy(
+                                                                    unitPriceMinor = catalogRateMinor,
+                                                                    isPriceManuallyEdited = true
+                                                                )
+                                                            }
+                                                        }
+                                                        .padding(horizontal = 4.dp, vertical = 2.dp)
+                                                )
+                                            }
+                                        }
+                                    }
+
+                                    if (CustomerLastPriceResolver.isBelowUnitCost(item.unitPriceMinor, posUnitCostMinor)) {
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .background(StatusErrorContainer, RoundedCornerShape(6.dp))
+                                                .padding(horizontal = 8.dp, vertical = 4.dp)
+                                        ) {
+                                            Text(
+                                                text = if (showCostAndProfit && canViewPosCost) {
+                                                    "⚠️ সতর্কতা: বিক্রয় দর (৳${Formatters.formatMinorUnit(item.unitPriceMinor)}) বর্তমান কেনা খরচের (৳${Formatters.formatMinorUnit(posUnitCostMinor)}) চেয়ে কম!"
+                                                } else {
+                                                    "⚠️ সতর্কতা: এই বিক্রয় দর বর্তমান কেনা খরচের চেয়ে কম!"
+                                                },
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = StatusError
+                                            )
+                                        }
+                                    }
+
                                     if (showCostAndProfit && (canViewPosCost || canViewPosProfit)) {
-                                        val unitCostMinor = resolveUnitCostMinorForSale(
-                                            layers = costLayers,
-                                            productId = item.product.id,
-                                            variantId = item.variant?.id,
-                                            warehouseId = selectedWarehouse?.id,
-                                            variantCostMinor = item.variant?.variantCostMinor,
-                                            productPurchasePriceMinor = item.product.purchasePriceMinor
-                                        )
+                                        val unitCostMinor = posUnitCostMinor
                                         val lineCostMinor = unitCostMinor * item.quantity
                                         val lineProfitMinor = item.lineTotalMinor - lineCostMinor
                                         val profitColor = if (lineProfitMinor >= 0) StatusSuccess else StatusError

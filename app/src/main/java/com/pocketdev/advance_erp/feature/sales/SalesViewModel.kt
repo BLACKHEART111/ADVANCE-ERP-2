@@ -70,6 +70,8 @@ data class SalesUiState(
     val returns: List<SalesReturn> = emptyList(),
     val liquidAccounts: List<ChartOfAccount> = emptyList(),
     val selectedCustomerSummary: CustomerSummary? = null,
+    val selectedCustomerPriceHistory: List<com.pocketdev.advance_erp.core.engine.CustomerHistoricalSaleRecord> = emptyList(),
+    val selectedCustomerIdForPrices: String? = null,
     val selectedInvoice: SalesInvoice? = null,
     val selectedInvoiceItems: List<SalesInvoiceItem> = emptyList(),
     val selectedInvoiceAllocations: List<PaymentAllocation> = emptyList(),
@@ -287,8 +289,27 @@ class SalesViewModel @Inject constructor(
 
     fun loadCustomerSummary(customerId: String) {
         viewModelScope.launch {
+            if (customerId.isBlank()) {
+                _uiState.update {
+                    it.copy(
+                        selectedCustomerSummary = null,
+                        selectedCustomerPriceHistory = emptyList(),
+                        selectedCustomerIdForPrices = null
+                    )
+                }
+                return@launch
+            }
             val summary = salesRepository.getCustomerSummary(customerId)
-            _uiState.update { it.copy(selectedCustomerSummary = summary) }
+            val priceHistory = runCatching {
+                salesRepository.getCustomerHistoricalItemPrices(customerId)
+            }.getOrDefault(emptyList())
+            _uiState.update {
+                it.copy(
+                    selectedCustomerSummary = summary,
+                    selectedCustomerPriceHistory = priceHistory,
+                    selectedCustomerIdForPrices = customerId
+                )
+            }
         }
     }
 
@@ -378,6 +399,7 @@ class SalesViewModel @Inject constructor(
                     )
                 }
                 loadDefaultReport()
+                _uiState.value.selectedCustomerIdForPrices?.takeIf { it.isNotBlank() }?.let { loadCustomerSummary(it) }
                 onSuccess()
             }.onFailure { err ->
                 val message = err.message ?: "Failed to confirm sale"
@@ -402,6 +424,7 @@ class SalesViewModel @Inject constructor(
                     selectInvoice(updated)
                 }
                 loadDefaultReport()
+                _uiState.value.selectedCustomerIdForPrices?.takeIf { it.isNotBlank() }?.let { loadCustomerSummary(it) }
                 onSuccess()
             }.onFailure { err ->
                 _uiState.update { it.copy(userMessage = "Post failed: ${err.message}") }
@@ -727,6 +750,7 @@ class SalesViewModel @Inject constructor(
                     selectInvoice(refreshed)
                 }
                 loadDefaultReport()
+                _uiState.value.selectedCustomerIdForPrices?.takeIf { it.isNotBlank() }?.let { loadCustomerSummary(it) }
                 onSuccess()
             }.onFailure { err ->
                 _uiState.update {

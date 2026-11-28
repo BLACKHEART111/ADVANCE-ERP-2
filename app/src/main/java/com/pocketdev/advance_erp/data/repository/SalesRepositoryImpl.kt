@@ -2367,6 +2367,22 @@ class SalesRepositoryImpl @Inject constructor(
         )
     }
 
+    override suspend fun getCustomerHistoricalItemPrices(customerId: String): List<com.pocketdev.advance_erp.core.engine.CustomerHistoricalSaleRecord> {
+        if (customerId.isBlank()) return emptyList()
+        return salesDao.getCustomerPostedItemPriceHistory(customerId).map { row ->
+            com.pocketdev.advance_erp.core.engine.CustomerHistoricalSaleRecord(
+                invoiceId = row.invoiceId,
+                invoiceNumber = row.invoiceNumber,
+                invoiceDate = row.invoiceDate,
+                createdAt = row.createdAt,
+                productId = row.productId,
+                variantId = row.variantId,
+                unitPriceMinor = row.unitPriceMinor,
+                quantity = row.quantity
+            )
+        }
+    }
+
     override suspend fun searchCustomers(query: String): List<Customer> {
         return customerDao.searchCustomersSync(query)
     }

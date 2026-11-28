@@ -535,6 +535,26 @@ Preserved Room DB schema v16 unchanged; all new PO metadata lives in `PurchaseOr
    - `/root/android-sdk/build-tools/36.0.0/apksigner verify --print-certs app/build/outputs/apk/debug/app-debug.apk` -> SHA-256 `70a28cffe1b6c502cd5847dc8c3afed59d931a4ecc975a747fd81d82fbfa8d43`.
    - `adb -s emulator-5554 install -r app/build/outputs/apk/debug/app-debug.apk` -> `Success`, `firstInstallTime=2026-11-22 02:39:36` preserved (`lastUpdateTime=2026-11-28 16:55:45`), cold launch `MainActivity` `Status: ok` (`TotalTime: 796`, `PID=7105`), zero app-process exceptions in `logcat`.
 
+## Customer-Specific Last Selling Price Checkpoint (2026-11-28)
+
+Preserved Room DB schema v16 unchanged by querying existing posted non-cancelled `sales_invoices` + `sales_invoice_items` records:
+
+1. **Pure-JVM Resolver (`CustomerLastPriceResolver.kt`)**:
+   - Excludes Walk-in / synthetic `"0000000000"` cash customers (`isWalkInCustomer`) and optionally `excludeInvoiceId` during invoice editing.
+   - Resolution priority: (1) customer's newest posted sale for the exact `(productId, variantId)` -> (2) customer's newest posted sale for another variant of the same product sharing identical catalog `variantPriceMinor` -> (3) catalog `variantPriceMinor ?: sellingPriceMinor`.
+   - Includes `isBelowUnitCost(unitPriceMinor, unitCostMinor)` helper for FIFO cost warning.
+2. **DAO, Repository & ViewModel**:
+   - Added `CustomerItemPriceHistoryRow` & `getCustomerPostedItemPriceHistory` join query in `SalesDao.kt`, `getCustomerHistoricalItemPrices` in `SalesRepository.kt` / `SalesRepositoryImpl.kt`, and `selectedCustomerPriceHistory` / `selectedCustomerIdForPrices` state + automatic post/edit refresh in `SalesViewModel.kt`.
+3. **Sales Invoice, Product Picker & Quick POS UI**:
+   - `CreateInvoiceDialog.kt` & `SalesScreen.kt`: tracks `ItemDraftState.isPriceManuallyEdited` (initialized `true` for preloaded edit rows and `false` for newly added items), auto-fills customer historical rates across initial item, product picker, barcode scan, variant switch, and live customer switches while keeping manual edits intact; adds `"পূর্বের দর"` / `"Use Last"` <-> `"ক্যাটালগ দর"` / `"Use Catalog"` 1-tap toggle badge and below-FIFO-cost warning (hiding numeric cost when cost visibility is locked).
+   - `SalesProductVariantPickerDialog` (`SalesInvoiceDesignComponents.kt`): previews customer's historical rate beside catalog price on single products and variants.
+   - `PosDialog.kt`: loads selected customer price history, auto-populates non-manual cart/search/barcode rates (without affecting walk-in customers or manual overrides), shows customer rate reset strip and below-FIFO-cost warning respecting cost visibility.
+4. **Verification (2026-11-28)**:
+   - Added `CustomerLastSellingPriceTest.kt` covering exact match, same-product equal-catalog-price fallback, different catalog tier fallback, Walk-in exclusion, edit-invoice exclusion, and below-cost guard.
+   - `:app:testDebugUnitTest :app:assembleDebug :app:compileDebugAndroidTestKotlin` -> `BUILD SUCCESSFUL`, `UNIT_SUMMARY files=96 tests=528 fail=0 err=0 skip=0`.
+   - `/root/android-sdk/build-tools/36.0.0/apksigner verify --print-certs app/build/outputs/apk/debug/app-debug.apk` -> SHA-256 `70a28cffe1b6c502cd5847dc8c3afed59d931a4ecc975a747fd81d82fbfa8d43`.
+   - `adb -s emulator-5554 install -r app/build/outputs/apk/debug/app-debug.apk` -> `Success`, `firstInstallTime=2026-11-22 02:39:36` preserved (`lastUpdateTime=2026-11-28 17:49:31`), cold launch `MainActivity` `Status: ok` (`TotalTime: 715`, `PID=11999`), zero app-process exceptions in `logcat`.
+
 ## User message to resume after reinstall
 
 > ADVANCE-ERP-2 repo-এর main branch নাও। প্রথমে AGENTS.md ও WORK_IN_PROGRESS.md পড়ো। Premium UI checkpoint থেকে বাকি implementation চালিয়ে যাও; নতুন করে redesign শুরু কোরো না। আগে build ও regression tests ঠিক করো, তারপর বাকি UI/logic audit শেষ করো।

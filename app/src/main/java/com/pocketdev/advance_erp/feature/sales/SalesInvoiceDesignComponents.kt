@@ -1589,6 +1589,7 @@ internal fun SalesProductVariantPickerDialog(
     productImages: Map<String, String>,
     variantImages: Map<String, String>,
     committedQtyBySelection: Map<Pair<String, String?>, Int> = emptyMap(),
+    resolveCustomerPrice: ((Product, ProductVariant?) -> com.pocketdev.advance_erp.core.engine.ResolvedCustomerItemPrice)? = null,
     isBangla: Boolean,
     palette: SalesInvoicePalette,
     onDismiss: () -> Unit,
@@ -1722,11 +1723,25 @@ internal fun SalesProductVariantPickerDialog(
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
-                                        Text(
-                                            text = "${prod.baseSku} • Price: ৳${Formatters.formatMinorUnit(prod.sellingPriceMinor)}",
-                                            fontSize = 11.5.sp,
-                                            color = palette.textSecondary
-                                        )
+                                        val singleResolvedPrice = if (prodVars.isEmpty()) resolveCustomerPrice?.invoke(prod, null) else null
+                                        if (singleResolvedPrice?.isFromCustomerHistory == true) {
+                                            Text(
+                                                text = if (isBangla) {
+                                                    "${prod.baseSku} • পূর্বের: ৳${Formatters.formatMinorUnit(singleResolvedPrice.unitPriceMinor)} • ক্যাটালগ: ৳${Formatters.formatMinorUnit(singleResolvedPrice.catalogPriceMinor)}"
+                                                } else {
+                                                    "${prod.baseSku} • Last: ৳${Formatters.formatMinorUnit(singleResolvedPrice.unitPriceMinor)} • Cat: ৳${Formatters.formatMinorUnit(singleResolvedPrice.catalogPriceMinor)}"
+                                                },
+                                                fontSize = 11.sp,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = palette.primaryPurple
+                                            )
+                                        } else {
+                                            Text(
+                                                text = "${prod.baseSku} • Price: ৳${Formatters.formatMinorUnit(prod.sellingPriceMinor)}",
+                                                fontSize = 11.5.sp,
+                                                color = palette.textSecondary
+                                            )
+                                        }
                                     }
                                     Surface(
                                         shape = RoundedCornerShape(8.dp),
@@ -1783,11 +1798,25 @@ internal fun SalesProductVariantPickerDialog(
                                                             fontWeight = FontWeight.Bold,
                                                             color = if (varInStock) palette.textPrimary else palette.textMuted
                                                         )
-                                                        Text(
-                                                            text = "${variant.sku} • ৳${Formatters.formatMinorUnit(variant.variantPriceMinor)}",
-                                                            fontSize = 11.sp,
-                                                            color = palette.textSecondary
-                                                        )
+                                                        val resolvedVarPrice = resolveCustomerPrice?.invoke(prod, variant)
+                                                        if (resolvedVarPrice?.isFromCustomerHistory == true) {
+                                                            Text(
+                                                                text = if (isBangla) {
+                                                                    "${variant.sku} • পূর্বের: ৳${Formatters.formatMinorUnit(resolvedVarPrice.unitPriceMinor)} • ক্যাটালগ: ৳${Formatters.formatMinorUnit(resolvedVarPrice.catalogPriceMinor)}"
+                                                                } else {
+                                                                    "${variant.sku} • Last: ৳${Formatters.formatMinorUnit(resolvedVarPrice.unitPriceMinor)} • Cat: ৳${Formatters.formatMinorUnit(resolvedVarPrice.catalogPriceMinor)}"
+                                                                },
+                                                                fontSize = 10.8.sp,
+                                                                fontWeight = FontWeight.SemiBold,
+                                                                color = palette.primaryPurple
+                                                            )
+                                                        } else {
+                                                            Text(
+                                                                text = "${variant.sku} • ৳${Formatters.formatMinorUnit(variant.variantPriceMinor)}",
+                                                                fontSize = 11.sp,
+                                                                color = palette.textSecondary
+                                                            )
+                                                        }
                                                     }
                                                     Text(
                                                         text = if (varInStock) {

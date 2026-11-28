@@ -79,7 +79,11 @@ import com.pocketdev.advance_erp.core.designsystem.ERPFullScreenEditor
 import com.pocketdev.advance_erp.core.designsystem.LocalIsDarkTheme
 import com.pocketdev.advance_erp.core.designsystem.StatusError
 import com.pocketdev.advance_erp.core.designsystem.TextSecondary
+import com.pocketdev.advance_erp.core.engine.CustomerHistoricalSaleRecord
+import com.pocketdev.advance_erp.core.engine.CustomerLastPriceResolver
 import com.pocketdev.advance_erp.core.engine.LineCalculation
+import com.pocketdev.advance_erp.core.engine.ResolvedCustomerItemPrice
+import com.pocketdev.advance_erp.core.engine.ResolvedPriceSource
 import com.pocketdev.advance_erp.core.engine.SalesInvoiceCalculator
 import com.pocketdev.advance_erp.core.engine.SalesInvoiceEditPlanner
 import com.pocketdev.advance_erp.core.model.AppLanguage
@@ -119,6 +123,7 @@ class ItemDraftState(
     discountStr: String = "0.00",
     isPercentageDiscount: Boolean = true,
     isExpanded: Boolean = true,
+    isPriceManuallyEdited: Boolean = false,
     val uid: String = UUID.randomUUID().toString()
 ) {
     var productId by mutableStateOf(productId)
@@ -128,6 +133,7 @@ class ItemDraftState(
     var discountStr by mutableStateOf(discountStr)
     var isPercentageDiscount by mutableStateOf(isPercentageDiscount)
     var isExpanded by mutableStateOf(isExpanded)
+    var isPriceManuallyEdited by mutableStateOf(isPriceManuallyEdited)
 }
 
 @Composable
@@ -143,6 +149,8 @@ fun CreateInvoiceDialog(
     variantImages: Map<String, String> = emptyMap(),
     userRole: UserRole = UserRole.OWNER_ADMIN,
     customerSummary: CustomerSummary? = null,
+    customerPriceHistory: List<CustomerHistoricalSaleRecord> = emptyList(),
+    priceHistoryCustomerId: String? = null,
     isBangla: Boolean,
     editContext: InvoiceEditContext? = null,
     onDismiss: () -> Unit,
@@ -241,26 +249,47 @@ fun CreateInvoiceDialog(
     var creditApprovalReason by rememberSaveable { mutableStateOf("Authorized credit override") }
 
     LaunchedEffect(selectedCustomerId) {
-        if (selectedCustomerId.isNotBlank()) {
-            onCustomerSelected(selectedCustomerId)
+        onCustomerSelected(selectedCustomerId)
+    }
+
+    val selectedCustomer = customers.find { it.id == selectedCustomerId }
+    val variantsByProduct = remember(variants) { variants.groupBy { it.productId } }
+    val productsMap = remember(products) { products.associateBy { it.id } }
+    val activeCustomerPriceHistory = remember(selectedCustomerId, priceHistoryCustomerId, customerPriceHistory) {
+        if (selectedCustomerId.isNotBlank() && priceHistoryCustomerId == selectedCustomerId) {
+            customerPriceHistory
+        } else {
+            emptyList()
         }
     }
 
-    val variantsByProduct = remember(variants) { variants.groupBy { it.productId } }
-    val productsMap = remember(products) { products.associateBy { it.id } }
+    fun resolveCustomerPriceFor(product: Product?, variant: ProductVariant?): ResolvedCustomerItemPrice? {
+        if (product == null) return null
+        return CustomerLastPriceResolver.resolvePrice(
+            customer = selectedCustomer,
+            product = product,
+            selectedVariant = variant,
+            allVariantsOfProduct = variantsByProduct[product.id].orEmpty(),
+            historyRecords = activeCustomerPriceHistory,
+            excludeInvoiceId = editingInvoice?.id
+        )
+    }
 
     fun createDefaultItemDraft(warehouseId: String): ItemDraftState {
         val p = firstInStockProduct(stockBalances, warehouseId, products, variantsByProduct)
             ?: return ItemDraftState(productId = "", variantId = null, quantityStr = "1", unitPriceStr = "0.00", isExpanded = true)
         val pVars = variantsByProduct[p.id].orEmpty()
         val firstV = if (pVars.isNotEmpty()) firstInStockVariant(stockBalances, warehouseId, p.id, pVars) else null
-        val initialPriceMinor = firstV?.variantPriceMinor ?: p.sellingPriceMinor
+        val initialPriceMinor = resolveCustomerPriceFor(p, firstV)?.unitPriceMinor
+            ?: firstV?.variantPriceMinor
+            ?: p.sellingPriceMinor
         return ItemDraftState(
             productId = p.id,
             variantId = firstV?.id,
             quantityStr = "1",
             unitPriceStr = SalesInvoiceCalculator.formatMajorEditable(initialPriceMinor),
-            isExpanded = true
+            isExpanded = true,
+            isPriceManuallyEdited = false
         )
     }
 
@@ -307,12 +336,26 @@ fun CreateInvoiceDialog(
                                 SalesInvoiceCalculator.formatMajorEditable(existingItem.discountMinor)
                             },
                             isPercentageDiscount = usePct,
-                            isExpanded = idx == 0
+                            isExpanded = idx == 0,
+                            isPriceManuallyEdited = true
                         )
                     )
                 }
             } else if (products.isNotEmpty()) {
                 add(createDefaultItemDraft(selectedWarehouseId))
+            }
+        }
+    }
+
+    LaunchedEffect(selectedCustomerId, priceHistoryCustomerId, customerPriceHistory) {
+        val historyReadyForSelection = selectedCustomerId.isBlank() || priceHistoryCustomerId == selectedCustomerId
+        if (!historyReadyForSelection) return@LaunchedEffect
+        itemsList.forEach { itemDraft ->
+            if (!itemDraft.isPriceManuallyEdited && itemDraft.productId.isNotBlank()) {
+                val prod = productsMap[itemDraft.productId] ?: return@forEach
+                val v = variantsByProduct[itemDraft.productId].orEmpty().find { it.id == itemDraft.variantId }
+                val resolved = resolveCustomerPriceFor(prod, v) ?: return@forEach
+                itemDraft.unitPriceStr = SalesInvoiceCalculator.formatMajorEditable(resolved.unitPriceMinor)
             }
         }
     }
@@ -332,6 +375,7 @@ fun CreateInvoiceDialog(
                 itemDraft.productId = ""
                 itemDraft.variantId = null
                 itemDraft.unitPriceStr = "0.00"
+                itemDraft.isPriceManuallyEdited = false
             } else if (pVars.isNotEmpty()) {
                 val curVarId = itemDraft.variantId
                 val curVarStock = if (curVarId != null) {
@@ -343,14 +387,16 @@ fun CreateInvoiceDialog(
                     val nextV = firstInStockVariant(stockBalances, whId, itemDraft.productId, pVars)
                     itemDraft.variantId = nextV?.id
                     if (nextV != null) {
-                        itemDraft.unitPriceStr = SalesInvoiceCalculator.formatMajorEditable(nextV.variantPriceMinor)
+                        val prod = productsMap[itemDraft.productId]
+                        val nextPrice = resolveCustomerPriceFor(prod, nextV)?.unitPriceMinor ?: nextV.variantPriceMinor
+                        itemDraft.unitPriceStr = SalesInvoiceCalculator.formatMajorEditable(nextPrice)
+                        itemDraft.isPriceManuallyEdited = false
                     }
                 }
             }
         }
     }
 
-    val selectedCustomer = customers.find { it.id == selectedCustomerId }
     val selectedWarehouse = warehouses.find { it.id == selectedWarehouseId }
 
     fun getSellableStock(productId: String, variantId: String?): Int =
@@ -427,13 +473,16 @@ fun CreateInvoiceDialog(
                     existing.quantityStr = (curQty + 1).toString()
                     existing.isExpanded = true
                 } else {
+                    val resolvedMinor = resolveCustomerPriceFor(prod, matchedVariant)?.unitPriceMinor
+                        ?: matchedVariant.variantPriceMinor
                     itemsList.add(
                         ItemDraftState(
                             productId = prod.id,
                             variantId = matchedVariant.id,
                             quantityStr = "1",
-                            unitPriceStr = SalesInvoiceCalculator.formatMajorEditable(matchedVariant.variantPriceMinor),
-                            isExpanded = true
+                            unitPriceStr = SalesInvoiceCalculator.formatMajorEditable(resolvedMinor),
+                            isExpanded = true,
+                            isPriceManuallyEdited = false
                         )
                     )
                 }
@@ -461,14 +510,17 @@ fun CreateInvoiceDialog(
                 existing.quantityStr = (curQty + 1).toString()
                 existing.isExpanded = true
             } else {
-                val priceMinor = firstV?.variantPriceMinor ?: matchedProduct.sellingPriceMinor
+                val priceMinor = resolveCustomerPriceFor(matchedProduct, firstV)?.unitPriceMinor
+                    ?: firstV?.variantPriceMinor
+                    ?: matchedProduct.sellingPriceMinor
                 itemsList.add(
                     ItemDraftState(
                         productId = matchedProduct.id,
                         variantId = firstV?.id,
                         quantityStr = "1",
                         unitPriceStr = SalesInvoiceCalculator.formatMajorEditable(priceMinor),
-                        isExpanded = true
+                        isExpanded = true,
+                        isPriceManuallyEdited = false
                     )
                 )
             }
@@ -848,6 +900,10 @@ fun CreateInvoiceDialog(
                                     ?: curProduct?.let { productImages[it.id] }
 
                                 val unitCostMinor = resolveItemUnitCostMinor(curProduct, curVariant)
+                                val resolvedPriceInfo = resolveCustomerPriceFor(curProduct, curVariant)
+                                val variantResolvedPrices = prodVariants.associate { v ->
+                                    v.id to resolveCustomerPriceFor(curProduct, v)
+                                }
 
                                 SalesInvoiceItemCard(
                                     index = itemsList.indexOfFirst { it.uid == itemDraft.uid }.let { if (it >= 0) it else displayIndex },
@@ -859,6 +915,8 @@ fun CreateInvoiceDialog(
                                     thumbnailUri = thumbUri,
                                     sellableStock = sellableStock,
                                     unitCostMinor = unitCostMinor,
+                                    resolvedPriceInfo = resolvedPriceInfo,
+                                    variantResolvedPrices = variantResolvedPrices,
                                     stockBalances = stockBalances,
                                     warehouseId = selectedWarehouseId,
                                     showCost = canViewCost && showCostAndProfit,
@@ -874,7 +932,8 @@ fun CreateInvoiceDialog(
                                             unitPriceStr = itemDraft.unitPriceStr,
                                             discountStr = itemDraft.discountStr,
                                             isPercentageDiscount = itemDraft.isPercentageDiscount,
-                                            isExpanded = true
+                                            isExpanded = true,
+                                            isPriceManuallyEdited = itemDraft.isPriceManuallyEdited
                                         )
                                         val curIdx = itemsList.indexOfFirst { it.uid == itemDraft.uid }
                                         if (curIdx >= 0) {
@@ -893,9 +952,20 @@ fun CreateInvoiceDialog(
                                         showAddItemPicker = true
                                     },
                                     onSelectVariant = { chosenVariant ->
+                                        val chosenPriceMinor = resolveCustomerPriceFor(curProduct, chosenVariant)?.unitPriceMinor
+                                            ?: chosenVariant.variantPriceMinor
                                         itemDraft.variantId = chosenVariant.id
-                                        itemDraft.unitPriceStr = SalesInvoiceCalculator.formatMajorEditable(chosenVariant.variantPriceMinor)
+                                        itemDraft.unitPriceStr = SalesInvoiceCalculator.formatMajorEditable(chosenPriceMinor)
+                                        itemDraft.isPriceManuallyEdited = false
                                         errorMessage = null
+                                    },
+                                    onManualPriceEdit = { newPriceStr ->
+                                        itemDraft.unitPriceStr = newPriceStr
+                                        itemDraft.isPriceManuallyEdited = true
+                                    },
+                                    onApplyPriceMinor = { newPriceMinor, markManual ->
+                                        itemDraft.unitPriceStr = SalesInvoiceCalculator.formatMajorEditable(newPriceMinor)
+                                        itemDraft.isPriceManuallyEdited = markManual
                                     }
                                 )
                             }
@@ -1254,6 +1324,7 @@ fun CreateInvoiceDialog(
             productImages = productImages,
             variantImages = variantImages,
             committedQtyBySelection = activeCommittedBySelection,
+            resolveCustomerPrice = { prod, v -> resolveCustomerPriceFor(prod, v)!! },
             isBangla = isBangla,
             palette = palette,
             onDismiss = {
@@ -1261,13 +1332,16 @@ fun CreateInvoiceDialog(
                 pickingForItemUid = null
             },
             onSelectProductAndVariant = { chosenProduct, chosenVariant ->
-                val priceMinor = chosenVariant?.variantPriceMinor ?: chosenProduct.sellingPriceMinor
+                val priceMinor = resolveCustomerPriceFor(chosenProduct, chosenVariant)?.unitPriceMinor
+                    ?: chosenVariant?.variantPriceMinor
+                    ?: chosenProduct.sellingPriceMinor
                 val targetUid = pickingForItemUid
                 val target = targetUid?.let { uid -> itemsList.firstOrNull { it.uid == uid } }
                 if (target != null) {
                     target.productId = chosenProduct.id
                     target.variantId = chosenVariant?.id
                     target.unitPriceStr = SalesInvoiceCalculator.formatMajorEditable(priceMinor)
+                    target.isPriceManuallyEdited = false
                 } else {
                     itemsList.add(
                         ItemDraftState(
@@ -1275,7 +1349,8 @@ fun CreateInvoiceDialog(
                             variantId = chosenVariant?.id,
                             quantityStr = "1",
                             unitPriceStr = SalesInvoiceCalculator.formatMajorEditable(priceMinor),
-                            isExpanded = true
+                            isExpanded = true,
+                            isPriceManuallyEdited = false
                         )
                     )
                 }
@@ -1388,6 +1463,8 @@ private fun SalesInvoiceItemCard(
     thumbnailUri: String?,
     sellableStock: Int,
     unitCostMinor: Long,
+    resolvedPriceInfo: ResolvedCustomerItemPrice? = null,
+    variantResolvedPrices: Map<String, ResolvedCustomerItemPrice?> = emptyMap(),
     stockBalances: List<StockBalance>,
     warehouseId: String,
     showCost: Boolean,
@@ -1398,8 +1475,12 @@ private fun SalesInvoiceItemCard(
     onDuplicate: () -> Unit,
     onDelete: () -> Unit,
     onOpenProductPicker: () -> Unit,
-    onSelectVariant: (ProductVariant) -> Unit
+    onSelectVariant: (ProductVariant) -> Unit,
+    onManualPriceEdit: (String) -> Unit = { itemDraft.unitPriceStr = it },
+    onApplyPriceMinor: (priceMinor: Long, markManual: Boolean) -> Unit = { _, _ -> }
 ) {
+    val isBelowCostWarning = product != null &&
+        CustomerLastPriceResolver.isBelowUnitCost(calculation.unitPriceMinor, unitCostMinor)
     val variantChipLabel = remember(selectedVariant) {
         selectedVariant?.let { v ->
             listOfNotNull(v.color, v.size).joinToString("-").ifBlank { v.sku }
@@ -1472,6 +1553,22 @@ private fun SalesInvoiceItemCard(
                                     maxLines = 1,
                                     softWrap = false,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                )
+                            }
+                        }
+                        if (isBelowCostWarning) {
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = palette.kpiDueBg
+                            ) {
+                                Text(
+                                    text = if (isBangla) "⚠️ কম দর" else "⚠️ Low",
+                                    fontSize = 9.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = palette.errorText,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
                                 )
                             }
                         }
@@ -1648,8 +1745,15 @@ private fun SalesInvoiceItemCard(
                                                 disabledTextColor = palette.textMuted.copy(alpha = 0.45f)
                                             ),
                                             text = {
+                                                val vResolved = variantResolvedPrices[v.id]
+                                                val pricePartText = if (vResolved?.isFromCustomerHistory == true) {
+                                                    if (isBangla) "পূর্বের ৳${Formatters.formatMinorUnit(vResolved.unitPriceMinor)}"
+                                                    else "Last ৳${Formatters.formatMinorUnit(vResolved.unitPriceMinor)}"
+                                                } else {
+                                                    "৳${Formatters.formatMinorUnit(v.variantPriceMinor)}"
+                                                }
                                                 Text(
-                                                    text = "${listOfNotNull(v.color, v.size, v.sku).joinToString(" - ")} • ৳${Formatters.formatMinorUnit(v.variantPriceMinor)} ($vStock)",
+                                                    text = "${listOfNotNull(v.color, v.size, v.sku).joinToString(" - ")} • $pricePartText ($vStock)",
                                                     fontSize = 12.sp
                                                 )
                                             },
@@ -1767,7 +1871,7 @@ private fun SalesInvoiceItemCard(
                         Spacer(modifier = Modifier.height(3.dp))
                         CompactNumericInputBox(
                             value = itemDraft.unitPriceStr,
-                            onValueChange = { itemDraft.unitPriceStr = it },
+                            onValueChange = onManualPriceEdit,
                             palette = palette,
                             height = 33.dp,
                             fontSize = 11.5.sp,
@@ -1854,6 +1958,109 @@ private fun SalesInvoiceItemCard(
                                 overflow = TextOverflow.Ellipsis
                             )
                         }
+                    }
+                }
+
+                if (resolvedPriceInfo?.isFromCustomerHistory == true) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    val matchesCustomerLast = calculation.unitPriceMinor == resolvedPriceInfo.unitPriceMinor
+                    val catalogFmt = Formatters.formatMinorUnit(resolvedPriceInfo.catalogPriceMinor)
+                    val lastFmt = Formatters.formatMinorUnit(resolvedPriceInfo.unitPriceMinor)
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = palette.subtleSurface,
+                        border = BorderStroke(0.7.dp, palette.cardBorder),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 8.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = when {
+                                    matchesCustomerLast && resolvedPriceInfo.source == ResolvedPriceSource.CUSTOMER_SAME_PRODUCT_VARIANT ->
+                                        if (isBangla) "একই পণ্যের পূর্বের দর • ক্যাটালগ: ৳$catalogFmt"
+                                        else "Same-product last rate • Catalog: ৳$catalogFmt"
+                                    matchesCustomerLast -> {
+                                        val invSuffix = resolvedPriceInfo.lastInvoiceNumber?.takeIf { it.isNotBlank() }?.let { " ($it)" }.orEmpty()
+                                        if (isBangla) "পূর্বের দর$invSuffix • ক্যাটালগ: ৳$catalogFmt"
+                                        else "Last rate$invSuffix • Catalog: ৳$catalogFmt"
+                                    }
+                                    else ->
+                                        if (isBangla) "এই ক্রেতার পূর্বের দর: ৳$lastFmt"
+                                        else "Customer last rate: ৳$lastFmt"
+                                },
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = palette.primaryPurple,
+                                modifier = Modifier.weight(1f).padding(end = 6.dp),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            if (!matchesCustomerLast) {
+                                Surface(
+                                    shape = RoundedCornerShape(6.dp),
+                                    color = palette.primaryPurple.copy(alpha = 0.12f),
+                                    modifier = Modifier.clickable {
+                                        onApplyPriceMinor(resolvedPriceInfo.unitPriceMinor, false)
+                                    }
+                                ) {
+                                    Text(
+                                        text = if (isBangla) "পূর্বের দর" else "Use Last",
+                                        fontSize = 9.5.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = palette.primaryPurple,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                    )
+                                }
+                            } else if (resolvedPriceInfo.differsFromCatalog) {
+                                Surface(
+                                    shape = RoundedCornerShape(6.dp),
+                                    color = palette.iconBadgeBg,
+                                    modifier = Modifier.clickable {
+                                        onApplyPriceMinor(resolvedPriceInfo.catalogPriceMinor, true)
+                                    }
+                                ) {
+                                    Text(
+                                        text = if (isBangla) "ক্যাটালগ দর" else "Use Catalog",
+                                        fontSize = 9.5.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = palette.primaryPurpleStrong,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (isBelowCostWarning) {
+                    Spacer(modifier = Modifier.height(5.dp))
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = palette.kpiDueBg,
+                        border = BorderStroke(0.7.dp, palette.errorText.copy(alpha = 0.45f)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = if (showCost) {
+                                if (isBangla) {
+                                    "⚠️ সতর্কতা: বিক্রয় দর (৳${Formatters.formatMinorUnit(calculation.unitPriceMinor)}) বর্তমান কেনা খরচের (৳${Formatters.formatMinorUnit(unitCostMinor)}) চেয়ে কম!"
+                                } else {
+                                    "⚠️ Warning: Price (৳${Formatters.formatMinorUnit(calculation.unitPriceMinor)}) is below current cost (৳${Formatters.formatMinorUnit(unitCostMinor)})!"
+                                }
+                            } else {
+                                if (isBangla) "⚠️ সতর্কতা: এই বিক্রয় দর বর্তমান কেনা খরচের চেয়ে কম!"
+                                else "⚠️ Warning: Selling price is below current unit cost!"
+                            },
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = palette.errorText,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp)
+                        )
                     }
                 }
 
