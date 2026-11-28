@@ -43,14 +43,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import com.pocketdev.advance_erp.core.designsystem.DeepNavy
-import com.pocketdev.advance_erp.core.designsystem.ERPBackground
-import com.pocketdev.advance_erp.core.designsystem.PrimaryPurple
-import com.pocketdev.advance_erp.core.designsystem.SecondaryTeal
-import com.pocketdev.advance_erp.core.designsystem.StatusSuccess
-import com.pocketdev.advance_erp.core.designsystem.TextMuted
-import com.pocketdev.advance_erp.core.designsystem.TextPrimary
-import com.pocketdev.advance_erp.core.designsystem.TextSecondary
+import com.pocketdev.advance_erp.core.theme.ErpTheme
 import java.io.File
 
 @Composable
@@ -61,13 +54,18 @@ fun PdfViewerDialog(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
+    val colors = MaterialTheme.colorScheme
+    val palette = ErpTheme.palette
+    val semantic = ErpTheme.semantic
+    val design = ErpTheme.design
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             modifier = Modifier
                 .fillMaxWidth(0.92f)
-                .clip(RoundedCornerShape(16.dp)),
-            color = ERPBackground
+                .clip(RoundedCornerShape(design.dialogRadius)),
+            shape = RoundedCornerShape(design.dialogRadius),
+            color = colors.surface
         ) {
             Column(
                 modifier = Modifier
@@ -84,26 +82,26 @@ fun PdfViewerDialog(
                         text = if (isBangla) "পিডিএফ রিপোর্ট তৈরি সম্পন্ন" else "PDF Report Generated",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = TextPrimary
+                        color = palette.primaryText
                     )
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "Close", tint = TextMuted)
+                        Icon(Icons.Default.Close, contentDescription = "Close", tint = palette.secondaryText)
                     }
                 }
 
-                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = DeepNavy.copy(alpha = 0.08f))
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = palette.outline.copy(alpha = 0.45f))
 
                 Box(
                     modifier = Modifier
                         .size(64.dp)
                         .clip(CircleShape)
-                        .background(StatusSuccess.copy(alpha = 0.12f)),
+                        .background(semantic.fullyPaid.background),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         Icons.Default.PictureAsPdf,
                         contentDescription = "PDF",
-                        tint = StatusSuccess,
+                        tint = semantic.fullyPaid.foreground,
                         modifier = Modifier.size(36.dp)
                     )
                 }
@@ -114,7 +112,7 @@ fun PdfViewerDialog(
                     text = reportTitle,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
-                    color = TextPrimary
+                    color = palette.primaryText
                 )
 
                 Spacer(modifier = Modifier.height(4.dp))
@@ -122,15 +120,15 @@ fun PdfViewerDialog(
                 Text(
                     text = "${pdfFile.name} (${pdfFile.length() / 1024} KB)",
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary
+                    color = palette.secondaryText
                 )
 
                 Spacer(modifier = Modifier.height(18.dp))
 
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(10.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White)
+                    shape = RoundedCornerShape(design.buttonCornerRadius),
+                    colors = CardDefaults.cardColors(containerColor = colors.surfaceVariant)
                 ) {
                     Column(
                         modifier = Modifier
@@ -140,7 +138,7 @@ fun PdfViewerDialog(
                         Text(
                             text = if (isBangla) "ফাইল অবস্থান: ${pdfFile.absolutePath}" else "Location: ${pdfFile.absolutePath}",
                             fontSize = 11.sp,
-                            color = TextMuted,
+                            color = palette.secondaryText,
                             lineHeight = 14.sp
                         )
                     }
@@ -163,8 +161,8 @@ fun PdfViewerDialog(
                             }
                         },
                         modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(8.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = PrimaryPurple)
+                        shape = RoundedCornerShape(design.buttonCornerRadius),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.primary)
                     ) {
                         Icon(Icons.Default.Visibility, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
@@ -181,8 +179,11 @@ fun PdfViewerDialog(
                             }
                         },
                         modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(8.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = SecondaryTeal)
+                        shape = RoundedCornerShape(design.buttonCornerRadius),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = colors.secondary,
+                            contentColor = colors.onSecondary
+                        )
                     ) {
                         Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))

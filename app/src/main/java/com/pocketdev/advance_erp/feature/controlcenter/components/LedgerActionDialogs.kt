@@ -212,7 +212,7 @@ fun LedgerExpenseEntryDialog(
                                 ) {
                                     Text(
                                         text = if (isBangla) cat.titleBn else cat.titleEn,
-                                        color = if (isSel) Color.White else TextPrimary,
+                                        color = if (isSel) MaterialTheme.colorScheme.onPrimary else TextPrimary,
                                         fontSize = 11.5.sp,
                                         fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium
                                     )
@@ -558,7 +558,11 @@ fun LedgerJournalEntryDialog(
                                                     text = label,
                                                     fontSize = 11.sp,
                                                     fontWeight = FontWeight.Bold,
-                                                    color = if (sel) Color.White else TextPrimary
+                                                    color = when {
+                                                        sel && isDr -> MaterialTheme.colorScheme.onPrimary
+                                                        sel -> MaterialTheme.colorScheme.onSecondary
+                                                        else -> TextPrimary
+                                                    }
                                                 )
                                             }
                                         }

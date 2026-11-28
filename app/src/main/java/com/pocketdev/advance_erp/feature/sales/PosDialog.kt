@@ -39,11 +39,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.pocketdev.advance_erp.core.designsystem.DeepNavy
 import com.pocketdev.advance_erp.core.designsystem.PosTerminalIcon
 import com.pocketdev.advance_erp.core.designsystem.PrimaryPurple
 import com.pocketdev.advance_erp.core.designsystem.SecondaryTeal
 import com.pocketdev.advance_erp.core.designsystem.TextMuted
+import com.pocketdev.advance_erp.core.theme.ErpTheme
 import com.pocketdev.advance_erp.core.engine.CustomerLastPriceResolver
 import com.pocketdev.advance_erp.core.engine.ResolvedCustomerItemPrice
 import com.pocketdev.advance_erp.core.engine.ResolvedPriceSource
@@ -287,18 +287,17 @@ fun PosDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                        val posPalette = ErpTheme.palette
                         Box(
                             modifier = Modifier
                                 .size(38.dp)
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(
-                                    Brush.linearGradient(
-                                        colors = listOf(PrimaryPurple, DeepNavy, SecondaryTeal)
-                                    )
+                                    Brush.linearGradient(colors = posPalette.brandGradientColors)
                                 ),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(PosTerminalIcon, contentDescription = null, tint = Color.White, modifier = Modifier.size(21.dp))
+                            Icon(PosTerminalIcon, contentDescription = null, tint = posPalette.onBrandGradient, modifier = Modifier.size(21.dp))
                         }
                         Spacer(modifier = Modifier.width(10.dp))
                         Column {

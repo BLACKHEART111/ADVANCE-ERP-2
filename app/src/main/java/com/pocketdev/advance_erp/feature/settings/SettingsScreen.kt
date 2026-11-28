@@ -891,7 +891,7 @@ fun SettingsScreen(
                                             }
                                         },
                                         colors = SwitchDefaults.colors(
-                                            checkedThumbColor = Color.White,
+                                            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
                                             checkedTrackColor = PrimaryPurple
                                         )
                                     )
@@ -980,7 +980,7 @@ fun SettingsScreen(
                                                     }
                                                 },
                                                 colors = SwitchDefaults.colors(
-                                                    checkedThumbColor = Color.White,
+                                                    checkedThumbColor = MaterialTheme.colorScheme.onSecondary,
                                                     checkedTrackColor = SecondaryTeal
                                                 )
                                             )

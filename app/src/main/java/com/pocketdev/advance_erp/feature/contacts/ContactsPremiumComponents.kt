@@ -108,6 +108,9 @@ import com.pocketdev.advance_erp.core.designsystem.StatusError
 import com.pocketdev.advance_erp.core.designsystem.StatusSuccess
 import com.pocketdev.advance_erp.core.model.AppLanguage
 import com.pocketdev.advance_erp.core.model.CurrencyCode
+import com.pocketdev.advance_erp.core.theme.DarkSemanticColors
+import com.pocketdev.advance_erp.core.theme.ErpTheme
+import com.pocketdev.advance_erp.core.theme.accessibleContentColorFor
 import com.pocketdev.advance_erp.core.util.Formatters
 import com.pocketdev.advance_erp.data.entity.Customer
 import com.pocketdev.advance_erp.data.entity.Supplier
@@ -117,22 +120,24 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private val CARD_ACCENT_COLORS = listOf(
-    Color(0xFF7B2BB0),
-    Color(0xFF14A38B),
-    Color(0xFFE59718),
-    Color(0xFF2B74D4)
-)
+@Composable
+private fun rememberContactCardAccentColors(): List<Color> {
+    val palette = ErpTheme.palette
+    val colors = MaterialTheme.colorScheme
+    val semantic = ErpTheme.semantic
+    return listOf(
+        palette.primary,
+        colors.secondary,
+        semantic.outstanding.foreground,
+        semantic.advanceCredit.foreground
+    )
+}
 
-fun contactsHeroStatusBarColor(isDark: Boolean): Color =
-    if (isDark) Color(0xFF150926) else Color(0xFF3E0E60)
+@Composable
+fun contactsHeroStatusBarColor(): Color = ErpTheme.palette.brandGradientStart
 
 fun contactsPageBgColors(tokens: DashboardColorTokens): Pair<Color, Color> =
-    if (tokens.isDark) {
-        tokens.pageBgTop to tokens.pageBgBottom
-    } else {
-        Color(0xFFF4EFFA) to Color(0xFFEDE6F7)
-    }
+    tokens.pageBgTop to tokens.pageBgBottom
 
 @Composable
 fun ContactsHeroHeader(
@@ -147,11 +152,16 @@ fun ContactsHeroHeader(
 ) {
     val isBn = language == AppLanguage.BANGLA
     val tokens = LocalDashboardTokens.current
-    val gradientColors = if (tokens.isDark) {
-        listOf(Color(0xFF150926), Color(0xFF2B114E), Color(0xFF471B74))
-    } else {
-        listOf(Color(0xFF3E0E60), Color(0xFF601988), Color(0xFF8C2CB8))
-    }
+    val palette = ErpTheme.palette
+    val colors = MaterialTheme.colorScheme
+    val gradientColors = palette.brandGradientColors
+    val onBrand = palette.onBrandGradient
+    val onBrandMuted = palette.onBrandGradientMuted
+    val waveBackStart = palette.accent.copy(alpha = if (tokens.isDark) 0.18f else 0.22f)
+    val waveBackEnd = colors.tertiary.copy(alpha = if (tokens.isDark) 0.24f else 0.30f)
+    val waveFrontStart = palette.primary.copy(alpha = if (tokens.isDark) 0.22f else 0.26f)
+    val waveFrontEnd = onBrand.copy(alpha = if (tokens.isDark) 0.18f else 0.22f)
+    val alertBadgeColor = DarkSemanticColors.overdue.foreground
 
     val headerTitle = when (selectedTab) {
         ContactsTab.CUSTOMERS -> if (isBn) "গ্রাহকবৃন্দ" else "Customers"
@@ -181,12 +191,7 @@ fun ContactsHeroHeader(
             }
             drawPath(
                 path = backWave,
-                brush = Brush.horizontalGradient(
-                    listOf(
-                        Color(0xFFC24CEB).copy(alpha = if (tokens.isDark) 0.18f else 0.22f),
-                        Color(0xFFF06FD8).copy(alpha = if (tokens.isDark) 0.24f else 0.32f)
-                    )
-                )
+                brush = Brush.horizontalGradient(listOf(waveBackStart, waveBackEnd))
             )
 
             val frontWave = Path().apply {
@@ -197,12 +202,7 @@ fun ContactsHeroHeader(
             }
             drawPath(
                 path = frontWave,
-                brush = Brush.horizontalGradient(
-                    listOf(
-                        Color(0xFFA936DC).copy(alpha = if (tokens.isDark) 0.22f else 0.26f),
-                        Color(0xFFFF7BD7).copy(alpha = if (tokens.isDark) 0.28f else 0.36f)
-                    )
-                )
+                brush = Brush.horizontalGradient(listOf(waveFrontStart, waveFrontEnd))
             )
         }
 
@@ -225,7 +225,7 @@ fun ContactsHeroHeader(
                     Icon(
                         imageVector = Icons.Outlined.Menu,
                         contentDescription = "Menu",
-                        tint = Color.White,
+                        tint = onBrand,
                         modifier = Modifier.size(25.dp)
                     )
                 }
@@ -239,7 +239,7 @@ fun ContactsHeroHeader(
 
                 Text(
                     text = companyName,
-                    color = Color.White,
+                    color = onBrand,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
@@ -250,8 +250,8 @@ fun ContactsHeroHeader(
                 Surface(
                     onClick = onToggleLanguage,
                     shape = RoundedCornerShape(50),
-                    color = Color.White.copy(alpha = 0.14f),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.38f)),
+                    color = onBrand.copy(alpha = 0.14f),
+                    border = BorderStroke(1.dp, onBrand.copy(alpha = 0.38f)),
                     modifier = Modifier.heightIn(min = 34.dp)
                 ) {
                     Row(
@@ -262,12 +262,12 @@ fun ContactsHeroHeader(
                         Icon(
                             imageVector = Icons.Outlined.Translate,
                             contentDescription = "Language",
-                            tint = Color.White,
+                            tint = onBrand,
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
                             text = if (isBn) "EN" else "বাং",
-                            color = Color.White,
+                            color = onBrand,
                             fontSize = 12.5.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
@@ -288,7 +288,7 @@ fun ContactsHeroHeader(
                     Icon(
                         imageVector = Icons.Outlined.NotificationsNone,
                         contentDescription = if (isBn) "বকেয়া সতর্কতা" else "Due Alerts",
-                        tint = Color.White,
+                        tint = onBrand,
                         modifier = Modifier.size(23.dp)
                     )
                     if (dueAlertCount > 0) {
@@ -298,7 +298,7 @@ fun ContactsHeroHeader(
                                 .padding(top = 9.dp, end = 9.dp)
                                 .size(8.dp)
                                 .clip(CircleShape)
-                                .background(Color(0xFFFF3366))
+                                .background(alertBadgeColor)
                         )
                     }
                 }
@@ -311,7 +311,7 @@ fun ContactsHeroHeader(
             ) {
                 Text(
                     text = headerTitle,
-                    color = Color.White,
+                    color = onBrand,
                     fontSize = 26.sp,
                     lineHeight = 32.sp,
                     fontWeight = FontWeight.ExtraBold,
@@ -320,7 +320,7 @@ fun ContactsHeroHeader(
                 )
                 Text(
                     text = headerSubtitle,
-                    color = Color.White.copy(alpha = 0.84f),
+                    color = onBrandMuted,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
@@ -371,6 +371,10 @@ fun ContactsSummaryKpiRow(
     val dueText = ContactsUiLogic.formatCompactSummaryMoney(metrics.totalOutstandingMinor, currency, language)
     val settledText = ContactsUiLogic.formatCompactSummaryMoney(metrics.totalSettledPaymentsMinor, currency, language)
 
+    val palette = ErpTheme.palette
+    val colors = MaterialTheme.colorScheme
+    val semantic = ErpTheme.semantic
+
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -382,10 +386,10 @@ fun ContactsSummaryKpiRow(
             icon = Icons.Outlined.Group,
             label = totalLabel,
             value = totalCountText,
-            bgColors = if (tokens.isDark) listOf(Color(0xFF24173E), Color(0xFF1A132F)) else listOf(Color(0xFFF2E6FC), Color(0xFFFAF5FF)),
-            borderColor = if (tokens.isDark) Color(0xFF4C3378) else Color(0xFFE3CCF9),
-            iconTint = if (tokens.isDark) Color(0xFFD5A4E0) else Color(0xFF6B1E8F),
-            valueColor = if (tokens.isDark) Color(0xFFE6C4FC) else Color(0xFF551178),
+            bgColors = listOf(palette.container, palette.cardSurface),
+            borderColor = palette.outline.copy(alpha = 0.7f),
+            iconTint = palette.primary,
+            valueColor = palette.onContainer,
             labelColor = tokens.sectionSubtitleText,
             selected = false,
             onClick = onTotalCardClick,
@@ -397,10 +401,10 @@ fun ContactsSummaryKpiRow(
             icon = Icons.Outlined.PersonAdd,
             label = newMonthLabel,
             value = newCountText,
-            bgColors = if (tokens.isDark) listOf(Color(0xFF102A28), Color(0xFF111E24)) else listOf(Color(0xFFE3F7F0), Color(0xFFF4FCF9)),
-            borderColor = if (tokens.isDark) Color(0xFF1E574D) else Color(0xFFC5ECE0),
-            iconTint = if (tokens.isDark) Color(0xFF42E8B5) else Color(0xFF0E936C),
-            valueColor = if (tokens.isDark) Color(0xFF8FF7D8) else Color(0xFF142420),
+            bgColors = listOf(colors.secondaryContainer, palette.cardSurface),
+            borderColor = palette.outline.copy(alpha = 0.7f),
+            iconTint = colors.secondary,
+            valueColor = colors.onSecondaryContainer,
             labelColor = tokens.sectionSubtitleText,
             selected = activeRegFilter == ContactRegistrationFilter.THIS_MONTH,
             onClick = onNewMonthCardClick,
@@ -412,10 +416,10 @@ fun ContactsSummaryKpiRow(
             icon = Icons.Outlined.AccountBalanceWallet,
             label = dueLabel,
             value = dueText,
-            bgColors = if (tokens.isDark) listOf(Color(0xFF341621), Color(0xFF23131E)) else listOf(Color(0xFFFDE8EC), Color(0xFFFFF6F7)),
-            borderColor = if (tokens.isDark) Color(0xFF6E293C) else Color(0xFFF8CCD4),
-            iconTint = if (tokens.isDark) Color(0xFFFB7185) else Color(0xFFDC3E4E),
-            valueColor = if (tokens.isDark) Color(0xFFFCA5A5) else Color(0xFFA9192B),
+            bgColors = listOf(semantic.outstanding.background, palette.cardSurface),
+            borderColor = semantic.outstanding.foreground.copy(alpha = 0.35f),
+            iconTint = semantic.outstanding.foreground,
+            valueColor = semantic.outstanding.foreground,
             labelColor = tokens.sectionSubtitleText,
             selected = activeBalanceFilter == ContactBalanceFilter.WITH_DUE,
             onClick = onDueCardClick,
@@ -427,10 +431,10 @@ fun ContactsSummaryKpiRow(
             icon = Icons.Outlined.CheckCircle,
             label = settledLabel,
             value = settledText,
-            bgColors = if (tokens.isDark) listOf(Color(0xFF112A1F), Color(0xFF12201E)) else listOf(Color(0xFFE4F6EB), Color(0xFFF4FCF7)),
-            borderColor = if (tokens.isDark) Color(0xFF1F5D40) else Color(0xFFC5EAD2),
-            iconTint = if (tokens.isDark) Color(0xFF34D399) else Color(0xFF1A9D58),
-            valueColor = if (tokens.isDark) Color(0xFF6EE7B7) else Color(0xFF156E3D),
+            bgColors = listOf(semantic.fullyPaid.background, palette.cardSurface),
+            borderColor = semantic.fullyPaid.foreground.copy(alpha = 0.35f),
+            iconTint = semantic.fullyPaid.foreground,
+            valueColor = semantic.fullyPaid.foreground,
             labelColor = tokens.sectionSubtitleText,
             selected = activeBalanceFilter == ContactBalanceFilter.SETTLED,
             onClick = onSettledCardClick,
@@ -526,12 +530,9 @@ fun ContactsSegmentedTabBar(
 ) {
     val isBn = language == AppLanguage.BANGLA
     val tokens = LocalDashboardTokens.current
+    val palette = ErpTheme.palette
     val shape = RoundedCornerShape(16.dp)
-    val activeGradient = if (tokens.isDark) {
-        Brush.horizontalGradient(listOf(Color(0xFF6B219E), Color(0xFFA039D0)))
-    } else {
-        Brush.horizontalGradient(listOf(Color(0xFF5A1683), Color(0xFF9C2AB8)))
-    }
+    val activeGradient = Brush.horizontalGradient(palette.brandGradientColors)
 
     Surface(
         modifier = modifier
@@ -580,14 +581,14 @@ fun ContactsSegmentedTabBar(
                         Icon(
                             imageVector = icon,
                             contentDescription = null,
-                            tint = if (selected) Color.White else tokens.accentPurple,
+                            tint = if (selected) palette.onBrandGradient else tokens.accentPurple,
                             modifier = Modifier.size(19.dp)
                         )
                         Text(
                             text = label,
                             fontSize = 13.5.sp,
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
-                            color = if (selected) Color.White else tokens.sectionTitleText,
+                            color = if (selected) palette.onBrandGradient else tokens.sectionTitleText,
                             maxLines = 1,
                             softWrap = false,
                             overflow = TextOverflow.Ellipsis
@@ -698,11 +699,7 @@ fun ContactsSearchFilterSortRow(
             Surface(
                 onClick = onOpenFilter,
                 shape = btnShape,
-                color = when {
-                    activeFilterCount > 0 && tokens.isDark -> Color(0xFF281D4B)
-                    activeFilterCount > 0 -> colors.primaryContainer
-                    else -> tokens.dateCardBg
-                },
+                color = if (activeFilterCount > 0) colors.primaryContainer else tokens.dateCardBg,
                 border = BorderStroke(
                     1.dp,
                     if (activeFilterCount > 0) tokens.accentPurple else tokens.cardBorderStart
@@ -733,7 +730,7 @@ fun ContactsSearchFilterSortRow(
                 ) {
                     Text(
                         text = Formatters.formatNumber(activeFilterCount.toLong(), language),
-                        color = Color.White,
+                        color = colors.onPrimary,
                         fontSize = 9.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -745,11 +742,7 @@ fun ContactsSearchFilterSortRow(
         Surface(
             onClick = onOpenSort,
             shape = btnShape,
-            color = when {
-                isSortActive && tokens.isDark -> Color(0xFF281D4B)
-                isSortActive -> colors.primaryContainer
-                else -> tokens.dateCardBg
-            },
+            color = if (isSortActive) colors.primaryContainer else tokens.dateCardBg,
             border = BorderStroke(
                 1.dp,
                 if (isSortActive) tokens.accentPurple else tokens.cardBorderStart
@@ -912,14 +905,15 @@ fun CustomerContactCard(
     val isBn = language == AppLanguage.BANGLA
     val tokens = LocalDashboardTokens.current
     val context = LocalContext.current
-    val accent = CARD_ACCENT_COLORS[index % CARD_ACCENT_COLORS.size]
+    val accentColors = rememberContactCardAccentColors()
+    val accent = accentColors[index % accentColors.size]
     val shape = RoundedCornerShape(16.dp)
     val hasDue = customer.outstandingBalanceMinor > 0L
     val isAdvance = customer.outstandingBalanceMinor < 0L
     val balanceColor = when {
-        hasDue -> StatusError
-        isAdvance -> tokens.accentTeal
-        else -> StatusSuccess
+        hasDue -> ErpTheme.semantic.outstanding.foreground
+        isAdvance -> ErpTheme.semantic.advanceCredit.foreground
+        else -> ErpTheme.semantic.fullyPaid.foreground
     }
     val balanceSubtitle = when {
         hasDue -> if (isBn) "বকেয়া ব্যালেন্স" else "Due Balance"
@@ -1030,7 +1024,7 @@ fun CustomerContactCard(
                         ) {
                             Surface(
                                 shape = RoundedCornerShape(50),
-                                color = if (tokens.isDark) Color(0xFF1F2442) else Color(0xFFF3EEFA)
+                                color = MaterialTheme.colorScheme.surfaceVariant
                             ) {
                                 Text(
                                     text = "${if (isBn) "কোড:" else "Code:"} ${customer.customerCode}",
@@ -1218,18 +1212,24 @@ fun CustomerContactCard(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
+                        val palette = ErpTheme.palette
+                        val semantic = ErpTheme.semantic
                         if (hasDue) {
+                            val remindBg = semantic.fullyPaid.foreground
+                            val onRemind = accessibleContentColorFor(remindBg)
                             GradientPillButton(
                                 icon = Icons.AutoMirrored.Outlined.Send,
                                 label = if (isBn) "বকেয়া তাগাদা" else "Remind",
-                                gradient = Brush.horizontalGradient(listOf(Color(0xFF0A8F4D), Color(0xFF17B567))),
+                                gradient = Brush.horizontalGradient(listOf(remindBg, remindBg)),
+                                contentColor = onRemind,
                                 onClick = onDueReminderClick
                             )
                         } else {
                             GradientPillButton(
                                 icon = Icons.AutoMirrored.Outlined.ReceiptLong,
                                 label = if (isBn) "লেজার" else "Ledger",
-                                gradient = Brush.horizontalGradient(listOf(Color(0xFF0E7C8B), Color(0xFF15A194))),
+                                gradient = Brush.horizontalGradient(palette.brandGradientColors),
+                                contentColor = palette.onBrandGradient,
                                 onClick = onCardClick
                             )
                         }
@@ -1237,16 +1237,16 @@ fun CustomerContactCard(
                         SquareIconActionButton(
                             icon = Icons.Outlined.Edit,
                             contentDescription = if (isBn) "এডিট" else "Edit",
-                            bgColor = if (tokens.isDark) Color(0xFF241B40) else Color(0xFFF3ECFB),
-                            iconTint = tokens.accentPurple,
+                            bgColor = MaterialTheme.colorScheme.primaryContainer,
+                            iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
                             onClick = onEditClick
                         )
 
                         SquareIconActionButton(
                             icon = Icons.Outlined.DeleteOutline,
                             contentDescription = if (isBn) "মুছুন" else "Delete",
-                            bgColor = if (tokens.isDark) Color(0xFF351923) else Color(0xFFFDECEF),
-                            iconTint = StatusError,
+                            bgColor = semantic.overdue.background,
+                            iconTint = semantic.overdue.foreground,
                             onClick = onDeleteClick
                         )
                     }
@@ -1271,10 +1271,15 @@ fun SupplierContactCard(
 ) {
     val isBn = language == AppLanguage.BANGLA
     val tokens = LocalDashboardTokens.current
-    val accent = CARD_ACCENT_COLORS[(index + 1) % CARD_ACCENT_COLORS.size]
+    val accentColors = rememberContactCardAccentColors()
+    val accent = accentColors[(index + 1) % accentColors.size]
     val shape = RoundedCornerShape(16.dp)
     val hasPayable = supplier.outstandingPayableMinor > 0L
-    val payableColor = if (hasPayable) StatusError else StatusSuccess
+    val payableColor = if (hasPayable) {
+        ErpTheme.semantic.outstanding.foreground
+    } else {
+        ErpTheme.semantic.fullyPaid.foreground
+    }
     val payableLabel = if (hasPayable) {
         if (isBn) "প্রদেয় বকেয়া" else "Payable Due"
     } else {
@@ -1362,7 +1367,7 @@ fun SupplierContactCard(
                         ) {
                             Surface(
                                 shape = RoundedCornerShape(50),
-                                color = if (tokens.isDark) Color(0xFF1F2442) else Color(0xFFF3EEFA)
+                                color = MaterialTheme.colorScheme.surfaceVariant
                             ) {
                                 Text(
                                     text = supplier.supplierCode,
@@ -1446,7 +1451,7 @@ fun SupplierContactCard(
                             if (onShareStatementClick != null) {
                                 DropdownMenuItem(
                                     text = { Text(if (isBn) "সরবরাহকারী বিবরণী (WhatsApp)" else "Supplier Statement (WhatsApp)") },
-                                    leadingIcon = { Icon(Icons.AutoMirrored.Outlined.Send, null, tint = Color(0xFF0A8F4D)) },
+                                    leadingIcon = { Icon(Icons.AutoMirrored.Outlined.Send, null, tint = ErpTheme.semantic.fullyPaid.foreground) },
                                     onClick = { menuExpanded = false; onShareStatementClick() }
                                 )
                             }
@@ -1563,24 +1568,27 @@ fun SupplierContactCard(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
+                        val palette = ErpTheme.palette
+                        val semantic = ErpTheme.semantic
                         GradientPillButton(
                             icon = Icons.AutoMirrored.Outlined.ReceiptLong,
                             label = if (isBn) "লেজার" else "Ledger",
-                            gradient = Brush.horizontalGradient(listOf(Color(0xFF0E7C8B), Color(0xFF15A194))),
+                            gradient = Brush.horizontalGradient(palette.brandGradientColors),
+                            contentColor = palette.onBrandGradient,
                             onClick = onCardClick
                         )
                         SquareIconActionButton(
                             icon = Icons.Outlined.Edit,
                             contentDescription = if (isBn) "এডিট" else "Edit",
-                            bgColor = if (tokens.isDark) Color(0xFF241B40) else Color(0xFFF3ECFB),
-                            iconTint = tokens.accentPurple,
+                            bgColor = MaterialTheme.colorScheme.primaryContainer,
+                            iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
                             onClick = onEditClick
                         )
                         SquareIconActionButton(
                             icon = Icons.Outlined.DeleteOutline,
                             contentDescription = if (isBn) "মুছুন" else "Delete",
-                            bgColor = if (tokens.isDark) Color(0xFF351923) else Color(0xFFFDECEF),
-                            iconTint = StatusError,
+                            bgColor = semantic.overdue.background,
+                            iconTint = semantic.overdue.foreground,
                             onClick = onDeleteClick
                         )
                     }
@@ -1595,6 +1603,7 @@ private fun GradientPillButton(
     icon: ImageVector,
     label: String,
     gradient: Brush,
+    contentColor: Color = Color.White,
     onClick: () -> Unit
 ) {
     val shape = RoundedCornerShape(9.dp)
@@ -1614,14 +1623,14 @@ private fun GradientPillButton(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = Color.White,
+                tint = contentColor,
                 modifier = Modifier.size(13.dp)
             )
             Text(
                 text = label,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.White,
+                color = contentColor,
                 maxLines = 1,
                 softWrap = false
             )
@@ -1984,7 +1993,7 @@ fun ContactsDueAlertsSheet(
                         items(dueCustomers, key = { it.id }) { cust ->
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
-                                color = if (tokens.isDark) Color(0xFF1A1F3C) else Color(0xFFF7F3FC),
+                                color = MaterialTheme.colorScheme.surfaceVariant,
                                 border = BorderStroke(0.8.dp, tokens.cardBorderStart)
                             ) {
                                 Row(
@@ -2001,14 +2010,16 @@ fun ContactsDueAlertsSheet(
                                     Text(
                                         text = Formatters.formatMoney(cust.outstandingBalanceMinor, currency, language),
                                         fontWeight = FontWeight.ExtraBold,
-                                        color = StatusError,
+                                        color = ErpTheme.semantic.outstanding.foreground,
                                         maxLines = 1,
                                         softWrap = false
                                     )
+                                    val remindBg = ErpTheme.semantic.fullyPaid.foreground
                                     GradientPillButton(
                                         icon = Icons.AutoMirrored.Outlined.Send,
                                         label = if (isBn) "তাগাদা" else "Remind",
-                                        gradient = Brush.horizontalGradient(listOf(Color(0xFF0A8F4D), Color(0xFF17B567))),
+                                        gradient = Brush.horizontalGradient(listOf(remindBg, remindBg)),
+                                        contentColor = accessibleContentColorFor(remindBg),
                                         onClick = { onDismiss(); onRemindCustomer(cust) }
                                     )
                                 }
@@ -2027,7 +2038,7 @@ fun ContactsDueAlertsSheet(
                         items(dueSuppliers, key = { it.id }) { sup ->
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
-                                color = if (tokens.isDark) Color(0xFF1A1F3C) else Color(0xFFF7F3FC),
+                                color = MaterialTheme.colorScheme.surfaceVariant,
                                 border = BorderStroke(0.8.dp, tokens.cardBorderStart),
                                 modifier = Modifier.clickable { onDismiss(); onOpenSupplierLedger(sup) }
                             ) {
@@ -2045,7 +2056,7 @@ fun ContactsDueAlertsSheet(
                                     Text(
                                         text = Formatters.formatMoney(sup.outstandingPayableMinor, currency, language),
                                         fontWeight = FontWeight.ExtraBold,
-                                        color = StatusError,
+                                        color = ErpTheme.semantic.outstanding.foreground,
                                         maxLines = 1,
                                         softWrap = false
                                     )
@@ -2119,35 +2130,38 @@ fun SupplierLedgerDialog(
                     shape = RoundedCornerShape(14.dp),
                     color = Color.Transparent
                 ) {
+                    val palette = ErpTheme.palette
+                    val onBrand = palette.onBrandGradient
+                    val onBrandMuted = palette.onBrandGradientMuted
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(Brush.horizontalGradient(listOf(tokens.overviewBgTop, tokens.overviewBgMid)))
+                            .background(Brush.horizontalGradient(palette.brandGradientColors))
                             .padding(14.dp),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column {
-                            Text(if (isBn) "মোট বিল (Credit)" else "Total Billed", fontSize = 11.sp, color = Color.White.copy(alpha = 0.78f))
+                            Text(if (isBn) "মোট বিল (Credit)" else "Total Billed", fontSize = 11.sp, color = onBrandMuted)
                             Text(
                                 text = Formatters.formatMoney(statement.totalCreditMinor, currency, language),
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White
+                                color = onBrand
                             )
                         }
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(if (isBn) "পরিশোধ (Debit)" else "Total Paid", fontSize = 11.sp, color = Color.White.copy(alpha = 0.78f))
+                            Text(if (isBn) "পরিশোধ (Debit)" else "Total Paid", fontSize = 11.sp, color = onBrandMuted)
                             Text(
                                 text = Formatters.formatMoney(statement.totalDebitMinor, currency, language),
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF42F5AA)
+                                color = DarkSemanticColors.fullyPaid.foreground
                             )
                         }
                         Column(horizontalAlignment = Alignment.End) {
-                            Text(if (isBn) "প্রদেয় বকেয়া" else "Closing Payable", fontSize = 11.sp, color = Color.White.copy(alpha = 0.78f))
+                            Text(if (isBn) "প্রদেয় বকেয়া" else "Closing Payable", fontSize = 11.sp, color = onBrandMuted)
                             Text(
                                 text = Formatters.formatMoney(statement.closingBalanceMinor, currency, language),
                                 fontWeight = FontWeight.ExtraBold,
-                                color = if (statement.closingBalanceMinor > 0L) Color(0xFFFF9DB0) else Color(0xFF42F5AA)
+                                color = if (statement.closingBalanceMinor > 0L) DarkSemanticColors.outstanding.foreground else DarkSemanticColors.fullyPaid.foreground
                             )
                         }
                     }
@@ -2233,10 +2247,12 @@ fun SupplierLedgerDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    val shareBg = ErpTheme.semantic.fullyPaid.foreground
                     GradientPillButton(
                         icon = Icons.AutoMirrored.Outlined.Send,
                         label = if (isBn) "হোয়াটসঅ্যাপে শেয়ার" else "Share Statement",
-                        gradient = Brush.horizontalGradient(listOf(Color(0xFF0A8F4D), Color(0xFF17B567))),
+                        gradient = Brush.horizontalGradient(listOf(shareBg, shareBg)),
+                        contentColor = accessibleContentColorFor(shareBg),
                         onClick = onShareWhatsApp
                     )
                     TextButton(onClick = onDismiss) {
@@ -2259,11 +2275,7 @@ private fun SheetSelectChip(
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(12.dp),
-        color = when {
-            selected && tokens.isDark -> Color(0xFF281D4B)
-            selected -> colors.primaryContainer
-            else -> tokens.cardBgEnd
-        },
+        color = if (selected) colors.primaryContainer else tokens.cardBgEnd,
         border = BorderStroke(
             1.dp,
             if (selected) tokens.accentPurple else tokens.cardBorderStart

@@ -57,6 +57,8 @@ import com.pocketdev.advance_erp.core.designsystem.StatusSuccess
 import com.pocketdev.advance_erp.core.designsystem.StatusWarning
 import com.pocketdev.advance_erp.core.designsystem.StatusWarningContainer
 import com.pocketdev.advance_erp.core.model.AppLanguage
+import com.pocketdev.advance_erp.core.theme.DarkSemanticColors
+import com.pocketdev.advance_erp.core.theme.ErpTheme
 import com.pocketdev.advance_erp.core.util.Formatters
 import com.pocketdev.advance_erp.domain.model.ExpenseAllocationMode
 import com.pocketdev.advance_erp.domain.model.ProductVaultRow
@@ -486,6 +488,8 @@ private fun ImportVaultFolderScaffold(
                 0 -> {
                     item(key = "overview_pnl_hero") {
                         VaultHeroCard {
+                            val onBrand = ErpTheme.palette.onBrandGradient
+                            val onBrandMuted = ErpTheme.palette.onBrandGradientMuted
                             Text(
                                 text = if (isBn && profitLabel.equals("Attributed Net Profit", ignoreCase = true)) {
                                     "অবদানকৃত নিট মুনাফা"
@@ -493,13 +497,13 @@ private fun ImportVaultFolderScaffold(
                                     profitLabel
                                 },
                                 style = MaterialTheme.typography.labelLarge,
-                                color = Color.White.copy(alpha = 0.85f)
+                                color = onBrandMuted
                             )
                             AutoShrinkSingleLineText(
                                 text = ImportVaultUiLogic.formatBdtNoBreak(attributedNetProfitMinor, language),
                                 style = MaterialTheme.typography.headlineMedium,
                                 fontWeight = FontWeight.ExtraBold,
-                                color = if (attributedNetProfitMinor >= 0L) Color(0xFF42F5AA) else Color(0xFFFF9DB0),
+                                color = if (attributedNetProfitMinor >= 0L) DarkSemanticColors.fullyPaid.foreground else DarkSemanticColors.overdue.foreground,
                                 minFontSizeSp = 18f
                             )
                             FlowRow(
@@ -509,17 +513,17 @@ private fun ImportVaultFolderScaffold(
                                 Text(
                                     text = "${if (isBn) "নিট মার্জিন" else "Net Margin"} ${ImportVaultUiLogic.formatPercent(netMarginPercent, language)}",
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = Color.White
+                                    color = onBrand
                                 )
                                 Text(
                                     text = "${if (isBn) "ROI (÷ বিনিয়োগ)" else "ROI (÷ Invested)"} ${ImportVaultUiLogic.formatPercent(roiPercent, language)}",
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = Color(0xFF81CDD4)
+                                    color = DarkSemanticColors.advanceCredit.foreground
                                 )
                                 Text(
                                     text = "${if (isBn) "বিক্রি হার" else "Sell-Through"} ${ImportVaultUiLogic.formatPercent(sellThroughPercent, language)}",
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = Color(0xFFD5A4E0)
+                                    color = DarkSemanticColors.partiallyPaid.foreground
                                 )
                             }
                         }

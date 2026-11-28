@@ -58,8 +58,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.pocketdev.advance_erp.core.designsystem.DeepNavy
 import com.pocketdev.advance_erp.core.designsystem.ERPBackground
+import com.pocketdev.advance_erp.core.designsystem.ERPDivider
 import com.pocketdev.advance_erp.core.designsystem.PrimaryPurple
 import com.pocketdev.advance_erp.core.designsystem.SecondaryTeal
 import com.pocketdev.advance_erp.core.designsystem.StatusError
@@ -67,6 +67,9 @@ import com.pocketdev.advance_erp.core.designsystem.StatusSuccess
 import com.pocketdev.advance_erp.core.designsystem.TextMuted
 import com.pocketdev.advance_erp.core.designsystem.TextPrimary
 import com.pocketdev.advance_erp.core.designsystem.TextSecondary
+import com.pocketdev.advance_erp.core.theme.DarkSemanticColors
+import com.pocketdev.advance_erp.core.theme.ErpTheme
+import com.pocketdev.advance_erp.core.theme.SemanticStatusPair
 import com.pocketdev.advance_erp.core.util.Formatters
 import com.pocketdev.advance_erp.data.entity.PaymentAllocation
 import com.pocketdev.advance_erp.data.entity.SalesInvoice
@@ -143,21 +146,27 @@ fun InvoiceDetailDialog(
                                 color = TextPrimary
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            val (badgeColor, statusLabel) = when (invoice.status) {
-                                "PAID" -> Pair(StatusSuccess, if (isBangla) "পরিশোধিত" else "Paid")
-                                "POSTED" -> Pair(SecondaryTeal, if (isBangla) "অনুমোদিত (Posted)" else "Posted")
-                                "PARTIALLY_PAID" -> Pair(StatusWarning, if (isBangla) "আংশিক পরিশোধ" else "Partially Paid")
-                                "DRAFT" -> Pair(Color.Gray, if (isBangla) "খসড়া" else "Draft")
-                                else -> Pair(Color.Gray, invoice.status)
+                            val (badgePair, statusLabel) = when (invoice.status) {
+                                "PAID" -> Pair(ErpTheme.semantic.fullyPaid, if (isBangla) "পরিশোধিত" else "Paid")
+                                "POSTED" -> Pair(
+                                    SemanticStatusPair(
+                                        background = MaterialTheme.colorScheme.secondaryContainer,
+                                        foreground = MaterialTheme.colorScheme.onSecondaryContainer
+                                    ),
+                                    if (isBangla) "অনুমোদিত (Posted)" else "Posted"
+                                )
+                                "PARTIALLY_PAID" -> Pair(ErpTheme.semantic.partiallyPaid, if (isBangla) "আংশিক পরিশোধ" else "Partially Paid")
+                                "DRAFT" -> Pair(ErpTheme.semantic.cancelled, if (isBangla) "খসড়া" else "Draft")
+                                else -> Pair(ErpTheme.semantic.cancelled, invoice.status)
                             }
                             Box(
                                 modifier = Modifier
-                                    .background(badgeColor.copy(alpha = 0.15f), RoundedCornerShape(6.dp))
+                                    .background(badgePair.background, RoundedCornerShape(6.dp))
                                     .padding(horizontal = 8.dp, vertical = 3.dp)
                             ) {
                                 Text(
                                     text = statusLabel,
-                                    color = badgeColor,
+                                    color = badgePair.foreground,
                                     fontWeight = FontWeight.Bold,
                                     style = MaterialTheme.typography.labelSmall
                                 )
@@ -194,7 +203,7 @@ fun InvoiceDetailDialog(
                     }
                 }
 
-                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = DeepNavy.copy(alpha = 0.1f))
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = ERPDivider)
 
                 if (invoice.status == "CANCELLED") {
                     Surface(
@@ -331,7 +340,7 @@ fun InvoiceDetailDialog(
                                         Text(
                                             text = "Returned: ${item.returnedQuantity}",
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = Color.Red,
+                                            color = ErpTheme.semantic.overdue.foreground,
                                             fontWeight = FontWeight.SemiBold
                                         )
                                     }
@@ -349,18 +358,27 @@ fun InvoiceDetailDialog(
 
                     // Financial Summary Card
                     item {
+                        val palette = ErpTheme.palette
+                        val onBrand = palette.onBrandGradient
+                        val onBrandMuted = palette.onBrandGradientMuted
+                        val dueTextColor = if (invoice.dueAmountMinor > 0L) {
+                            DarkSemanticColors.outstanding.foreground
+                        } else {
+                            DarkSemanticColors.fullyPaid.foreground
+                        }
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(12.dp),
-                            color = DeepNavy
+                            color = palette.brandGradientColors.first(),
+                            contentColor = onBrand
                         ) {
                             Column(modifier = Modifier.padding(14.dp)) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Text("Subtotal:", color = Color.White.copy(alpha = 0.8f))
-                                    Text("৳" + Formatters.formatMinorUnit(invoice.subtotalMinor), color = Color.White)
+                                    Text("Subtotal:", color = onBrandMuted)
+                                    Text("৳" + Formatters.formatMinorUnit(invoice.subtotalMinor), color = onBrand)
                                 }
                                 if (invoice.discountMinor > 0) {
                                     Spacer(modifier = Modifier.height(4.dp))
@@ -368,42 +386,42 @@ fun InvoiceDetailDialog(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
-                                        Text("Invoice Discount:", color = StatusError)
-                                        Text("-৳" + Formatters.formatMinorUnit(invoice.discountMinor), color = StatusError)
+                                        Text("Invoice Discount:", color = DarkSemanticColors.overdue.foreground)
+                                        Text("-৳" + Formatters.formatMinorUnit(invoice.discountMinor), color = DarkSemanticColors.overdue.foreground)
                                     }
                                 }
-                                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = Color.White.copy(alpha = 0.2f))
+                                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = onBrand.copy(alpha = 0.2f))
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Text("Grand Total:", color = Color.White, fontWeight = FontWeight.Bold)
-                                    Text("৳" + Formatters.formatMinorUnit(invoice.totalAmountMinor), color = Color.White, fontWeight = FontWeight.Bold)
+                                    Text("Grand Total:", color = onBrand, fontWeight = FontWeight.Bold)
+                                    Text("৳" + Formatters.formatMinorUnit(invoice.totalAmountMinor), color = onBrand, fontWeight = FontWeight.Bold)
                                 }
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Text("Paid Amount:", color = StatusSuccess)
-                                    Text("৳" + Formatters.formatMinorUnit(invoice.paidAmountMinor), color = StatusSuccess, fontWeight = FontWeight.SemiBold)
+                                    Text("Paid Amount:", color = DarkSemanticColors.fullyPaid.foreground)
+                                    Text("৳" + Formatters.formatMinorUnit(invoice.paidAmountMinor), color = DarkSemanticColors.fullyPaid.foreground, fontWeight = FontWeight.SemiBold)
                                 }
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Text("Balance Due:", color = StatusError, fontWeight = FontWeight.Bold)
-                                    Text("৳" + Formatters.formatMinorUnit(invoice.dueAmountMinor), color = StatusError, fontWeight = FontWeight.Bold)
+                                    Text("Balance Due:", color = dueTextColor, fontWeight = FontWeight.Bold)
+                                    Text("৳" + Formatters.formatMinorUnit(invoice.dueAmountMinor), color = dueTextColor, fontWeight = FontWeight.Bold)
                                 }
                                 if (invoice.isPosted && invoice.totalCogsMinor > 0) {
-                                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = Color.White.copy(alpha = 0.15f))
+                                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = onBrand.copy(alpha = 0.15f))
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
-                                        Text("Total COGS Recognized:", color = SecondaryTeal, style = MaterialTheme.typography.bodySmall)
-                                        Text("৳" + Formatters.formatMinorUnit(invoice.totalCogsMinor), color = SecondaryTeal, style = MaterialTheme.typography.bodySmall)
+                                        Text("Total COGS Recognized:", color = DarkSemanticColors.advanceCredit.foreground, style = MaterialTheme.typography.bodySmall)
+                                        Text("৳" + Formatters.formatMinorUnit(invoice.totalCogsMinor), color = DarkSemanticColors.advanceCredit.foreground, style = MaterialTheme.typography.bodySmall)
                                     }
                                 }
                             }
@@ -575,7 +593,7 @@ fun InvoiceDetailDialog(
                     }
                 }
 
-                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = DeepNavy.copy(alpha = 0.1f))
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = ERPDivider)
 
                 // Quotation / Sales Order Conversion Banner
                 if (invoice.status == "QUOTATION") {

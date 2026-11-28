@@ -2,6 +2,7 @@ package com.pocketdev.advance_erp.feature.sales
 
 import com.pocketdev.advance_erp.core.designsystem.StatusError
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -43,19 +44,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.pocketdev.advance_erp.core.designsystem.DeepNavy
 import com.pocketdev.advance_erp.core.designsystem.ERPBackground
+import com.pocketdev.advance_erp.core.designsystem.ERPDivider
 import com.pocketdev.advance_erp.core.designsystem.PrimaryPurple
 import com.pocketdev.advance_erp.core.designsystem.StatusSuccess
 import com.pocketdev.advance_erp.core.designsystem.TextMuted
 import com.pocketdev.advance_erp.core.designsystem.TextPrimary
 import com.pocketdev.advance_erp.core.designsystem.TextSecondary
+import com.pocketdev.advance_erp.core.theme.DarkSemanticColors
+import com.pocketdev.advance_erp.core.theme.ErpTheme
 import com.pocketdev.advance_erp.core.util.Formatters
 import com.pocketdev.advance_erp.data.entity.ReturnRefundOption
 import com.pocketdev.advance_erp.data.entity.SalesInvoice
@@ -130,7 +134,7 @@ fun ProcessSalesReturnDialog(
                     }
                 }
 
-                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = DeepNavy.copy(alpha = 0.1f))
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = ERPDivider)
 
                 LazyColumn(
                     modifier = Modifier
@@ -233,32 +237,34 @@ fun ProcessSalesReturnDialog(
 
                     // Summary Card
                     item {
+                        val summaryPalette = ErpTheme.palette
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(10.dp),
-                            color = DeepNavy
+                            shape = RoundedCornerShape(ErpTheme.design.cardCornerRadius),
+                            color = Color.Transparent
                         ) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    .background(Brush.horizontalGradient(summaryPalette.brandGradientColors))
                                     .padding(14.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("Total Return Credit:", color = Color.White, fontWeight = FontWeight.Bold)
-                                Text("৳" + Formatters.formatMinorUnit(totalReturnMinor), color = StatusError, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                                Text("Total Return Credit:", color = summaryPalette.onBrandGradient, fontWeight = FontWeight.Bold)
+                                Text("৳" + Formatters.formatMinorUnit(totalReturnMinor), color = DarkSemanticColors.overdue.foreground, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                             }
                         }
                     }
 
                     if (errorMessage != null) {
                         item {
-                            Text(errorMessage!!, color = Color.Red, style = MaterialTheme.typography.bodySmall)
+                            Text(errorMessage!!, color = StatusError, style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 }
 
-                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = DeepNavy.copy(alpha = 0.1f))
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = ERPDivider)
 
                 // Actions
                 Row(

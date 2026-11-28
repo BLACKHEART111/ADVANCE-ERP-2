@@ -998,17 +998,19 @@ internal fun ContactFormDialog(
                                 val intent = Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI)
                                 contactPickerLauncher.launch(intent)
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = SecondaryTeal),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = SecondaryTeal,
+                                contentColor = MaterialTheme.colorScheme.onSecondary
+                            ),
                             shape = RoundedCornerShape(8.dp),
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
                         ) {
-                            Icon(Icons.Outlined.ContactPhone, contentDescription = null, modifier = Modifier.size(16.dp), tint = Color.White)
+                            Icon(Icons.Outlined.ContactPhone, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = if (isBangla) "কন্টাক্ট থেকে আনুন" else "Pick from Contacts",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White,
                                 maxLines = 1,
                                 softWrap = false
                             )

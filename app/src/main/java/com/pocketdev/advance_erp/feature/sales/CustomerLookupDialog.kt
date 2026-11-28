@@ -47,6 +47,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -65,6 +66,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
@@ -76,10 +78,10 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
-import com.pocketdev.advance_erp.core.designsystem.LocalIsDarkTheme
 import com.pocketdev.advance_erp.core.designsystem.rememberImageModel
 import com.pocketdev.advance_erp.core.model.AppLanguage
 import com.pocketdev.advance_erp.core.model.Money
+import com.pocketdev.advance_erp.core.theme.ErpTheme
 import com.pocketdev.advance_erp.core.util.ContactPickerHelper
 import com.pocketdev.advance_erp.core.util.Formatters
 import com.pocketdev.advance_erp.data.entity.Customer
@@ -155,7 +157,6 @@ fun CustomerLookupDialog(
     onCreateNewCustomer: (NewCustomerDraft) -> Unit,
     onCreateCustomerImmediate: ((NewCustomerDraft, onCreated: (Customer) -> Unit, onError: (String) -> Unit) -> Unit)? = null
 ) {
-    val isDark = LocalIsDarkTheme.current
     val context = LocalContext.current
 
     var searchQuery by rememberSaveable { mutableStateOf("") }
@@ -193,44 +194,38 @@ fun CustomerLookupDialog(
         CustomerLookupMatcher.filterCustomers(customers, searchQuery)
     }
 
-    // Palette tokens matching Light & Dark designs
-    val dialogBg = if (isDark) Color(0xFF1D1727) else Color(0xFFFFFFFF)
-    val dialogBorder = if (isDark) Color(0xFF3E3154) else Color(0xFFE7DEF6)
-    val headerGrad = if (isDark) {
-        listOf(Color(0xFF2D2043), Color(0xFF231934), Color(0xFF31224A))
-    } else {
-        listOf(Color(0xFFEDE2FC), Color(0xFFF6F1FE), Color(0xFFEFE5FD))
-    }
-    val waveColor1 = if (isDark) Color(0xFF7B3FA0).copy(alpha = 0.22f) else Color(0xFFD6BDF8).copy(alpha = 0.42f)
-    val waveColor2 = if (isDark) Color(0xFF4C2B73).copy(alpha = 0.28f) else Color(0xFFE3D1FB).copy(alpha = 0.56f)
-    val headerDivider = if (isDark) Color(0xFF382B4E) else Color(0xFFE6DCF6)
-    val iconBadgeGrad = if (isDark) {
-        listOf(Color(0xFF422E63), Color(0xFF342352))
-    } else {
-        listOf(Color(0xFFE7D6FE), Color(0xFFD6B9FA))
-    }
-    val iconBadgeBorder = if (isDark) Color(0xFF5D4585) else Color.White.copy(alpha = 0.85f)
-    val primaryPurple = if (isDark) Color(0xFFD596F2) else Color(0xFF6A1B9A)
-    val closeBtnBg = if (isDark) Color(0xFF342748) else Color.White
-    val closeBtnBorder = if (isDark) Color(0xFF4D3B6B) else Color(0xFFE4DAF3)
-    val closeIconTint = if (isDark) Color(0xFFEBDDFB) else Color(0xFF4A156B)
-    val textPrimary = if (isDark) Color(0xFFF5EFFC) else Color(0xFF1A142E)
-    val textSecondary = if (isDark) Color(0xFFC5B9D9) else Color(0xFF5D5372)
-    val textMuted = if (isDark) Color(0xFF988AB0) else Color(0xFF7A708D)
-    val searchBg = if (isDark) Color(0xFF15101D) else Color.White
-    val searchBorder = if (isDark) Color(0xFF9868C2) else Color(0xFF7E49A8)
-    val qrBtnBg = if (isDark) Color(0xFF2B213D) else Color(0xFFF6F1FC)
-    val qrBtnBorder = if (isDark) Color(0xFF4B3B66) else Color(0xFFD9CAEE)
-    val selectedCardBg = if (isDark) Color(0xFF2D2142) else Color(0xFFF3ECFD)
-    val selectedCardBorder = if (isDark) Color(0xFF6E5299) else Color(0xFFC8B3E8)
-    val defaultCardBg = if (isDark) Color(0xFF231C30) else Color(0xFFFAF8FE)
-    val defaultCardBorder = if (isDark) Color(0xFF3A2E4D) else Color(0xFFE6DDF5)
-    val avatarBg = if (isDark) Color(0xFF3E2C5E) else Color(0xFFE3D0FA)
-    val selectedCheckBg = if (isDark) Color(0xFF9C27B0) else Color(0xFF6A1B9A)
-    val unselectedCircleBorder = if (isDark) Color(0xFF564473) else Color(0xFFD0C0EA)
-    val ctaGradient = Brush.horizontalGradient(
-        colors = listOf(Color(0xFF15999B), Color(0xFF4A53A6), Color(0xFF7B1FA2))
-    )
+    // Palette tokens derived from centralized ErpTheme
+    val palette = ErpTheme.palette
+    val semantic = ErpTheme.semantic
+    val design = ErpTheme.design
+    val isDark = palette.isDark
+    val dialogBg = palette.cardSurface
+    val dialogBorder = palette.outline
+    val headerGrad = listOf(palette.container, palette.surfaceVariant, palette.container)
+    val waveColor1 = palette.accent.copy(alpha = if (isDark) 0.20f else 0.28f)
+    val waveColor2 = palette.primary.copy(alpha = if (isDark) 0.24f else 0.36f)
+    val headerDivider = palette.outlineVariant
+    val iconBadgeGrad = listOf(palette.container, lerp(palette.container, palette.accent, 0.25f))
+    val iconBadgeBorder = palette.outline
+    val primaryPurple = palette.primary
+    val closeBtnBg = palette.cardSurface
+    val closeBtnBorder = palette.outline
+    val closeIconTint = palette.primary
+    val textPrimary = palette.primaryText
+    val textSecondary = palette.secondaryText
+    val textMuted = palette.disabledText
+    val searchBg = if (isDark) lerp(palette.surface, palette.container, 0.30f) else palette.cardSurface
+    val searchBorder = palette.primary
+    val qrBtnBg = palette.surfaceVariant
+    val qrBtnBorder = palette.outline
+    val selectedCardBg = palette.container
+    val selectedCardBorder = palette.primary.copy(alpha = 0.65f)
+    val defaultCardBg = palette.surfaceVariant
+    val defaultCardBorder = palette.outlineVariant
+    val avatarBg = palette.container
+    val selectedCheckBg = palette.primary
+    val unselectedCircleBorder = palette.outline
+    val ctaGradient = Brush.horizontalGradient(colors = palette.brandGradientColors)
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -240,7 +235,7 @@ fun CustomerLookupDialog(
             modifier = Modifier
                 .fillMaxWidth(0.93f)
                 .imePadding(),
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(design.dialogRadius),
             color = dialogBg,
             border = BorderStroke(1.dp, dialogBorder),
             shadowElevation = 12.dp
@@ -741,7 +736,7 @@ fun CustomerLookupDialog(
                                     contactPickerLauncher.launch(intent)
                                 },
                                 shape = RoundedCornerShape(9.dp),
-                                color = Color(0xFF0E7C7B)
+                                color = MaterialTheme.colorScheme.secondary
                             ) {
                                 Row(
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -751,14 +746,14 @@ fun CustomerLookupDialog(
                                         imageVector = Icons.Outlined.ContactPhone,
                                         contentDescription = null,
                                         modifier = Modifier.size(14.dp),
-                                        tint = Color.White
+                                        tint = MaterialTheme.colorScheme.onSecondary
                                     )
                                     Spacer(modifier = Modifier.width(5.dp))
                                     Text(
                                         text = if (isBangla) "কন্টাক্ট থেকে আনুন" else "Pick from Contacts",
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color.White
+                                        color = MaterialTheme.colorScheme.onSecondary
                                     )
                                 }
                             }
@@ -830,12 +825,12 @@ fun CustomerLookupDialog(
                             Surface(
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(9.dp),
-                                color = if (isDark) Color(0xFF3A1B22) else Color(0xFFFDF0F2),
-                                border = BorderStroke(1.dp, Color(0xFFDC2626).copy(alpha = 0.45f))
+                                color = semantic.overdue.background,
+                                border = BorderStroke(1.dp, semantic.overdue.border)
                             ) {
                                 Text(
                                     text = formError!!,
-                                    color = if (isDark) Color(0xFFFF8A8A) else Color(0xFFC62828),
+                                    color = semantic.overdue.foreground,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
@@ -945,14 +940,14 @@ fun CustomerLookupDialog(
                                 ) {
                                     if (isSavingNewCustomer) {
                                         CircularProgressIndicator(
-                                            color = Color.White,
+                                            color = palette.onBrandGradient,
                                             strokeWidth = 2.dp,
                                             modifier = Modifier.size(18.dp)
                                         )
                                     } else {
                                         Text(
                                             text = if (isBangla) "তৈরি ও চালিয়ে যান" else "Create & Continue",
-                                            color = Color.White,
+                                            color = palette.onBrandGradient,
                                             fontSize = 13.sp,
                                             fontWeight = FontWeight.Bold,
                                             maxLines = 1

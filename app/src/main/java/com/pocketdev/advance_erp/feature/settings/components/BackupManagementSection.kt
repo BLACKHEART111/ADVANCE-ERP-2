@@ -70,6 +70,7 @@ import com.pocketdev.advance_erp.core.designsystem.TextMuted
 import com.pocketdev.advance_erp.core.designsystem.TextPrimary
 import com.pocketdev.advance_erp.core.designsystem.TextSecondary
 import com.pocketdev.advance_erp.core.model.AppLanguage
+import com.pocketdev.advance_erp.core.theme.accessibleContentColorFor
 import com.pocketdev.advance_erp.core.util.Formatters
 import com.pocketdev.advance_erp.data.entity.BackupRecord
 import java.io.File
@@ -164,7 +165,7 @@ fun BackupManagementSection(
                         colors = ButtonDefaults.buttonColors(containerColor = PrimaryPurple)
                     ) {
                         if (isCreatingBackup) {
-                            CircularProgressIndicator(modifier = Modifier.size(16.dp), color = Color.White, strokeWidth = 2.dp)
+                            CircularProgressIndicator(modifier = Modifier.size(16.dp), color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp)
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(if (isBn) "ব্যাকআপ তৈরি হচ্ছে..." else "Creating Backup...", fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         } else {
@@ -250,7 +251,7 @@ fun BackupManagementSection(
                         checked = isFridayAutoBackupEnabled,
                         onCheckedChange = { onToggleFridayAutoBackup(it) },
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = Color.White,
+                            checkedThumbColor = accessibleContentColorFor(StatusSuccess),
                             checkedTrackColor = StatusSuccess
                         )
                     )

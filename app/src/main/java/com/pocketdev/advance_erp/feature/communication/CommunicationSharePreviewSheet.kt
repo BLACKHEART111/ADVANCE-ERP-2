@@ -40,15 +40,18 @@ import com.pocketdev.advance_erp.core.designsystem.ERPBackground
 import com.pocketdev.advance_erp.core.designsystem.ERPFullScreenEditor
 import com.pocketdev.advance_erp.core.designsystem.ERPSurface
 import com.pocketdev.advance_erp.core.designsystem.ERPSurfaceVariant
-import com.pocketdev.advance_erp.core.designsystem.LocalIsDarkTheme
 import com.pocketdev.advance_erp.core.designsystem.PrimaryPurple
-import com.pocketdev.advance_erp.core.designsystem.StatusSuccess
-import com.pocketdev.advance_erp.core.designsystem.StatusSuccessContainer
+import com.pocketdev.advance_erp.core.theme.ErpTheme
+import com.pocketdev.advance_erp.core.theme.accessibleContentColorFor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 
-internal val WhatsAppCtaGreen = Color(0xFF1FAF5A)
+@Composable
+internal fun whatsAppCtaColors(): Pair<Color, Color> {
+    val container = ErpTheme.semantic.fullyPaid.foreground
+    return container to accessibleContentColorFor(container)
+}
 
 /**
  * Approved Reference Screen 2 ("Share Preview"): 3-way segmented viewer (`PDF` | `Image` | `Text`)
@@ -76,7 +79,7 @@ internal fun CommunicationSharePreviewSheet(
     onSendViaWhatsApp: () -> Unit
 ) {
     fun label(en: String, bangla: String) = if (bn) bangla else en
-    val isDark = LocalIsDarkTheme.current
+    val isDark = ErpTheme.palette.isDark
 
     ERPFullScreenEditor(onDismissRequest = onDismiss) {
         Surface(
@@ -161,7 +164,7 @@ internal fun CommunicationSharePreviewSheet(
                                         Box(contentAlignment = Alignment.Center) {
                                             Text(
                                                 text = title,
-                                                color = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                                 style = MaterialTheme.typography.labelLarge
                                             )
@@ -189,13 +192,13 @@ internal fun CommunicationSharePreviewSheet(
                 }
                 state.notice?.let { noticeText ->
                     Surface(
-                        color = StatusSuccessContainer,
+                        color = ErpTheme.semantic.fullyPaid.background,
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
                     ) {
                         Text(
                             text = noticeText,
-                            color = StatusSuccess,
+                            color = ErpTheme.semantic.fullyPaid.foreground,
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.Medium,
                             modifier = Modifier.padding(10.dp)
@@ -278,14 +281,15 @@ internal fun CommunicationSharePreviewSheet(
                             )
                         }
                         if (hasWhatsApp) {
+                            val (waContainer, waContent) = whatsAppCtaColors()
                             Button(
                                 onClick = onSendViaWhatsApp,
                                 enabled = !state.busy && state.generatingFormat == null,
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = WhatsAppCtaGreen,
-                                    contentColor = Color.White
+                                    containerColor = waContainer,
+                                    contentColor = waContent
                                 ),
-                                shape = RoundedCornerShape(14.dp),
+                                shape = RoundedCornerShape(ErpTheme.design.buttonCornerRadius),
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                             ) {
                                 Icon(Icons.AutoMirrored.Outlined.Send, null, modifier = Modifier.size(18.dp))
@@ -324,7 +328,7 @@ private fun SingleChoiceLanguageBadge(
                 ) {
                     Text(
                         text = text,
-                        color = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
@@ -579,8 +583,10 @@ private fun PreviewTextPane(
     modifier: Modifier = Modifier
 ) {
     fun label(en: String, bangla: String) = if (bn) bangla else en
-    val waBubbleBg = if (isDark) Color(0xFF134D37) else Color(0xFFE7FFDB)
-    val waBubbleText = if (isDark) Color(0xFFEAF7EF) else Color(0xFF172B1C)
+    val semantic = ErpTheme.semantic
+    val waBubbleBg = semantic.fullyPaid.background
+    val waBubbleText = ErpTheme.palette.primaryText
+    val waHeaderTint = semantic.fullyPaid.foreground
 
     Column(
         modifier = modifier.verticalScroll(rememberScrollState()),
@@ -590,7 +596,7 @@ private fun PreviewTextPane(
         Surface(
             color = waBubbleBg,
             shape = RoundedCornerShape(16.dp),
-            border = BorderStroke(1.dp, WhatsAppCtaGreen.copy(alpha = 0.25f)),
+            border = BorderStroke(1.dp, waHeaderTint.copy(alpha = 0.25f)),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -603,7 +609,7 @@ private fun PreviewTextPane(
                         text = label("WhatsApp Message Preview", "WhatsApp বার্তার প্রিভিউ"),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
-                        color = WhatsAppCtaGreen
+                        color = waHeaderTint
                     )
                     TextButton(onClick = onCopyMessage, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)) {
                         Icon(Icons.Outlined.ContentCopy, null, modifier = Modifier.size(16.dp))

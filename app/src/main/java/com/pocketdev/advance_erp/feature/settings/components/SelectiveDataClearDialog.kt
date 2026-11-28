@@ -70,6 +70,7 @@ import com.pocketdev.advance_erp.core.designsystem.SecondaryTeal
 import com.pocketdev.advance_erp.core.designsystem.StatusSuccess
 import com.pocketdev.advance_erp.core.model.AppLanguage
 import com.pocketdev.advance_erp.core.security.PinSecurityHelper
+import com.pocketdev.advance_erp.core.theme.ErpTheme
 import com.pocketdev.advance_erp.domain.model.DataClearImpactPreview
 import com.pocketdev.advance_erp.domain.model.DataClearModule
 import com.pocketdev.advance_erp.domain.model.DataClearPreset
@@ -119,13 +120,14 @@ fun SelectiveDataClearDialog(
         pinVerifier = PinSecurityHelper::verifyPin
     )
 
-    val safeGreenBg = if (tokens.isDark) Color(0xFF102A1E) else Color(0xFFECFDF5)
-    val safeGreenText = if (tokens.isDark) Color(0xFF6EE7B7) else Color(0xFF047857)
-    val warnBg = if (tokens.isDark) Color(0xFF2B2010) else Color(0xFFFFFBEB)
-    val warnBorder = if (tokens.isDark) Color(0xFF785118) else Color(0xFFFCD34D)
-    val warnText = if (tokens.isDark) Color(0xFFFCD34D) else Color(0xFF92400E)
-    val dangerBg = if (tokens.isDark) Color(0xFF2D1418) else Color(0xFFFEF2F2)
-    val dangerText = if (tokens.isDark) Color(0xFFFCA5A5) else MaterialTheme.colorScheme.error
+    val semantic = ErpTheme.semantic
+    val safeGreenBg = semantic.fullyPaid.background
+    val safeGreenText = semantic.fullyPaid.foreground
+    val warnBg = semantic.outstanding.background
+    val warnBorder = semantic.outstanding.foreground.copy(alpha = 0.45f)
+    val warnText = semantic.outstanding.foreground
+    val dangerBg = semantic.overdue.background
+    val dangerText = semantic.overdue.foreground
 
     Dialog(
         onDismissRequest = { if (!isExecuting) onDismiss() },
@@ -136,7 +138,7 @@ fun SelectiveDataClearDialog(
                 .fillMaxWidth(0.96f)
                 .fillMaxHeight(0.90f)
                 .imePadding(),
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(ErpTheme.design.dialogRadius),
             border = BorderStroke(1.dp, tokens.cardBorderStart),
             color = tokens.pageBgTop,
             tonalElevation = 4.dp
@@ -308,8 +310,8 @@ fun SelectiveDataClearDialog(
                                         )
                                     },
                                     colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = PrimaryPurple.copy(alpha = 0.16f),
-                                        selectedLabelColor = if (tokens.isDark) Color(0xFFE9D5FF) else PrimaryPurple
+                                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
                                     )
                                 )
                                 FilterChip(
@@ -327,8 +329,8 @@ fun SelectiveDataClearDialog(
                                         )
                                     },
                                     colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = SecondaryTeal.copy(alpha = 0.16f),
-                                        selectedLabelColor = if (tokens.isDark) Color(0xFF99F6E4) else SecondaryTeal
+                                        selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                        selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
                                     )
                                 )
                                 FilterChip(
@@ -408,7 +410,7 @@ fun SelectiveDataClearDialog(
                                                     fontSize = 11.sp,
                                                     fontWeight = FontWeight.SemiBold,
                                                     color = if (isSelected) {
-                                                        if (tokens.isDark) Color(0xFFE9D5FF) else PrimaryPurple
+                                                        MaterialTheme.colorScheme.primary
                                                     } else {
                                                         tokens.subtitleText
                                                     },
@@ -770,7 +772,7 @@ fun SelectiveDataClearDialog(
                                     if (isExecuting) {
                                         CircularProgressIndicator(
                                             modifier = Modifier.size(16.dp),
-                                            color = Color.White,
+                                            color = MaterialTheme.colorScheme.onError,
                                             strokeWidth = 2.dp
                                         )
                                         Spacer(Modifier.width(8.dp))

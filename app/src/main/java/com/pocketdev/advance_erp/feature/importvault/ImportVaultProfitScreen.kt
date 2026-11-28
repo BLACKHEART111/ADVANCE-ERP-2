@@ -62,6 +62,8 @@ import com.pocketdev.advance_erp.core.designsystem.StatusSuccess
 import com.pocketdev.advance_erp.core.designsystem.StatusSuccessContainer
 import com.pocketdev.advance_erp.core.designsystem.StatusWarning
 import com.pocketdev.advance_erp.core.model.AppLanguage
+import com.pocketdev.advance_erp.core.theme.DarkSemanticColors
+import com.pocketdev.advance_erp.core.theme.ErpTheme
 import com.pocketdev.advance_erp.core.util.Formatters
 import com.pocketdev.advance_erp.domain.model.ProductVaultRow
 import com.pocketdev.advance_erp.domain.model.PurchaseOrderVaultSummary
@@ -178,16 +180,18 @@ fun LazyListScope.profitIntelligenceItems(
 
     item(key = "profit_hero_$scopeTitle") {
         VaultHeroCard {
+            val onBrand = ErpTheme.palette.onBrandGradient
+            val onBrandMuted = ErpTheme.palette.onBrandGradientMuted
             Text(
                 text = "$scopeTitle · $profitLabel",
                 style = MaterialTheme.typography.labelLarge,
-                color = Color.White.copy(alpha = 0.85f)
+                color = onBrandMuted
             )
             Text(
                 text = ImportVaultUiLogic.formatBdt(parentNetProfitMinor, language),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.ExtraBold,
-                color = if (parentNetProfitMinor >= 0L) Color(0xFF42F5AA) else Color(0xFFFF9DB0)
+                color = if (parentNetProfitMinor >= 0L) DarkSemanticColors.fullyPaid.foreground else DarkSemanticColors.overdue.foreground
             )
             val marginPct = if (netRevenueMinor > 0L) {
                 (parentNetProfitMinor.toDouble() / netRevenueMinor.toDouble()) * 100.0
@@ -195,7 +199,7 @@ fun LazyListScope.profitIntelligenceItems(
             Text(
                 text = "${if (isBn) "নিট বিক্রয়" else "Net Revenue"} ${ImportVaultUiLogic.formatBdt(netRevenueMinor, language)} · ${if (isBn) "মার্জিন" else "Margin"} ${ImportVaultUiLogic.formatPercent(marginPct, language)}",
                 style = MaterialTheme.typography.bodySmall,
-                color = Color.White.copy(alpha = 0.88f)
+                color = onBrandMuted
             )
         }
     }

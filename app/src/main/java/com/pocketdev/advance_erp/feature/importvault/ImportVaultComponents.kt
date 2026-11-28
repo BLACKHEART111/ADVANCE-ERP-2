@@ -101,6 +101,7 @@ import com.pocketdev.advance_erp.core.designsystem.StatusSuccessContainer
 import com.pocketdev.advance_erp.core.designsystem.StatusWarning
 import com.pocketdev.advance_erp.core.designsystem.StatusWarningContainer
 import com.pocketdev.advance_erp.core.model.AppLanguage
+import com.pocketdev.advance_erp.core.theme.ErpTheme
 import com.pocketdev.advance_erp.core.util.Formatters
 import com.pocketdev.advance_erp.domain.model.AgingSummary
 import com.pocketdev.advance_erp.domain.model.CashRecoverySummary
@@ -117,16 +118,21 @@ import java.io.File
 import java.util.Calendar
 import kotlin.math.abs
 
-val VAULT_CHART_PALETTE = listOf(
-    Color(0xFF792B87),
-    Color(0xFF1B7180),
-    Color(0xFF23845B),
-    Color(0xFFC96F0A),
-    Color(0xFF3977B8),
-    Color(0xFFD04C72),
-    Color(0xFF6B5B95),
-    Color(0xFF0E8899)
-)
+@Composable
+fun rememberVaultChartPalette(): List<Color> {
+    val colors = MaterialTheme.colorScheme
+    val semantic = ErpTheme.semantic
+    return listOf(
+        colors.primary,
+        colors.secondary,
+        semantic.fullyPaid.foreground,
+        semantic.outstanding.foreground,
+        semantic.advanceCredit.foreground,
+        semantic.overdue.foreground,
+        semantic.partiallyPaid.foreground,
+        semantic.lowStock.foreground
+    )
+}
 
 @Composable
 fun VaultCard(
@@ -255,7 +261,7 @@ fun VaultWrappedTabBar(
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
-        color = if (tokens.isDark) Color(0xFF151830) else Color(0xFFF1E9FA),
+        color = colors.surfaceVariant,
         border = BorderStroke(
             width = 1.dp,
             brush = Brush.horizontalGradient(listOf(tokens.cardBorderStart, tokens.cardBorderEnd))
@@ -342,13 +348,12 @@ fun VaultKpiTile(
     subtitle: String? = null
 ) {
     val tokens = LocalDashboardTokens.current
-    val containerColor = if (tokens.isDark) Color(0xFF1A1F3C) else Color(0xFFF7F3FC)
-    val borderColor = if (tokens.isDark) Color(0xFF2E3663) else Color(0xFFE8DDF6)
+    val colors = MaterialTheme.colorScheme
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(12.dp),
-        color = containerColor,
-        border = BorderStroke(0.9.dp, borderColor)
+        color = colors.surfaceVariant,
+        border = BorderStroke(0.9.dp, tokens.cardBorderStart)
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 11.dp, vertical = 9.dp),
@@ -798,6 +803,7 @@ fun ProfitContributionChartCard(
                         modifier = Modifier.size(136.dp),
                         contentAlignment = Alignment.Center
                     ) {
+                        val chartPalette = rememberVaultChartPalette()
                         val totalAmt = maxOf(1L, donutSlices.sumOf { it.amountMinor }).toFloat()
                         Canvas(modifier = Modifier.size(132.dp)) {
                             val strokeWidth = 22.dp.toPx()
@@ -806,7 +812,7 @@ fun ProfitContributionChartCard(
                             var startAngle = -90f
                             donutSlices.forEachIndexed { idx, sl ->
                                 val sweep = (sl.amountMinor.toFloat() / totalAmt) * 360f
-                                val tint = VAULT_CHART_PALETTE[idx % VAULT_CHART_PALETTE.size]
+                                val tint = chartPalette[idx % chartPalette.size]
                                 drawArc(
                                     color = tint,
                                     startAngle = startAngle,
@@ -835,12 +841,13 @@ fun ProfitContributionChartCard(
                         }
                     }
 
+                    val chartLegendPalette = rememberVaultChartPalette()
                     Column(
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         donutSlices.forEachIndexed { idx, sl ->
-                            val tint = VAULT_CHART_PALETTE[idx % VAULT_CHART_PALETTE.size]
+                            val tint = chartLegendPalette[idx % chartLegendPalette.size]
                             val canTap = onSliceClick != null && sl.id != "__residual__"
                             Row(
                                 modifier = Modifier
@@ -2074,9 +2081,8 @@ fun FilterOptionChip(
             .clickable(role = Role.Checkbox, onClick = onClick),
         shape = RoundedCornerShape(12.dp),
         color = when {
-            selected && tokens.isDark -> Color(0xFF281D4B)
             selected -> colors.primaryContainer
-            tokens.isDark -> Color(0xFF151830)
+            tokens.isDark -> colors.surfaceVariant
             else -> tokens.cardBgStart
         },
         border = BorderStroke(

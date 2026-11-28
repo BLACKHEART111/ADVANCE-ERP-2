@@ -86,6 +86,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextStyle
@@ -100,9 +101,11 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
-import com.pocketdev.advance_erp.core.designsystem.LocalIsDarkTheme
 import com.pocketdev.advance_erp.core.designsystem.rememberImageModel
 import com.pocketdev.advance_erp.core.engine.InvoiceTotalsCalculation
+import com.pocketdev.advance_erp.core.theme.DarkSemanticColors
+import com.pocketdev.advance_erp.core.theme.ErpTheme
+import com.pocketdev.advance_erp.core.theme.LightSemanticColors
 import com.pocketdev.advance_erp.core.util.Formatters
 import com.pocketdev.advance_erp.core.util.sellableStockForProduct
 import com.pocketdev.advance_erp.core.util.sellableStockForVariant
@@ -173,141 +176,85 @@ internal data class SalesInvoicePalette(
 
 @Composable
 internal fun rememberSalesInvoicePalette(): SalesInvoicePalette {
-    val dark = LocalIsDarkTheme.current
-    return remember(dark) {
-        if (!dark) {
-            SalesInvoicePalette(
-                isDark = false,
-                sheetBg = Color(0xFFF6F4FA),
-                cardBg = Color(0xFFFFFFFF),
-                cardBorder = Color(0xFFE4DCF1),
-                subtleSurface = Color(0xFFF3EFF9),
-                inputBg = Color(0xFFFFFFFF),
-                inputBorder = Color(0xFFD5CAE7),
-                primaryPurple = Color(0xFF7B1FA2),
-                primaryPurpleStrong = Color(0xFF6A1B9A),
-                secondaryTeal = Color(0xFF0E7C7B),
-                textPrimary = Color(0xFF1F1630),
-                textSecondary = Color(0xFF534966),
-                textMuted = Color(0xFF7A708B),
-                customerGradientStart = Color(0xFFEFE8FB),
-                customerGradientEnd = Color(0xFFF9F6FE),
-                customerBorder = Color(0xFFDAD0EE),
-                avatarBg = Color(0xFFE4D6FA),
-                iconBadgeBg = Color(0xFFF1E9FC),
-                variantChipBg = Color(0xFFD6F2EE),
-                variantChipText = Color(0xFF0F6B61),
-                itemTotalBg = Color(0xFFF3EAFD),
-                itemTotalLabel = Color(0xFF5E4E7B),
-                itemTotalValue = Color(0xFF6A1B9A),
-                kpiSalesBg = Color(0xFFF2ECFD),
-                kpiSalesIconBg = Color(0xFFE1D2FA),
-                kpiSalesIcon = Color(0xFF7B1FA2),
-                kpiPaidBg = Color(0xFFEAF8F0),
-                kpiPaidIconBg = Color(0xFFCCEEDB),
-                kpiPaidIcon = Color(0xFF15803D),
-                kpiPaidText = Color(0xFF0E7437),
-                kpiDueBg = Color(0xFFFDF0F2),
-                kpiDueIconBg = Color(0xFFFAD8DE),
-                kpiDueIcon = Color(0xFFC62828),
-                kpiDueText = Color(0xFFC62828),
-                kpiReturnBg = Color(0xFFEDF5FD),
-                kpiReturnIconBg = Color(0xFFD3E6FA),
-                kpiReturnIcon = Color(0xFF1D6FB8),
-                fullPayBg = Color(0xFFE2F6F3),
-                fullPayBorder = Color(0xFF4DB6AC),
-                fullPayText = Color(0xFF00695C),
-                chevronBoxBg = Color(0xFFF1E8FB),
-                stockOkText = Color(0xFF167347),
-                errorText = Color(0xFFDC2626),
-                profitText = Color(0xFF15803D),
-                footerBg = Color(0xFFFFFFFF),
-                cancelBorder = Color(0xFFD7CEE6),
-                draftBg = Color(0xFFEDF1F7),
-                draftBorder = Color(0xFFCBD5E1),
-                draftText = Color(0xFF1E293B),
-                confirmGreen = Color(0xFF159947)
-            )
-        } else {
-            SalesInvoicePalette(
-                isDark = true,
-                sheetBg = Color(0xFF14111A),
-                cardBg = Color(0xFF201A29),
-                cardBorder = Color(0xFF392E49),
-                subtleSurface = Color(0xFF2A2236),
-                inputBg = Color(0xFF191421),
-                inputBorder = Color(0xFF4B3D60),
-                primaryPurple = Color(0xFFD08BE8),
-                primaryPurpleStrong = Color(0xFF9C27B0),
-                secondaryTeal = Color(0xFF64D8D6),
-                textPrimary = Color(0xFFF5EFFC),
-                textSecondary = Color(0xFFC9BEDB),
-                textMuted = Color(0xFF9B8EB0),
-                customerGradientStart = Color(0xFF281E38),
-                customerGradientEnd = Color(0xFF211A2E),
-                customerBorder = Color(0xFF44335D),
-                avatarBg = Color(0xFF3B2858),
-                iconBadgeBg = Color(0xFF332547),
-                variantChipBg = Color(0xFF164341),
-                variantChipText = Color(0xFF7BE8DF),
-                itemTotalBg = Color(0xFF312147),
-                itemTotalLabel = Color(0xFFCBB8E6),
-                itemTotalValue = Color(0xFFE2AEF6),
-                kpiSalesBg = Color(0xFF271D38),
-                kpiSalesIconBg = Color(0xFF3C2B57),
-                kpiSalesIcon = Color(0xFFD79CF0),
-                kpiPaidBg = Color(0xFF162B21),
-                kpiPaidIconBg = Color(0xFF1F4733),
-                kpiPaidIcon = Color(0xFF6EE7A6),
-                kpiPaidText = Color(0xFF7CE8AF),
-                kpiDueBg = Color(0xFF341B22),
-                kpiDueIconBg = Color(0xFF532530),
-                kpiDueIcon = Color(0xFFFF8A8A),
-                kpiDueText = Color(0xFFFF8A8A),
-                kpiReturnBg = Color(0xFF182538),
-                kpiReturnIconBg = Color(0xFF233958),
-                kpiReturnIcon = Color(0xFF7DC0FF),
-                fullPayBg = Color(0xFF163C3B),
-                fullPayBorder = Color(0xFF3B9D96),
-                fullPayText = Color(0xFF7FE7DF),
-                chevronBoxBg = Color(0xFF35264B),
-                stockOkText = Color(0xFF7CE8AF),
-                errorText = Color(0xFFFF8A8A),
-                profitText = Color(0xFF7CE8AF),
-                footerBg = Color(0xFF1B1523),
-                cancelBorder = Color(0xFF4A3D5C),
-                draftBg = Color(0xFF292434),
-                draftBorder = Color(0xFF4A425B),
-                draftText = Color(0xFFEBE4F5),
-                confirmGreen = Color(0xFF169E4B)
-            )
-        }
+    val palette = ErpTheme.palette
+    val semantic = ErpTheme.semantic
+    val scheme = MaterialTheme.colorScheme
+    return remember(palette, semantic, scheme) {
+        val isDark = palette.isDark
+        SalesInvoicePalette(
+            isDark = isDark,
+            sheetBg = palette.background,
+            cardBg = palette.cardSurface,
+            cardBorder = palette.outline,
+            subtleSurface = palette.surfaceVariant,
+            inputBg = if (isDark) lerp(palette.surface, palette.container, 0.30f) else palette.cardSurface,
+            inputBorder = palette.outline,
+            primaryPurple = palette.primary,
+            primaryPurpleStrong = if (isDark) palette.brandGradientEnd else palette.primary,
+            secondaryTeal = scheme.secondary,
+            textPrimary = palette.primaryText,
+            textSecondary = palette.secondaryText,
+            textMuted = palette.disabledText,
+            customerGradientStart = palette.container,
+            customerGradientEnd = palette.surfaceVariant,
+            customerBorder = palette.outline,
+            avatarBg = palette.container,
+            iconBadgeBg = palette.surfaceVariant,
+            variantChipBg = scheme.secondaryContainer,
+            variantChipText = scheme.onSecondaryContainer,
+            itemTotalBg = palette.container,
+            itemTotalLabel = palette.secondaryText,
+            itemTotalValue = palette.onContainer,
+            kpiSalesBg = lerp(palette.cardSurface, palette.container, 0.55f),
+            kpiSalesIconBg = palette.container,
+            kpiSalesIcon = palette.primary,
+            kpiPaidBg = semantic.fullyPaid.background,
+            kpiPaidIconBg = lerp(semantic.fullyPaid.background, semantic.fullyPaid.foreground, 0.16f),
+            kpiPaidIcon = semantic.fullyPaid.foreground,
+            kpiPaidText = semantic.fullyPaid.foreground,
+            kpiDueBg = semantic.outstanding.background,
+            kpiDueIconBg = lerp(semantic.outstanding.background, semantic.outstanding.foreground, 0.16f),
+            kpiDueIcon = semantic.outstanding.foreground,
+            kpiDueText = semantic.outstanding.foreground,
+            kpiReturnBg = semantic.advanceCredit.background,
+            kpiReturnIconBg = lerp(semantic.advanceCredit.background, semantic.advanceCredit.foreground, 0.16f),
+            kpiReturnIcon = semantic.advanceCredit.foreground,
+            fullPayBg = semantic.fullyPaid.background,
+            fullPayBorder = semantic.fullyPaid.border,
+            fullPayText = semantic.fullyPaid.foreground,
+            chevronBoxBg = palette.container,
+            stockOkText = semantic.fullyPaid.foreground,
+            errorText = semantic.overdue.foreground,
+            profitText = semantic.fullyPaid.foreground,
+            footerBg = palette.surface,
+            cancelBorder = palette.outline,
+            draftBg = semantic.cancelled.background,
+            draftBorder = semantic.cancelled.border,
+            draftText = semantic.cancelled.foreground,
+            confirmGreen = LightSemanticColors.fullyPaid.foreground
+        )
     }
 }
 
-internal val purplePillGradient = Brush.horizontalGradient(
-    colors = listOf(Color(0xFF9C27B0), Color(0xFF6A1B9A))
-)
+internal val purplePillGradient: Brush
+    @Composable get() = Brush.horizontalGradient(colors = ErpTheme.palette.brandGradientColors)
 
-internal val activeTileGradient = Brush.linearGradient(
-    colors = listOf(Color(0xFF9426AD), Color(0xFF5C157B))
-)
+internal val activeTileGradient: Brush
+    @Composable get() = Brush.linearGradient(colors = ErpTheme.palette.brandGradientColors)
 
 @Composable
 internal fun SalesInvoiceHeroBackground(
     isDark: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val bgColors = if (isDark) {
-        listOf(Color(0xFF2C0744), Color(0xFF551573), Color(0xFF135C5E))
-    } else {
-        listOf(Color(0xFF450B67), Color(0xFF7E1FA4), Color(0xFF9C27B0), Color(0xFF26A69A))
-    }
+    val palette = ErpTheme.palette
+    val waveAccent = palette.preset.dark.accent.copy(alpha = if (isDark) 0.18f else 0.24f)
+    val waveHighlight = palette.onBrandGradient.copy(alpha = if (isDark) 0.05f else 0.08f)
 
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .background(Brush.linearGradient(colors = bgColors))
+            .background(Brush.linearGradient(colors = palette.brandGradientColors))
     ) {
         Canvas(modifier = Modifier.matchParentSize()) {
             val w = size.width
@@ -319,7 +266,7 @@ internal fun SalesInvoiceHeroBackground(
                     lineTo(w, 0f)
                     close()
                 },
-                color = Color(0xFF4DD0E1).copy(alpha = if (isDark) 0.16f else 0.24f)
+                color = waveAccent
             )
             drawPath(
                 path = Path().apply {
@@ -329,7 +276,7 @@ internal fun SalesInvoiceHeroBackground(
                     lineTo(w, h)
                     close()
                 },
-                color = Color.White.copy(alpha = if (isDark) 0.04f else 0.08f)
+                color = waveHighlight
             )
         }
     }
@@ -359,7 +306,7 @@ internal fun SalesInvoiceHeroHeader(
             Icon(
                 imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
                 contentDescription = "Back",
-                tint = Color.White,
+                tint = ErpTheme.palette.onBrandGradient,
                 modifier = Modifier.size(21.dp)
             )
         }
@@ -369,7 +316,7 @@ internal fun SalesInvoiceHeroHeader(
         Column(modifier = Modifier.weight(1f).padding(end = 6.dp)) {
             Text(
                 text = title,
-                color = Color.White,
+                color = ErpTheme.palette.onBrandGradient,
                 fontSize = 18.5.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
@@ -377,7 +324,7 @@ internal fun SalesInvoiceHeroHeader(
             )
             Text(
                 text = subtitle,
-                color = Color.White.copy(alpha = 0.88f),
+                color = ErpTheme.palette.onBrandGradientMuted,
                 fontSize = 11.sp,
                 letterSpacing = (-0.15).sp,
                 maxLines = 1,
@@ -415,21 +362,22 @@ private fun HeroCircleActionButton(
     isActive: Boolean,
     onClick: () -> Unit
 ) {
+    val palette = ErpTheme.palette
     Box(
         modifier = Modifier
             .size(36.dp)
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.22f))
+            .background(palette.onBrandGradient.copy(alpha = 0.22f))
             .padding(2.dp)
             .clip(CircleShape)
-            .background(Color.White)
+            .background(palette.cardSurface)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
-            tint = if (isActive) Color(0xFF6A1B9A) else Color(0xFF8C7FA3),
+            tint = if (isActive) palette.primary else palette.disabledText,
             modifier = Modifier.size(17.dp)
         )
     }
@@ -1259,22 +1207,34 @@ internal fun SalesInvoiceSummaryCard(
     hasItems: Boolean,
     isBangla: Boolean
 ) {
+    val palette = ErpTheme.palette
+    val design = ErpTheme.design
+    val onBrand = palette.onBrandGradient
+    val onBrandMuted = palette.onBrandGradientMuted
+    val waveColor1 = palette.accent.copy(alpha = 0.22f)
+    val waveColor2 = palette.onBrandGradient.copy(alpha = 0.10f)
+    val discountValueColor = if (totals.invoiceDiscountMinor > 0L) {
+        DarkSemanticColors.overdue.foreground
+    } else {
+        onBrand
+    }
+    val positiveHighlight = DarkSemanticColors.fullyPaid.foreground
+    val dueLabelColor = if (totals.dueMinor > 0L) DarkSemanticColors.outstanding.foreground else onBrandMuted
+    val dueValueColor = if (totals.dueMinor > 0L) DarkSemanticColors.outstanding.foreground else positiveHighlight
+    val lossColor = DarkSemanticColors.overdue.foreground
+
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(design.cardCornerRadius),
         color = Color.Transparent,
-        shadowElevation = 3.dp
+        shadowElevation = design.cardElevationDefault
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(
-                    Brush.linearGradient(
-                        colors = listOf(Color(0xFF390B54), Color(0xFF5A177C), Color(0xFF28073D))
-                    )
-                )
+                .background(Brush.linearGradient(palette.brandGradientColors))
         ) {
-            // Subtle magenta wave curves along the bottom-left matching reference
+            // Subtle themed wave curves along the bottom-left
             Canvas(modifier = Modifier.matchParentSize()) {
                 val w = size.width
                 val h = size.height
@@ -1286,7 +1246,7 @@ internal fun SalesInvoiceSummaryCard(
                         lineTo(0f, h)
                         close()
                     },
-                    color = Color(0xFFC026D3).copy(alpha = 0.20f)
+                    color = waveColor1
                 )
                 drawPath(
                     path = Path().apply {
@@ -1295,7 +1255,7 @@ internal fun SalesInvoiceSummaryCard(
                         lineTo(0f, h)
                         close()
                     },
-                    color = Color(0xFFE879F9).copy(alpha = 0.16f)
+                    color = waveColor2
                 )
             }
 
@@ -1314,13 +1274,13 @@ internal fun SalesInvoiceSummaryCard(
                     Icon(
                         imageVector = Icons.Outlined.Equalizer,
                         contentDescription = null,
-                        tint = Color(0xFFE879F9),
+                        tint = onBrand,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(5.dp))
                     Text(
                         text = if (isBangla) "চালান সারাংশ" else "Invoice Summary",
-                        color = Color.White,
+                        color = onBrand,
                         fontSize = 12.sp,
                         letterSpacing = (-0.2).sp,
                         fontWeight = FontWeight.Bold,
@@ -1335,7 +1295,7 @@ internal fun SalesInvoiceSummaryCard(
                         .fillMaxHeight()
                         .padding(horizontal = 7.dp, vertical = 2.dp),
                     thickness = 1.dp,
-                    color = Color.White.copy(alpha = 0.22f)
+                    color = onBrand.copy(alpha = 0.22f)
                 )
 
                 // Right Pane: Financial Breakdown
@@ -1347,50 +1307,50 @@ internal fun SalesInvoiceSummaryCard(
                     SummaryMetricRow(
                         label = if (isBangla) "উপমোট ($itemCount টি) :" else "Subtotal ($itemCount $itemsWord) :",
                         value = "৳" + Formatters.formatMinorUnit(totals.subtotalMinor),
-                        labelColor = Color.White.copy(alpha = 0.85f),
-                        valueColor = Color.White,
+                        labelColor = onBrandMuted,
+                        valueColor = onBrand,
                         fontSize = 11.sp
                     )
                     SummaryMetricRow(
                         label = if (isBangla) "চালান বাট্টা :" else "Invoice Discount :",
                         value = "(-) ৳" + Formatters.formatMinorUnit(totals.invoiceDiscountMinor),
-                        labelColor = Color.White.copy(alpha = 0.85f),
-                        valueColor = if (totals.invoiceDiscountMinor > 0L) Color(0xFFFFB4AB) else Color.White,
+                        labelColor = onBrandMuted,
+                        valueColor = discountValueColor,
                         fontSize = 11.sp
                     )
                     SummaryMetricRow(
                         label = if (isBangla) "অতিরিক্ত চার্জ :" else "Additional Charges :",
                         value = "(+) ৳" + Formatters.formatMinorUnit(totals.additionalChargesMinor),
-                        labelColor = Color.White.copy(alpha = 0.85f),
-                        valueColor = Color.White,
+                        labelColor = onBrandMuted,
+                        valueColor = onBrand,
                         fontSize = 11.sp
                     )
 
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 4.dp),
-                        color = Color.White.copy(alpha = 0.22f)
+                        color = onBrand.copy(alpha = 0.22f)
                     )
 
                     SummaryMetricRow(
                         label = if (isBangla) "সর্বমোট বিল :" else "Grand Total :",
                         value = "৳" + Formatters.formatMinorUnit(totals.grandTotalMinor),
-                        labelColor = Color.White,
-                        valueColor = Color(0xFF4ADE80),
+                        labelColor = onBrand,
+                        valueColor = positiveHighlight,
                         fontSize = 12.5.sp,
                         isBold = true
                     )
                     SummaryMetricRow(
                         label = if (isBangla) "পরিশোধিত :" else "Paid Amount :",
                         value = "৳" + Formatters.formatMinorUnit(totals.paidMinor),
-                        labelColor = Color.White.copy(alpha = 0.85f),
-                        valueColor = Color.White,
+                        labelColor = onBrandMuted,
+                        valueColor = onBrand,
                         fontSize = 11.sp
                     )
                     SummaryMetricRow(
                         label = if (isBangla) "বকেয়া (এই বিল) :" else "Due Amount :",
                         value = "৳" + Formatters.formatMinorUnit(totals.dueMinor),
-                        labelColor = if (totals.dueMinor > 0L) Color(0xFFFF6B6B) else Color.White.copy(alpha = 0.85f),
-                        valueColor = if (totals.dueMinor > 0L) Color(0xFFFF6B6B) else Color(0xFF4ADE80),
+                        labelColor = dueLabelColor,
+                        valueColor = dueValueColor,
                         fontSize = 11.sp,
                         isBold = totals.dueMinor > 0L
                     )
@@ -1398,9 +1358,9 @@ internal fun SalesInvoiceSummaryCard(
                     if (showProfit && hasItems) {
                         HorizontalDivider(
                             modifier = Modifier.padding(vertical = 4.dp),
-                            color = Color.White.copy(alpha = 0.22f)
+                            color = onBrand.copy(alpha = 0.22f)
                         )
-                        val profitSignColor = if (totals.estimatedProfitMinor >= 0L) Color.White else Color(0xFFFF8A8A)
+                        val profitSignColor = if (totals.estimatedProfitMinor >= 0L) onBrand else lossColor
                         val marginFormatted = String.format(Locale.US, "%.1f", totals.estimatedProfitMarginPercent)
                         val profitValue = "৳${Formatters.formatMinorUnit(totals.estimatedProfitMinor)} ($marginFormatted%)"
                         SummaryMetricRow(

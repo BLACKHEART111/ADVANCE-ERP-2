@@ -93,6 +93,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.pocketdev.advance_erp.core.theme.DarkSemanticColors
 import androidx.compose.ui.unit.sp
 import com.pocketdev.advance_erp.core.designsystem.DashboardColorTokens
 import com.pocketdev.advance_erp.core.designsystem.LocalDashboardTokens
@@ -551,11 +552,7 @@ fun ImportVaultHomeScreen(
                                 .clip(filterShape)
                                 .clickable(role = Role.Button) { showFilterDialog = true },
                             shape = filterShape,
-                            color = when {
-                                activeFilterCount > 0 && tokens.isDark -> Color(0xFF281D4B)
-                                activeFilterCount > 0 -> colors.primaryContainer
-                                else -> tokens.dateCardBg
-                            },
+                            color = if (activeFilterCount > 0) colors.primaryContainer else tokens.dateCardBg,
                             border = BorderStroke(
                                 width = 1.dp,
                                 color = if (activeFilterCount > 0) tokens.accentPurple else tokens.cardBorderStart
@@ -777,7 +774,11 @@ private fun VaultHomeHeroSection(
     onRefresh: () -> Unit
 ) {
     val isBn = language == AppLanguage.BANGLA
-    val netProfitColor = if (overview.totalAttributedNetProfitMinor >= 0L) Color(0xFF42F5AA) else Color(0xFFFF9DB0)
+    val netProfitColor = if (overview.totalAttributedNetProfitMinor >= 0L) {
+        DarkSemanticColors.fullyPaid.foreground
+    } else {
+        DarkSemanticColors.overdue.foreground
+    }
 
     VaultHeroCard {
         Row(
@@ -1114,8 +1115,8 @@ private fun VaultControlTierBar(
 ) {
     val isBn = language == AppLanguage.BANGLA
     val colors = MaterialTheme.colorScheme
-    val trackColor = if (tokens.isDark) Color(0xFF151830) else Color(0xFFF0E8F9)
-    val trackBorder = if (tokens.isDark) Color(0xFF2D365F) else tokens.cardBorderStart
+    val trackColor = colors.surfaceVariant
+    val trackBorder = tokens.cardBorderStart
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         // Tier 1: Full-width segmented scope toggle (Shipments vs PO View)
@@ -1200,11 +1201,7 @@ private fun VaultControlTierBar(
                             .clip(RoundedCornerShape(10.dp))
                             .clickable(role = Role.Tab) { onArchiveFilterChange(filter) },
                         shape = RoundedCornerShape(10.dp),
-                        color = when {
-                            selected && tokens.isDark -> Color(0xFF281D4B)
-                            selected -> colors.primaryContainer
-                            else -> tokens.cardBgStart
-                        },
+                        color = if (selected) colors.primaryContainer else tokens.cardBgStart,
                         border = BorderStroke(
                             width = 1.dp,
                             color = if (selected) tokens.accentPurple else trackBorder
@@ -1408,7 +1405,7 @@ private fun MonthShelfHeaderCard(
                 modifier = Modifier
                     .size(28.dp)
                     .clip(CircleShape)
-                    .background(if (tokens.isDark) Color(0xFF202546) else Color(0xFFF0E8F9)),
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -2057,8 +2054,8 @@ private fun PoFolderCard(
             if (po.originalCurrency != "BDT") {
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = if (tokens.isDark) Color(0xFF1A1F3C) else Color(0xFFF7F3FC),
-                    border = BorderStroke(0.7.dp, if (tokens.isDark) Color(0xFF2E3663) else Color(0xFFE8DDF6))
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    border = BorderStroke(0.7.dp, tokens.cardBorderStart)
                 ) {
                     Text(
                         text = "${if (isBn) "ক্রয়মূল্য" else "PO Cost"}: ${ImportVaultUiLogic.formatCurrency(po.originalTotalAmountMinor, po.originalCurrency, language)} @ ${po.exchangeRateToBdt}",
@@ -2143,10 +2140,10 @@ private fun CompactGridMetricsBox(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(11.dp),
-        color = if (tokens.isDark) Color(0xFF1A1F3C) else Color(0xFFF7F3FC),
+        color = MaterialTheme.colorScheme.surfaceVariant,
         border = BorderStroke(
             width = 0.8.dp,
-            color = if (tokens.isDark) Color(0xFF2E3663) else Color(0xFFE8DDF6)
+            color = tokens.cardBorderStart
         )
     ) {
         Column(
@@ -2243,7 +2240,7 @@ private fun FolderProgressFooter(
                 .height(if (compact) 5.dp else 6.dp)
                 .clip(RoundedCornerShape(3.dp)),
             color = barColor,
-            trackColor = if (tokens.isDark) Color(0xFF252A4A) else Color(0xFFEBE3F5)
+            trackColor = MaterialTheme.colorScheme.surfaceVariant
         )
     }
 }

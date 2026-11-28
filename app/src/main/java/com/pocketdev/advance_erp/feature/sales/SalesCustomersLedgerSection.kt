@@ -119,8 +119,9 @@ import com.pocketdev.advance_erp.R
 import com.pocketdev.advance_erp.core.designsystem.AdvanceErpLogo
 import com.pocketdev.advance_erp.core.designsystem.AutoShrinkSingleLineText
 import com.pocketdev.advance_erp.core.designsystem.BrandConfig
-import com.pocketdev.advance_erp.core.designsystem.LocalIsDarkTheme
 import com.pocketdev.advance_erp.core.model.AppLanguage
+import com.pocketdev.advance_erp.core.theme.ErpTheme
+import com.pocketdev.advance_erp.core.theme.FinancialSemanticStatus
 import com.pocketdev.advance_erp.data.entity.BusinessProfile
 import com.pocketdev.advance_erp.data.entity.Customer
 import java.io.File
@@ -173,99 +174,56 @@ internal data class SalesCustomersThemeTokens(
 
 @Composable
 internal fun rememberSalesCustomersTokens(): SalesCustomersThemeTokens {
-    val isDark = LocalIsDarkTheme.current
-    return remember(isDark) {
-        if (!isDark) {
-            SalesCustomersThemeTokens(
-                isDark = false,
-                topBarBg = Color(0xFFF5EFFB),
-                pageBgTop = Color(0xFFF4EEFB),
-                pageBgBottom = Color(0xFFECE2F7),
-                surfaceCardBg = Color(0xFFFFFFFF),
-                surfaceCardBorder = Color(0xFFE7DAF5),
-                headerTitleText = Color(0xFF21183A),
-                headerSubText = Color(0xFF5D5173),
-                bellTint = Color(0xFF3E1868),
-                langPillBorder = Color(0xFFCBB6E8),
-                langPillBg = Color(0xFFFFFFFF),
-                heroColors = listOf(Color(0xFF380E5C), Color(0xFF691A99), Color(0xFF9E2EB7)),
-                overlapBg = Color(0xFFFAF6FE),
-                smartBtnBgTop = Color(0xFFF3E8FD),
-                smartBtnBgBottom = Color(0xFFE7D6FA),
-                smartBtnBorder = Color(0xFFB57EE6),
-                smartBtnText = Color(0xFF2A1845),
-                tabBarStart = Color(0xFF23293A),
-                tabBarEnd = Color(0xFF31384D),
-                tabSelectedStart = Color(0xFFA734D8),
-                tabSelectedEnd = Color(0xFF641597),
-                tabSelectedBorder = Color(0xFFE2A7FF),
-                searchBg = Color(0xFFFFFFFF),
-                searchBorder = Color(0xFFDFD2EE),
-                searchHint = Color(0xFF786C8C),
-                summaryLabel = Color(0xFF5D5370),
-                summaryNeutralValue = Color(0xFF1D152B),
-                dueRed = Color(0xFFD91E36),
-                dueTintBg = Color(0xFFFDEAF0),
-                settledGreen = Color(0xFF15803D),
-                settledTintBg = Color(0xFFE6F6EC),
-                creditBlue = Color(0xFF1D4ED8),
-                creditTintBg = Color(0xFFE8F0FE),
-                avatarBg = Color(0xFFE6D5FA),
-                avatarText = Color(0xFF421970),
-                metricsStripBg = Color(0xFFF5EFFC),
-                metricsStripDivider = Color(0xFFE2D6F2),
-                actionOutlineBg = Color(0xFFFFFFFF),
-                actionOutlineBorder = Color(0xFFDCCEEC),
-                actionOutlineText = Color(0xFF271D3C),
-                primaryPurple = Color(0xFF6A1B9A),
-                expandedTrayBg = Color(0xFFF8F4FD)
-            )
-        } else {
-            SalesCustomersThemeTokens(
-                isDark = true,
-                topBarBg = Color(0xFF140F21),
-                pageBgTop = Color(0xFF120E1D),
-                pageBgBottom = Color(0xFF1A1429),
-                surfaceCardBg = Color(0xFF1E172E),
-                surfaceCardBorder = Color(0xFF392B56),
-                headerTitleText = Color(0xFFF6F0FF),
-                headerSubText = Color(0xFFB7ACD0),
-                bellTint = Color(0xFFDAB6FC),
-                langPillBorder = Color(0xFF4E3A73),
-                langPillBg = Color(0xFF1F1830),
-                heroColors = listOf(Color(0xFF1E0B36), Color(0xFF41156D), Color(0xFF6920A6)),
-                overlapBg = Color(0xFF171225),
-                smartBtnBgTop = Color(0xFF2B1C47),
-                smartBtnBgBottom = Color(0xFF201536),
-                smartBtnBorder = Color(0xFF9F5CE8),
-                smartBtnText = Color(0xFFF3EBFF),
-                tabBarStart = Color(0xFF181C2B),
-                tabBarEnd = Color(0xFF22283B),
-                tabSelectedStart = Color(0xFF9C30CF),
-                tabSelectedEnd = Color(0xFF5D178E),
-                tabSelectedBorder = Color(0xFFD598FA),
-                searchBg = Color(0xFF1D172B),
-                searchBorder = Color(0xFF3C2E59),
-                searchHint = Color(0xFF9D91B8),
-                summaryLabel = Color(0xFFB9AED0),
-                summaryNeutralValue = Color(0xFFF5EEFF),
-                dueRed = Color(0xFFFF6B81),
-                dueTintBg = Color(0xFF381928),
-                settledGreen = Color(0xFF34D399),
-                settledTintBg = Color(0xFF133328),
-                creditBlue = Color(0xFF60A5FA),
-                creditTintBg = Color(0xFF162B4D),
-                avatarBg = Color(0xFF392459),
-                avatarText = Color(0xFFECD8FF),
-                metricsStripBg = Color(0xFF261E3A),
-                metricsStripDivider = Color(0xFF3E305C),
-                actionOutlineBg = Color(0xFF231B36),
-                actionOutlineBorder = Color(0xFF433364),
-                actionOutlineText = Color(0xFFEFE7FC),
-                primaryPurple = Color(0xFFD08BFF),
-                expandedTrayBg = Color(0xFF241B37)
-            )
-        }
+    val palette = ErpTheme.palette
+    val semantic = ErpTheme.semantic
+    val scheme = MaterialTheme.colorScheme
+    return remember(palette, semantic, scheme) {
+        val isDark = palette.isDark
+        SalesCustomersThemeTokens(
+            isDark = isDark,
+            topBarBg = androidx.compose.ui.graphics.lerp(palette.background, palette.surface, 0.35f),
+            pageBgTop = palette.background,
+            pageBgBottom = androidx.compose.ui.graphics.lerp(palette.background, palette.container, 0.35f),
+            surfaceCardBg = palette.cardSurface,
+            surfaceCardBorder = palette.outlineVariant,
+            headerTitleText = palette.primaryText,
+            headerSubText = palette.secondaryText,
+            bellTint = palette.primary,
+            langPillBorder = palette.outline,
+            langPillBg = palette.cardSurface,
+            heroColors = palette.brandGradientColors,
+            overlapBg = androidx.compose.ui.graphics.lerp(palette.background, palette.cardSurface, 0.45f),
+            smartBtnBgTop = palette.surfaceVariant,
+            smartBtnBgBottom = palette.container,
+            smartBtnBorder = palette.primary.copy(alpha = 0.55f),
+            smartBtnText = palette.onContainer,
+            tabBarStart = palette.preset.dark.background,
+            tabBarEnd = palette.preset.dark.surface,
+            tabSelectedStart = palette.brandGradientStart,
+            tabSelectedEnd = palette.brandGradientEnd,
+            tabSelectedBorder = palette.preset.dark.accent,
+            searchBg = palette.cardSurface,
+            searchBorder = palette.outline,
+            searchHint = palette.disabledText,
+            summaryLabel = palette.secondaryText,
+            summaryNeutralValue = palette.primaryText,
+            // Spec Section 4: ordinary dues use gentle Outstanding tokens rather than harsh red.
+            dueRed = semantic.outstanding.foreground,
+            dueTintBg = semantic.outstanding.background,
+            settledGreen = semantic.fullyPaid.foreground,
+            settledTintBg = semantic.fullyPaid.background,
+            creditBlue = semantic.advanceCredit.foreground,
+            creditTintBg = semantic.advanceCredit.background,
+            avatarBg = palette.container,
+            avatarText = palette.onContainer,
+            metricsStripBg = palette.surfaceVariant,
+            metricsStripDivider = palette.outlineVariant,
+            actionOutlineBg = palette.cardSurface,
+            actionOutlineBorder = palette.outline,
+            actionOutlineText = palette.primaryText,
+            primaryPurple = palette.primary,
+            expandedTrayBg = palette.surfaceVariant
+        )
     }
 }
 
@@ -394,7 +352,7 @@ internal fun SalesIntegratedTopSection(
                             .padding(top = 9.dp, end = 5.dp)
                             .size(8.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFFFF2D55))
+                            .background(ErpTheme.semantic.overdue.foreground)
                     )
                 }
             }
@@ -449,9 +407,8 @@ internal fun SalesIntegratedTopSection(
                     modifier = Modifier.padding(2.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    val activeBrush = Brush.horizontalGradient(
-                        listOf(Color(0xFF4F137C), Color(0xFF8B2FC9))
-                    )
+                    val palette = ErpTheme.palette
+                    val activeBrush = Brush.horizontalGradient(palette.brandGradientColors)
                     Box(
                         modifier = Modifier
                             .fillMaxHeight()
@@ -464,7 +421,7 @@ internal fun SalesIntegratedTopSection(
                             text = "বাং",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (isBangla) Color.White else tokens.headerTitleText,
+                            color = if (isBangla) palette.onBrandGradient else tokens.headerTitleText,
                             maxLines = 1,
                             softWrap = false
                         )
@@ -481,7 +438,7 @@ internal fun SalesIntegratedTopSection(
                             text = "EN",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (!isBangla) Color.White else tokens.headerTitleText,
+                            color = if (!isBangla) palette.onBrandGradient else tokens.headerTitleText,
                             maxLines = 1,
                             softWrap = false
                         )
@@ -490,7 +447,12 @@ internal fun SalesIntegratedTopSection(
             }
         }
 
-        // 2. Purple Gradient Wave Banner + Compact Curved Overlap Cap directly above tabs
+        // 2. Gradient Wave Banner + Compact Curved Overlap Cap directly above tabs
+        val heroPalette = ErpTheme.palette
+        val waveBackStart = heroPalette.preset.dark.accent.copy(alpha = if (tokens.isDark) 0.18f else 0.24f)
+        val waveBackEnd = heroPalette.onBrandGradient.copy(alpha = if (tokens.isDark) 0.14f else 0.20f)
+        val waveFrontStart = heroPalette.accent.copy(alpha = if (tokens.isDark) 0.20f else 0.26f)
+        val waveFrontEnd = heroPalette.preset.dark.accent.copy(alpha = if (tokens.isDark) 0.28f else 0.36f)
         Box(modifier = Modifier.fillMaxWidth()) {
             Box(
                 modifier = Modifier
@@ -509,12 +471,7 @@ internal fun SalesIntegratedTopSection(
                     }
                     drawPath(
                         path = backWave,
-                        brush = Brush.horizontalGradient(
-                            listOf(
-                                Color(0xFFC550EE).copy(alpha = if (tokens.isDark) 0.18f else 0.24f),
-                                Color(0xFFF37EE0).copy(alpha = if (tokens.isDark) 0.24f else 0.34f)
-                            )
-                        )
+                        brush = Brush.horizontalGradient(listOf(waveBackStart, waveBackEnd))
                     )
                     val frontWave = Path().apply {
                         moveTo(w * 0.52f, h)
@@ -524,12 +481,7 @@ internal fun SalesIntegratedTopSection(
                     }
                     drawPath(
                         path = frontWave,
-                        brush = Brush.horizontalGradient(
-                            listOf(
-                                Color(0xFFB541E3).copy(alpha = if (tokens.isDark) 0.20f else 0.26f),
-                                Color(0xFFFF8BE0).copy(alpha = if (tokens.isDark) 0.28f else 0.38f)
-                            )
-                        )
+                        brush = Brush.horizontalGradient(listOf(waveFrontStart, waveFrontEnd))
                     )
                 }
 
@@ -542,14 +494,14 @@ internal fun SalesIntegratedTopSection(
                     Icon(
                         imageVector = heroIcon,
                         contentDescription = null,
-                        tint = Color.White.copy(alpha = 0.90f),
+                        tint = heroPalette.onBrandGradient,
                         modifier = Modifier.size(28.dp)
                     )
                     Spacer(modifier = Modifier.width(11.dp))
                     Column {
                         Text(
                             text = if (isBangla) heroTitleBn else heroTitleEn,
-                            color = Color.White,
+                            color = heroPalette.onBrandGradient,
                             fontSize = 18.sp,
                             lineHeight = 21.sp,
                             fontWeight = FontWeight.ExtraBold,
@@ -558,7 +510,7 @@ internal fun SalesIntegratedTopSection(
                         )
                         Text(
                             text = heroSubtitle,
-                            color = Color.White.copy(alpha = 0.86f),
+                            color = heroPalette.onBrandGradientMuted,
                             fontSize = 11.sp,
                             lineHeight = 14.sp,
                             fontWeight = FontWeight.Medium,
@@ -612,8 +564,8 @@ internal fun SalesIntegratedTopSection(
                                             .shadow(
                                                 elevation = 8.dp,
                                                 shape = pillShape,
-                                                ambientColor = Color(0xFF9C27B0),
-                                                spotColor = Color(0xFF9C27B0)
+                                                ambientColor = heroPalette.primary,
+                                                spotColor = heroPalette.primary
                                             )
                                             .clip(pillShape)
                                             .background(
@@ -637,14 +589,14 @@ internal fun SalesIntegratedTopSection(
                                 Icon(
                                     imageVector = icon,
                                     contentDescription = null,
-                                    tint = if (selected) Color.White else Color.White.copy(alpha = 0.85f),
+                                    tint = if (selected) heroPalette.onBrandGradient else Color.White.copy(alpha = 0.85f),
                                     modifier = Modifier.size(15.dp)
                                 )
                                 Text(
                                     text = title,
                                     fontSize = 12.sp,
                                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (selected) Color.White else Color.White.copy(alpha = 0.88f),
+                                    color = if (selected) heroPalette.onBrandGradient else Color.White.copy(alpha = 0.88f),
                                     maxLines = 1,
                                     softWrap = false
                                 )
@@ -695,7 +647,9 @@ internal fun SalesCustomersLedgerTabContent(
             .fillMaxSize()
             .background(Brush.verticalGradient(listOf(tokens.pageBgTop, tokens.pageBgBottom)))
     ) {
-        // Subtle soft bottom lavender wave matching reference screenshot
+        // Subtle soft bottom wave matching centralized theme palette
+        val bottomWaveStart = ErpTheme.palette.accent.copy(alpha = if (tokens.isDark) 0.16f else 0.18f)
+        val bottomWaveEnd = ErpTheme.palette.primary.copy(alpha = if (tokens.isDark) 0.22f else 0.24f)
         Canvas(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -713,12 +667,7 @@ internal fun SalesCustomersLedgerTabContent(
             }
             drawPath(
                 path = wave,
-                brush = Brush.horizontalGradient(
-                    listOf(
-                        Color(0xFF9C27B0).copy(alpha = if (tokens.isDark) 0.16f else 0.18f),
-                        Color(0xFF7B1FA2).copy(alpha = if (tokens.isDark) 0.22f else 0.24f)
-                    )
-                )
+                brush = Brush.horizontalGradient(listOf(bottomWaveStart, bottomWaveEnd))
             )
         }
 
@@ -1189,16 +1138,24 @@ private fun SalesPremiumCustomerCard(
         label = "customer_card_chevron"
     )
 
-    // Strict semantic status colors: Red = Due, Green = Settled, Blue = Advance Credit
+    val cardSemantic = ErpTheme.semantic
     val (statusColor, statusTintBg, statusIcon, statusLabel, rightBalanceLabel, rightBalanceMinor) = when (metrics.status) {
-        CustomerAccountStatus.DUE -> Sextuple(
-            tokens.dueRed,
-            tokens.dueTintBg,
-            Icons.Outlined.Schedule,
-            if (isBangla) "বকেয়া আছে" else "Due",
-            if (isBangla) "মোট বকেয়া" else "Outstanding",
-            metrics.outstandingDueMinor
-        )
+        CustomerAccountStatus.DUE -> {
+            val duePair = if (metrics.isOverCreditLimit) cardSemantic.overdue else cardSemantic.outstanding
+            val dueIcon = if (metrics.isOverCreditLimit) {
+                cardSemantic.iconFor(FinancialSemanticStatus.OVERDUE)
+            } else {
+                Icons.Outlined.Schedule
+            }
+            Sextuple(
+                duePair.foreground,
+                duePair.background,
+                dueIcon,
+                if (isBangla) "বকেয়া আছে" else "Due",
+                if (isBangla) "মোট বকেয়া" else "Outstanding",
+                metrics.outstandingDueMinor
+            )
+        }
         CustomerAccountStatus.SETTLED -> Sextuple(
             tokens.settledGreen,
             tokens.settledTintBg,
@@ -1467,13 +1424,13 @@ private fun SalesPremiumCustomerCard(
                 )
                 ActionOutlineButton(
                     icon = Icons.AutoMirrored.Filled.Send,
-                    iconTint = Color(0xFF1FAF54),
+                    iconTint = tokens.settledGreen,
                     label = "WhatsApp",
                     tokens = tokens,
                     onClick = onOpenWhatsApp,
                     leadingContent = {
                         WhatsAppBubbleIcon(
-                            tint = Color(0xFF1FAF54),
+                            tint = tokens.settledGreen,
                             modifier = Modifier.size(13.dp)
                         )
                     },
@@ -1488,6 +1445,7 @@ private fun SalesPremiumCustomerCard(
                     modifier = Modifier.weight(1.00f)
                 )
 
+                val cardPalette = ErpTheme.palette
                 val ledgerShape = RoundedCornerShape(10.dp)
                 Box(
                     modifier = Modifier
@@ -1495,9 +1453,7 @@ private fun SalesPremiumCustomerCard(
                         .height(32.dp)
                         .clip(ledgerShape)
                         .background(
-                            Brush.horizontalGradient(
-                                listOf(Color(0xFF5D168B), Color(0xFF9327B7))
-                            )
+                            Brush.horizontalGradient(cardPalette.brandGradientColors)
                         )
                         .clickable(role = Role.Button, onClick = onViewLedger)
                         .padding(horizontal = 5.dp),
@@ -1510,7 +1466,7 @@ private fun SalesPremiumCustomerCard(
                         Icon(
                             imageVector = Icons.Outlined.MenuBook,
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = cardPalette.onBrandGradient,
                             modifier = Modifier.size(12.dp)
                         )
                         AutoShrinkSingleLineText(
@@ -1518,7 +1474,7 @@ private fun SalesPremiumCustomerCard(
                             style = TextStyle(
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White
+                                color = cardPalette.onBrandGradient
                             ),
                             minFontSizeSp = 7.5f,
                             keepSpacesNonBreaking = false,
@@ -1900,21 +1856,20 @@ internal fun SalesAddCustomerFab(
     modifier: Modifier = Modifier
 ) {
     val tokens = rememberSalesCustomersTokens()
-    val gradient = Brush.verticalGradient(
-        listOf(Color(0xFFA033D5), Color(0xFF631796))
-    )
+    val palette = ErpTheme.palette
+    val gradient = Brush.verticalGradient(palette.brandGradientColors)
     Box(
         modifier = modifier
             .size(64.dp)
             .shadow(
                 elevation = if (tokens.isDark) 12.dp else 8.dp,
                 shape = CircleShape,
-                ambientColor = Color(0xFF8E24AA),
-                spotColor = Color(0xFF8E24AA)
+                ambientColor = palette.primary,
+                spotColor = palette.primary
             )
             .clip(CircleShape)
             .background(gradient)
-            .border(1.2.dp, Color.White.copy(alpha = 0.32f), CircleShape)
+            .border(1.2.dp, palette.onBrandGradient.copy(alpha = 0.32f), CircleShape)
             .clickable(role = Role.Button, onClick = onClick)
             .testTag("sales_add_customer_fab"),
         contentAlignment = Alignment.Center
@@ -1926,12 +1881,12 @@ internal fun SalesAddCustomerFab(
             Icon(
                 imageVector = Icons.Outlined.Add,
                 contentDescription = if (isBangla) "নতুন গ্রাহক" else "Add Customer",
-                tint = Color.White,
+                tint = palette.onBrandGradient,
                 modifier = Modifier.size(22.dp)
             )
             Text(
                 text = if (isBangla) "নতুন গ্রাহক" else "Add New",
-                color = Color.White,
+                color = palette.onBrandGradient,
                 fontSize = 8.5.sp,
                 lineHeight = 10.sp,
                 fontWeight = FontWeight.Bold,
@@ -2089,15 +2044,14 @@ internal fun SalesCustomerFilterSortSheet(
                 ) {
                     Text(if (isBangla) "বাতিল" else "Cancel")
                 }
+                val applyPalette = ErpTheme.palette
                 Box(
                     modifier = Modifier
                         .weight(1.3f)
-                        .heightIn(min = 46.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .heightIn(min = ErpTheme.design.minTouchTarget)
+                        .clip(RoundedCornerShape(ErpTheme.design.buttonCornerRadius))
                         .background(
-                            Brush.horizontalGradient(
-                                listOf(Color(0xFF5D168B), Color(0xFF9327B7))
-                            )
+                            Brush.horizontalGradient(applyPalette.brandGradientColors)
                         )
                         .clickable(role = Role.Button) {
                             onApply(
@@ -2111,7 +2065,7 @@ internal fun SalesCustomerFilterSortSheet(
                 ) {
                     Text(
                         text = if (isBangla) "প্রয়োগ করুন" else "Apply",
-                        color = Color.White,
+                        color = applyPalette.onBrandGradient,
                         fontWeight = FontWeight.Bold
                     )
                 }

@@ -37,6 +37,8 @@ import com.pocketdev.advance_erp.core.communication.*
 import com.pocketdev.advance_erp.core.communication.graphics.BrandedDocumentFormatter
 import com.pocketdev.advance_erp.core.communication.graphics.BrandedDocumentPalette
 import com.pocketdev.advance_erp.core.designsystem.*
+import com.pocketdev.advance_erp.core.theme.ErpTheme
+import com.pocketdev.advance_erp.core.theme.accessibleContentColorFor
 import com.pocketdev.advance_erp.core.util.ControlCenterShareService
 import com.pocketdev.advance_erp.data.entity.CommunicationSettings
 import java.io.File
@@ -651,7 +653,8 @@ fun CommunicationDialog(
                         }
 
                         "preview" -> state.prepared?.let { p ->
-                            val isDark = LocalIsDarkTheme.current
+                            val palette = ErpTheme.palette
+                            val semantic = ErpTheme.semantic
                             val showQuickShareHint =
                                 initialRequest != null && !settingsMode && !state.settings.previewBeforeSharing && !forceExpandedPreview
 
@@ -774,8 +777,8 @@ fun CommunicationDialog(
                                 title = label("PDF Invoice / Document", "PDF ইনভয়েস / ডকুমেন্ট"),
                                 subtitle = docReadySubtitle,
                                 icon = if (isXlsxActive) Icons.Outlined.TableChart else Icons.Outlined.PictureAsPdf,
-                                iconBg = if (isDark) Color(0xFF3E1F28) else Color(0xFFFDECEC),
-                                iconTint = if (isXlsxActive) SecondaryTeal else Color(0xFFC62828),
+                                iconBg = if (isXlsxActive) MaterialTheme.colorScheme.secondaryContainer else semantic.overdue.background,
+                                iconTint = if (isXlsxActive) SecondaryTeal else semantic.overdue.foreground,
                                 checked = ShareOutputFormat.PDF in state.selectedFormats,
                                 isLoading = state.generatingFormat == ShareOutputFormat.PDF,
                                 onToggle = { viewModel.toggleShareFormat(ShareOutputFormat.PDF) },
@@ -842,8 +845,8 @@ fun CommunicationDialog(
                                 title = label("Image Card", "ইমেজ কার্ড"),
                                 subtitle = imgSubtitle,
                                 icon = Icons.Outlined.Image,
-                                iconBg = if (isDark) Color(0xFF332042) else Color(0xFFF3E8FF),
-                                iconTint = PrimaryPurple,
+                                iconBg = palette.container,
+                                iconTint = palette.onContainer,
                                 checked = ShareOutputFormat.IMAGE_CARD in state.selectedFormats,
                                 isLoading = state.generatingFormat == ShareOutputFormat.IMAGE_CARD,
                                 onToggle = { viewModel.toggleShareFormat(ShareOutputFormat.IMAGE_CARD) },
@@ -861,8 +864,8 @@ fun CommunicationDialog(
                                     "WhatsApp বার্তা (ক্যাপশন) · $textLineCount লাইন"
                                 ),
                                 icon = Icons.Outlined.ChatBubbleOutline,
-                                iconBg = StatusSuccessContainer,
-                                iconTint = WhatsAppCtaGreen,
+                                iconBg = semantic.fullyPaid.background,
+                                iconTint = semantic.fullyPaid.foreground,
                                 checked = ShareOutputFormat.TEXT_MESSAGE in state.selectedFormats,
                                 isLoading = false,
                                 onToggle = { viewModel.toggleShareFormat(ShareOutputFormat.TEXT_MESSAGE) },
@@ -1032,13 +1035,14 @@ fun CommunicationDialog(
                             }
 
                             // 6. Reference #1 Green "Send via WhatsApp" Primary CTA
+                            val (waContainer, waContent) = whatsAppCtaColors()
                             Button(
                                 onClick = { triggerSelectedShare(other = false) },
                                 enabled = !state.busy && state.generatingFormat == null && installedApps.isNotEmpty(),
-                                shape = RoundedCornerShape(14.dp),
+                                shape = RoundedCornerShape(ErpTheme.design.buttonCornerRadius),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = WhatsAppCtaGreen,
-                                    contentColor = Color.White
+                                    containerColor = waContainer,
+                                    contentColor = waContent
                                 ),
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp)
                             ) {
@@ -1552,11 +1556,11 @@ private fun ShareDocumentSummaryCard(
                 doc.invoiceBreakdown?.let { inv ->
                     SummaryMetricChip(label("Bill", "মোট বিল"), BrandedDocumentFormatter.formatTaka(inv.netInvoiceAmountMinor))
                     SummaryMetricChip(label("Paid", "পরিশোধ"), BrandedDocumentFormatter.formatTaka(inv.allocatedPaymentMinor), StatusSuccess)
-                    SummaryMetricChip(label("Invoice Due", "ইনভয়েস বকেয়া"), BrandedDocumentFormatter.formatTaka(inv.invoiceDueMinor), if (inv.invoiceDueMinor > 0L) StatusError else StatusSuccess)
+                    SummaryMetricChip(label("Invoice Due", "ইনভয়েস বকেয়া"), BrandedDocumentFormatter.formatTaka(inv.invoiceDueMinor), if (inv.invoiceDueMinor > 0L) StatusWarning else StatusSuccess)
                     SummaryMetricChip(
                         label("Total Balance", "সর্বমোট ব্যালেন্স"),
                         BrandedDocumentFormatter.formatTaka(inv.currentAccountBalanceMinor),
-                        if (inv.currentAccountBalanceMinor > 0L) StatusError else if (inv.currentAccountBalanceMinor < 0L) StatusInfo else StatusSuccess
+                        if (inv.currentAccountBalanceMinor > 0L) StatusWarning else if (inv.currentAccountBalanceMinor < 0L) StatusInfo else StatusSuccess
                     )
                 } ?: doc.paymentBreakdown?.let { pay ->
                     SummaryMetricChip(label("Amount", "পরিমাণ"), BrandedDocumentFormatter.formatTaka(pay.paymentAmountMinor), StatusSuccess)
@@ -1566,14 +1570,14 @@ private fun ShareDocumentSummaryCard(
                     SummaryMetricChip(
                         label("Updated", "বর্তমান"),
                         BrandedDocumentFormatter.formatTaka(pay.currentAccountBalanceMinor),
-                        if (pay.currentAccountBalanceMinor > 0L) StatusError else StatusSuccess
+                        if (pay.currentAccountBalanceMinor > 0L) StatusWarning else StatusSuccess
                     )
                 } ?: doc.reminderBreakdown?.let { rem ->
-                    SummaryMetricChip(label("Total Due", "সর্বমোট বকেয়া"), BrandedDocumentFormatter.formatTaka(rem.currentTotalDueMinor), StatusError)
+                    SummaryMetricChip(label("Total Due", "সর্বমোট বকেয়া"), BrandedDocumentFormatter.formatTaka(rem.currentTotalDueMinor), StatusWarning)
                     SummaryMetricChip(label("Invoices", "ইনভয়েস"), rem.unpaidInvoiceCount.toString())
                 } ?: doc.statementBreakdown?.let { st ->
                     SummaryMetricChip(label("Opening", "প্রারম্ভিক"), BrandedDocumentFormatter.formatTaka(st.openingBalanceMinor))
-                    SummaryMetricChip(label("Closing", "বর্তমান"), BrandedDocumentFormatter.formatTaka(st.closingBalanceMinor), if (st.closingBalanceMinor > 0L) StatusError else StatusSuccess)
+                    SummaryMetricChip(label("Closing", "বর্তমান"), BrandedDocumentFormatter.formatTaka(st.closingBalanceMinor), if (st.closingBalanceMinor > 0L) StatusWarning else StatusSuccess)
                 } ?: run {
                     doc.fields["document_amount"]?.let { SummaryMetricChip(label("Amount", "পরিমাণ"), it) }
                     doc.fields["return_amount"]?.let { SummaryMetricChip(label("Return", "ফেরত"), it) }
@@ -1877,13 +1881,13 @@ private fun SequentialShareWorkflowCard(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 if (done) {
-                                    Icon(Icons.Outlined.Check, null, tint = Color.White, modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Outlined.Check, null, tint = accessibleContentColorFor(StatusSuccess), modifier = Modifier.size(16.dp))
                                 } else {
                                     Text(
                                         text = "${step.stepIndex + 1}",
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (isCurrent) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = if (isCurrent) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
@@ -1916,12 +1920,13 @@ private fun SequentialShareWorkflowCard(
             }
 
             if (nextStep != null) {
+                val (waContainer, waContent) = whatsAppCtaColors()
                 Button(
                     onClick = { onExecuteStep(nextStep) },
                     enabled = !busy,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = WhatsAppCtaGreen,
-                        contentColor = Color.White
+                        containerColor = waContainer,
+                        contentColor = waContent
                     ),
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 46.dp)

@@ -74,7 +74,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.pocketdev.advance_erp.core.designsystem.DeepNavy
 import com.pocketdev.advance_erp.core.designsystem.ERPBackground
 import com.pocketdev.advance_erp.core.designsystem.ERPDivider
 import com.pocketdev.advance_erp.core.designsystem.PrimaryPurple
@@ -85,6 +84,7 @@ import com.pocketdev.advance_erp.core.designsystem.TextPrimary
 import com.pocketdev.advance_erp.core.designsystem.TextSecondary
 import com.pocketdev.advance_erp.core.model.BangladeshBanks
 import com.pocketdev.advance_erp.core.model.Money
+import com.pocketdev.advance_erp.core.theme.ErpTheme
 import com.pocketdev.advance_erp.core.util.Formatters
 import com.pocketdev.advance_erp.data.entity.AccountType
 import com.pocketdev.advance_erp.data.entity.ChartOfAccount
@@ -304,7 +304,7 @@ fun RecordCustomerPaymentDialog(
                     }
                 }
 
-                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = DeepNavy.copy(alpha = 0.1f))
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = ERPDivider)
 
                 LazyColumn(
                     modifier = Modifier
@@ -383,11 +383,13 @@ fun RecordCustomerPaymentDialog(
                         }
 
                         selectedCustomer?.let { cust ->
+                            val dueSemantic = ErpTheme.semantic
+                            val duePair = if (cust.outstandingBalanceMinor > 0L) dueSemantic.outstanding else dueSemantic.fullyPaid
                             Spacer(modifier = Modifier.height(6.dp))
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
-                                color = if (cust.outstandingBalanceMinor > 0L) StatusError.copy(alpha = 0.08f) else StatusSuccess.copy(alpha = 0.08f),
-                                border = BorderStroke(1.dp, (if (cust.outstandingBalanceMinor > 0L) StatusError else StatusSuccess).copy(alpha = 0.28f)),
+                                color = duePair.background,
+                                border = BorderStroke(1.dp, duePair.border),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Row(
@@ -405,7 +407,7 @@ fun RecordCustomerPaymentDialog(
                                         text = Formatters.formatMoney(cust.outstandingBalanceMinor, CurrencyCode.BDT, lang),
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (cust.outstandingBalanceMinor > 0L) StatusError else StatusSuccess
+                                        color = duePair.foreground
                                     )
                                 }
                             }
@@ -528,10 +530,10 @@ fun RecordCustomerPaymentDialog(
                                         val isSel = acc.id == selectedAccount.id
                                         val methodTag = BangladeshBanks.inferPaymentMethod(acc)
                                         val accent = when (acc.liquidKind) {
-                                            LiquidAccountKind.CASH -> DeepNavy
+                                            LiquidAccountKind.CASH -> MaterialTheme.colorScheme.tertiary
                                             LiquidAccountKind.BANK -> SecondaryTeal
                                             LiquidAccountKind.MOBILE_BANKING -> PrimaryPurple
-                                            null -> DeepNavy
+                                            null -> MaterialTheme.colorScheme.tertiary
                                         }
                                         val icon = when (acc.liquidKind) {
                                             LiquidAccountKind.CASH -> Icons.Outlined.AccountBalanceWallet
@@ -702,7 +704,7 @@ fun RecordCustomerPaymentDialog(
                             Surface(
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(10.dp),
-                                color = DeepNavy.copy(alpha = 0.05f)
+                                color = MaterialTheme.colorScheme.surfaceVariant
                             ) {
                                 Column(modifier = Modifier.padding(12.dp)) {
                                     Text(
@@ -712,13 +714,14 @@ fun RecordCustomerPaymentDialog(
                                         color = TextPrimary
                                     )
                                     Spacer(modifier = Modifier.height(6.dp))
+                                    val openDueColor = ErpTheme.semantic.outstanding.foreground
                                     unpaidInvoicesForCustomer.take(3).forEach { inv ->
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
                                             horizontalArrangement = Arrangement.SpaceBetween
                                         ) {
                                             Text(inv.invoiceNumber, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-                                            Text("Due: ৳" + Formatters.formatMinorUnit(inv.dueAmountMinor), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = StatusError)
+                                            Text("Due: ৳" + Formatters.formatMinorUnit(inv.dueAmountMinor), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = openDueColor)
                                         }
                                     }
                                     Spacer(modifier = Modifier.height(4.dp))
@@ -734,12 +737,12 @@ fun RecordCustomerPaymentDialog(
 
                     if (errorMessage != null || saveError != null) {
                         item {
-                            Text(saveError ?: errorMessage.orEmpty(), color = Color.Red, style = MaterialTheme.typography.bodySmall)
+                            Text(saveError ?: errorMessage.orEmpty(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 }
 
-                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = DeepNavy.copy(alpha = 0.1f))
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = ERPDivider)
 
                 // Actions
                 Row(

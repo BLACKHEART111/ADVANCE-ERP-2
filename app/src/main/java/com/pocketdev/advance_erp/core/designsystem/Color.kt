@@ -9,8 +9,6 @@ import com.pocketdev.advance_erp.core.theme.LocalSemanticColors
 // Primary Purple tokens
 val PrimaryPurple: Color
     @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme.primary
-val PrimaryPurpleDark = Color(0xFF5B1F67)
-val PrimaryPurpleLight = Color(0xFF9944A9)
 val PrimaryPurpleContainer: Color
     @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme.primaryContainer
 val OnPrimaryPurpleContainer: Color
@@ -19,29 +17,10 @@ val OnPrimaryPurpleContainer: Color
 // Secondary Teal tokens
 val SecondaryTeal: Color
     @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme.secondary
-val SecondaryTealDark = Color(0xFF1B6E7D)
-val SecondaryTealLight = Color(0xFF4DBFD4)
 val SecondaryTealContainer: Color
     @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme.secondaryContainer
 val OnSecondaryTealContainer: Color
     @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme.onSecondaryContainer
-
-// Deep Navy tokens
-val DeepNavy = Color(0xFF263849)
-val DeepNavyDark = Color(0xFF1B2835)
-val DeepNavyLight = Color(0xFF384F66)
-val DeepNavySurface = Color(0xFF1E2D3D)
-
-// Drawer / Sidebar Theme tokens (Color Grading & Accents)
-val DrawerNavyHeader = Color(0xFF243242)
-val DrawerNavyHeaderDark = Color(0xFF1B2835)
-val DrawerTeal = Color(0xFF25849D)
-val DrawerTealDark = Color(0xFF1E6F84)
-val DrawerTealLight = Color(0xFF339BB6)
-val DrawerEditBadge = Color(0xFF22A2BC)
-val DrawerDivider = Color(0x33FFFFFF)
-val DrawerTextMuted = Color(0xB3FFFFFF)
-val DrawerIconTint = Color(0xF2FFFFFF)
 
 // Surfaces & Backgrounds
 val ERPBackground: Color
@@ -60,7 +39,6 @@ val TextSecondary: Color
     @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme.onSurfaceVariant
 val TextMuted: Color
     @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme.onSurfaceVariant
-val TextOnDark = Color(0xFFFFFFFF)
 
 // Accent / Status tokens backed by theme-independent gentle SemanticColors
 val StatusSuccess: Color

@@ -57,6 +57,8 @@ import com.pocketdev.advance_erp.core.designsystem.StatusError
 import com.pocketdev.advance_erp.core.designsystem.StatusSuccess
 import com.pocketdev.advance_erp.core.designsystem.StatusWarning
 import com.pocketdev.advance_erp.core.model.AppLanguage
+import com.pocketdev.advance_erp.core.theme.DarkSemanticColors
+import com.pocketdev.advance_erp.core.theme.ErpTheme
 import com.pocketdev.advance_erp.core.util.Formatters
 import com.pocketdev.advance_erp.domain.model.ProductVaultRow
 import com.pocketdev.advance_erp.domain.model.VariantVaultRow
@@ -152,21 +154,25 @@ fun ImportVaultProductDrillDownScreen(
                             size = 64.dp
                         )
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(prodTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                            val onBrand = ErpTheme.palette.onBrandGradient
+                            val onBrandMuted = ErpTheme.palette.onBrandGradientMuted
+                            Text(prodTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = onBrand)
                             Text(
                                 text = "${product.baseSku} · ${Formatters.formatNumber(product.variants.size.toLong(), language)} ${if (isBn) "ভ্যারিয়েন্ট" else "variants"}",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = Color.White.copy(alpha = 0.8f)
+                                color = onBrandMuted
                             )
                             Text(
                                 text = ImportVaultUiLogic.formatBdt(product.attributedNetProfitMinor, language),
                                 style = MaterialTheme.typography.headlineSmall,
                                 fontWeight = FontWeight.ExtraBold,
-                                color = if (product.attributedNetProfitMinor >= 0L) Color(0xFF42F5AA) else Color(0xFFFF9DB0)
+                                color = if (product.attributedNetProfitMinor >= 0L) DarkSemanticColors.fullyPaid.foreground else DarkSemanticColors.overdue.foreground
                             )
                         }
                     }
 
+                    val onBrand = ErpTheme.palette.onBrandGradient
+                    val onBrandMuted = ErpTheme.palette.onBrandGradientMuted
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -174,27 +180,27 @@ fun ImportVaultProductDrillDownScreen(
                         Text(
                             text = "${if (isBn) "মার্জিন" else "Margin"}: ${ImportVaultUiLogic.formatPercent(product.netMarginPercent, language)}",
                             style = MaterialTheme.typography.labelMedium,
-                            color = Color.White
+                            color = onBrand
                         )
                         Text(
                             text = "ROI: ${ImportVaultUiLogic.formatPercent(product.roiPercent, language)}",
                             style = MaterialTheme.typography.labelMedium,
-                            color = Color(0xFF42F5AA)
+                            color = DarkSemanticColors.fullyPaid.foreground
                         )
                         Text(
                             text = "${if (isBn) "বিক্রয় গতি" else "Velocity"}: ${ImportVaultUiLogic.formatVelocity(product.sellingVelocityPerDay, product.uom, language)}",
                             style = MaterialTheme.typography.labelMedium,
-                            color = Color.White.copy(alpha = 0.9f)
+                            color = onBrandMuted
                         )
                         Text(
                             text = "${if (isBn) "PO-তে অংশ" else "PO Share"}: ${ImportVaultUiLogic.formatPercent(product.profitContributionToPo?.contributionPercent, language)}",
                             style = MaterialTheme.typography.labelMedium,
-                            color = Color(0xFF81CDD4)
+                            color = DarkSemanticColors.advanceCredit.foreground
                         )
                         Text(
                             text = "${if (isBn) "চালানে অংশ" else "Shipment Share"}: ${ImportVaultUiLogic.formatPercent(product.profitContributionToShipment?.contributionPercent, language)}",
                             style = MaterialTheme.typography.labelMedium,
-                            color = Color(0xFFD5A4E0)
+                            color = DarkSemanticColors.partiallyPaid.foreground
                         )
                     }
                 }

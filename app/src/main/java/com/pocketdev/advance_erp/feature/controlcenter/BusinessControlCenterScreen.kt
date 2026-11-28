@@ -103,6 +103,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import com.pocketdev.advance_erp.core.theme.ErpTheme
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -489,7 +490,7 @@ fun BusinessControlCenterScreen(
                                             fontSize = if (isBn) 11.5.sp else 10.5.sp
                                         ),
                                         fontWeight = if (isSel) FontWeight.Bold else FontWeight.SemiBold,
-                                        color = if (isSel) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        color = if (isSel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 1,
                                         softWrap = false,
                                         overflow = TextOverflow.Ellipsis
@@ -595,7 +596,7 @@ fun BusinessControlCenterScreen(
                                 if (filterState.activeFilterCount > 0) {
                                     Badge(
                                         containerColor = StatusError,
-                                        contentColor = Color.White
+                                        contentColor = MaterialTheme.colorScheme.onError
                                     ) {
                                         Text(
                                             text = filterState.activeFilterCount.toString(),
@@ -798,7 +799,7 @@ fun BusinessControlCenterScreen(
                                                 .background(PrimaryPurple),
                                             contentAlignment = Alignment.Center
                                         ) {
-                                            Icon(Icons.Outlined.Tune, contentDescription = null, tint = Color.White, modifier = Modifier.size(19.dp))
+                                            Icon(Icons.Outlined.Tune, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(19.dp))
                                         }
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
@@ -1166,7 +1167,7 @@ fun BusinessControlCenterScreen(
                                                 text = if (isBn) opt.titleBn else opt.titleEn,
                                                 style = MaterialTheme.typography.labelMedium,
                                                 fontWeight = FontWeight.SemiBold,
-                                                color = if (isSel) Color.White else MaterialTheme.colorScheme.onSurface
+                                                color = if (isSel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                                             )
                                         }
                                     }
@@ -1487,7 +1488,7 @@ fun BusinessControlCenterScreen(
                 onClick = { isFabExpanded = !isFabExpanded },
                 shape = CircleShape,
                 containerColor = PrimaryPurple,
-                contentColor = Color.White,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
                 elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 6.dp),
                 modifier = Modifier
                     .size(56.dp)
@@ -1741,7 +1742,7 @@ fun BusinessControlCenterScreen(
                         title = if (isBn) "স্মার্ট WhatsApp বিবরণী (Smart WhatsApp Statement)" else "Smart WhatsApp Statement",
                         subtitle = if (isBn) "ফিল্টার ($rangeLabel) অনুযায়ী প্রিভিউ ও শেয়ার" else "Preview & share for active range ($rangeLabel)",
                         icon = Icons.AutoMirrored.Outlined.Send,
-                        iconColor = Color(0xFF128C7E),
+                        iconColor = ErpTheme.semantic.fullyPaid.foreground,
                         onClick = {
                             showExportSheet = false
                             communicationRequest = if (activeCustomerId != null) {

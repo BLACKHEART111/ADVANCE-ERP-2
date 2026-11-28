@@ -675,7 +675,7 @@ fun ControlCenterFilterDrawer(
                                                 Icon(
                                                     imageVector = icon,
                                                     contentDescription = null,
-                                                    tint = if (isSel) Color.White else PrimaryPurple,
+                                                    tint = if (isSel) MaterialTheme.colorScheme.onSecondary else PrimaryPurple,
                                                     modifier = Modifier.size(16.dp)
                                                 )
                                                 Spacer(modifier = Modifier.width(6.dp))
@@ -683,7 +683,7 @@ fun ControlCenterFilterDrawer(
                                                     text = label,
                                                     style = MaterialTheme.typography.labelMedium,
                                                     fontWeight = if (isSel) FontWeight.Bold else FontWeight.SemiBold,
-                                                    color = if (isSel) Color.White else MaterialTheme.colorScheme.onSurface,
+                                                    color = if (isSel) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.onSurface,
                                                     maxLines = 1,
                                                     overflow = TextOverflow.Ellipsis
                                                 )
@@ -1276,6 +1276,11 @@ private fun DrawerChoiceChip(
     selectedColor: Color,
     onClick: () -> Unit
 ) {
+    val selectedContentColor = if (selectedColor == SecondaryTeal) {
+        MaterialTheme.colorScheme.onSecondary
+    } else {
+        MaterialTheme.colorScheme.onPrimary
+    }
     FilterChip(
         selected = selected,
         onClick = onClick,
@@ -1285,14 +1290,14 @@ private fun DrawerChoiceChip(
                     imageVector = Icons.Outlined.Check,
                     contentDescription = null,
                     modifier = Modifier.size(14.dp),
-                    tint = Color.White
+                    tint = selectedContentColor
                 )
             }
         } else null,
         label = {
             Text(
                 text = label,
-                color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
+                color = if (selected) selectedContentColor else MaterialTheme.colorScheme.onSurface,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                 fontSize = 11.5.sp
             )
@@ -1301,7 +1306,7 @@ private fun DrawerChoiceChip(
             containerColor = MaterialTheme.colorScheme.surface,
             labelColor = MaterialTheme.colorScheme.onSurface,
             selectedContainerColor = selectedColor,
-            selectedLabelColor = Color.White
+            selectedLabelColor = selectedContentColor
         ),
         border = FilterChipDefaults.filterChipBorder(
             enabled = true,

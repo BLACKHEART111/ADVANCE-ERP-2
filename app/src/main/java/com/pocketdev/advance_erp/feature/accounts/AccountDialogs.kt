@@ -76,7 +76,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.pocketdev.advance_erp.core.designsystem.DeepNavy
 import com.pocketdev.advance_erp.core.designsystem.ERPBackground
 import com.pocketdev.advance_erp.core.designsystem.ERPDivider
 import com.pocketdev.advance_erp.core.designsystem.ERPSearchBar
@@ -87,6 +86,7 @@ import com.pocketdev.advance_erp.core.designsystem.StatusSuccess
 import com.pocketdev.advance_erp.core.designsystem.TextMuted
 import com.pocketdev.advance_erp.core.designsystem.TextPrimary
 import com.pocketdev.advance_erp.core.designsystem.TextSecondary
+import com.pocketdev.advance_erp.core.theme.ErpTheme
 import com.pocketdev.advance_erp.core.model.AppLanguage
 import com.pocketdev.advance_erp.core.model.BangladeshBankInfo
 import com.pocketdev.advance_erp.core.model.BangladeshBanks
@@ -374,13 +374,13 @@ fun CreateOrEditAccountDialog(
                                             Icon(
                                                 imageVector = icon,
                                                 contentDescription = null,
-                                                tint = if (isSel) Color.White else SecondaryTeal,
+                                                tint = if (isSel) MaterialTheme.colorScheme.onSecondary else SecondaryTeal,
                                                 modifier = Modifier.size(16.dp)
                                             )
                                             Spacer(modifier = Modifier.width(4.dp))
                                             Text(
                                                 text = label,
-                                                color = if (isSel) MaterialTheme.colorScheme.onPrimary else TextPrimary,
+                                                color = if (isSel) MaterialTheme.colorScheme.onSecondary else TextPrimary,
                                                 fontSize = 12.sp,
                                                 fontWeight = FontWeight.Bold,
                                                 maxLines = 1
@@ -1047,7 +1047,7 @@ fun BangladeshBankPickerDialog(
                                 .clip(RoundedCornerShape(12.dp))
                                 .clickable { onSelectBank(bank) },
                             shape = RoundedCornerShape(12.dp),
-                            color = if (isSel) SecondaryTeal.copy(alpha = 0.12f) else Color.White,
+                            color = if (isSel) SecondaryTeal.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surface,
                             border = BorderStroke(
                                 1.dp,
                                 if (isSel) SecondaryTeal else ERPDivider
@@ -1201,10 +1201,10 @@ fun AccountDetailDialog(
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                         Box(
                             modifier = Modifier
-                                .background(DeepNavy, RoundedCornerShape(8.dp))
+                                .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(8.dp))
                                 .padding(horizontal = 10.dp, vertical = 6.dp)
                         ) {
-                            Text(account.accountCode, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            Text(account.accountCode, color = MaterialTheme.colorScheme.onPrimaryContainer, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                         }
                         Spacer(modifier = Modifier.width(10.dp))
                         Column {
@@ -2163,7 +2163,7 @@ fun CapitalWithdrawalAndProfitDialog(
                     ) {
                         Text(
                             text = if (isBangla) "মূলধন উত্তোলন" else "Capital Withdraw",
-                            color = if (!isProfitMode) Color.White else TextPrimary,
+                            color = if (!isProfitMode) MaterialTheme.colorScheme.onPrimary else TextPrimary,
                             fontWeight = FontWeight.Bold,
                             fontSize = 12.sp,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp)
@@ -2183,7 +2183,7 @@ fun CapitalWithdrawalAndProfitDialog(
                     ) {
                         Text(
                             text = if (isBangla) "মুনাফা বণ্টন (Profit)" else "Profit Share",
-                            color = if (isProfitMode) Color.White else TextPrimary,
+                            color = if (isProfitMode) MaterialTheme.colorScheme.onSecondary else TextPrimary,
                             fontWeight = FontWeight.Bold,
                             fontSize = 12.sp,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp)

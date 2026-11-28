@@ -1,6 +1,7 @@
 package com.pocketdev.advance_erp.feature.sales
 
 import com.pocketdev.advance_erp.core.designsystem.StatusError
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,6 +42,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -48,14 +50,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.pocketdev.advance_erp.core.designsystem.DeepNavy
 import com.pocketdev.advance_erp.core.designsystem.ERPBackground
+import com.pocketdev.advance_erp.core.designsystem.ERPDivider
 import com.pocketdev.advance_erp.core.designsystem.PrimaryPurple
 import com.pocketdev.advance_erp.core.designsystem.SecondaryTeal
 import com.pocketdev.advance_erp.core.designsystem.StatusSuccess
 import com.pocketdev.advance_erp.core.designsystem.TextMuted
 import com.pocketdev.advance_erp.core.designsystem.TextPrimary
 import com.pocketdev.advance_erp.core.designsystem.TextSecondary
+import com.pocketdev.advance_erp.core.theme.DarkSemanticColors
+import com.pocketdev.advance_erp.core.theme.ErpTheme
 import com.pocketdev.advance_erp.core.util.Formatters
 import com.pocketdev.advance_erp.data.entity.Customer
 import com.pocketdev.advance_erp.domain.repository.CustomerLedgerEntry
@@ -88,10 +92,13 @@ fun CustomerLedgerDialog(
         .sumOf { it.creditMinor } - ledger
         .filter { it.transactionType == "PAYMENT_VOID" }
         .sumOf { it.debitMinor }
+    val ledgerPalette = ErpTheme.palette
+    val ledgerSemantic = ErpTheme.semantic
+    val design = ErpTheme.design
     val balanceColor = when {
-        closingBalanceMinor > 0L -> Color(0xFFFF6B81)
-        closingBalanceMinor < 0L -> Color(0xFF60A5FA)
-        else -> Color(0xFF34D399)
+        closingBalanceMinor > 0L -> DarkSemanticColors.outstanding.foreground
+        closingBalanceMinor < 0L -> DarkSemanticColors.advanceCredit.foreground
+        else -> DarkSemanticColors.fullyPaid.foreground
     }
     val balanceLabel = when {
         closingBalanceMinor > 0L -> if (isBangla) "মোট বকেয়া:" else "Outstanding Due:"
@@ -180,17 +187,19 @@ fun CustomerLedgerDialog(
                     }
                 }
 
-                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = DeepNavy.copy(alpha = 0.1f))
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = ERPDivider)
 
                 // Customer Summary Bar
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    color = DeepNavy
+                    shape = RoundedCornerShape(design.cardCornerRadius),
+                    color = Color.Transparent,
+                    border = BorderStroke(1.dp, ledgerPalette.onBrandGradient.copy(alpha = 0.16f))
                 ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .background(Brush.horizontalGradient(ledgerPalette.brandGradientColors))
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
@@ -202,11 +211,11 @@ fun CustomerLedgerDialog(
                                 Text(
                                     text = if (isBangla) "মোট ক্রয়:" else "Total Purchase:",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = Color.White.copy(alpha = 0.72f)
+                                    color = ledgerPalette.onBrandGradientMuted
                                 )
                                 Text(
                                     text = SalesCustomerLedgerUiLogic.formatBdtIndian(computedPurchaseMinor, alwaysShowDecimals = false),
-                                    color = Color.White,
+                                    color = ledgerPalette.onBrandGradient,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -214,11 +223,11 @@ fun CustomerLedgerDialog(
                                 Text(
                                     text = if (isBangla) "মোট পরিশোধ:" else "Total Payment:",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = Color.White.copy(alpha = 0.72f)
+                                    color = ledgerPalette.onBrandGradientMuted
                                 )
                                 Text(
                                     text = SalesCustomerLedgerUiLogic.formatBdtIndian(computedPaymentMinor, alwaysShowDecimals = false),
-                                    color = Color(0xFF34D399),
+                                    color = DarkSemanticColors.fullyPaid.foreground,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -226,16 +235,16 @@ fun CustomerLedgerDialog(
                                 Text(
                                     text = if (isBangla) "ক্রেডিট লিমিট:" else "Credit Limit:",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = Color.White.copy(alpha = 0.72f)
+                                    color = ledgerPalette.onBrandGradientMuted
                                 )
                                 Text(
                                     text = SalesCustomerLedgerUiLogic.formatBdtIndian(customer.creditLimitMinor, alwaysShowDecimals = false),
-                                    color = Color.White,
+                                    color = ledgerPalette.onBrandGradient,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
                         }
-                        HorizontalDivider(color = Color.White.copy(alpha = 0.14f))
+                        HorizontalDivider(color = ledgerPalette.onBrandGradient.copy(alpha = 0.16f))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -244,7 +253,7 @@ fun CustomerLedgerDialog(
                             Text(
                                 text = balanceLabel,
                                 style = MaterialTheme.typography.labelMedium,
-                                color = Color.White.copy(alpha = 0.85f)
+                                color = ledgerPalette.onBrandGradientMuted
                             )
                             Text(
                                 text = SalesCustomerLedgerUiLogic.formatBdtIndian(
@@ -333,7 +342,7 @@ fun CustomerLedgerDialog(
                                 Text(
                                     text = if (entry.debitMinor > 0) "৳" + Formatters.formatMinorUnit(entry.debitMinor) else "-",
                                     fontSize = 11.5.sp,
-                                    color = if (entry.debitMinor > 0) StatusError else TextMuted,
+                                    color = if (entry.debitMinor > 0) ledgerSemantic.outstanding.foreground else TextMuted,
                                     fontWeight = FontWeight.SemiBold,
                                     maxLines = 1,
                                     softWrap = false,
@@ -344,7 +353,7 @@ fun CustomerLedgerDialog(
                                 Text(
                                     text = if (entry.creditMinor > 0) "৳" + Formatters.formatMinorUnit(entry.creditMinor) else "-",
                                     fontSize = 11.5.sp,
-                                    color = if (entry.creditMinor > 0) StatusSuccess else TextMuted,
+                                    color = if (entry.creditMinor > 0) ledgerSemantic.fullyPaid.foreground else TextMuted,
                                     fontWeight = FontWeight.SemiBold,
                                     maxLines = 1,
                                     softWrap = false,
@@ -356,7 +365,7 @@ fun CustomerLedgerDialog(
                                     text = "৳" + Formatters.formatMinorUnit(entry.runningBalanceMinor),
                                     fontSize = 11.5.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (entry.runningBalanceMinor > 0) StatusError else PrimaryPurple,
+                                    color = if (entry.runningBalanceMinor > 0) ledgerSemantic.outstanding.foreground else PrimaryPurple,
                                     maxLines = 1,
                                     softWrap = false,
                                     overflow = TextOverflow.Ellipsis,
@@ -367,7 +376,7 @@ fun CustomerLedgerDialog(
                     }
                 }
 
-                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = DeepNavy.copy(alpha = 0.1f))
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = ERPDivider)
 
                 Column(
                     modifier = Modifier.fillMaxWidth(),
@@ -382,15 +391,17 @@ fun CustomerLedgerDialog(
                             Button(
                                 onClick = { onCollectDue(customer) },
                                 modifier = Modifier.weight(1f),
-                                colors = ButtonDefaults.buttonColors(containerColor = PrimaryPurple),
-                                shape = RoundedCornerShape(8.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.primary,
+                                    contentColor = MaterialTheme.colorScheme.onPrimary
+                                ),
+                                shape = RoundedCornerShape(design.buttonCornerRadius),
                                 contentPadding = PaddingValues(horizontal = 6.dp, vertical = 10.dp)
                             ) {
                                 Text(
                                     if (isBangla) "বকেয়া আদায়" else "Collect Due",
                                     fontSize = 11.5.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color.White,
                                     maxLines = 1,
                                     softWrap = false,
                                     overflow = TextOverflow.Ellipsis
@@ -401,17 +412,19 @@ fun CustomerLedgerDialog(
                             Button(
                                 onClick = { onSendDueReminder(customer) },
                                 modifier = Modifier.weight(1f),
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF25D366)),
-                                shape = RoundedCornerShape(8.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.secondary,
+                                    contentColor = MaterialTheme.colorScheme.onSecondary
+                                ),
+                                shape = RoundedCornerShape(design.buttonCornerRadius),
                                 contentPadding = PaddingValues(horizontal = 6.dp, vertical = 10.dp)
                             ) {
-                                Icon(Icons.Outlined.Send, contentDescription = null, modifier = Modifier.size(14.dp), tint = Color.White)
+                                Icon(Icons.Outlined.Send, contentDescription = null, modifier = Modifier.size(14.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
                                     if (isBangla) "বকেয়া তাগাদা" else "Reminder",
                                     fontSize = 11.5.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color.White,
                                     maxLines = 1,
                                     softWrap = false,
                                     overflow = TextOverflow.Ellipsis
@@ -422,8 +435,11 @@ fun CustomerLedgerDialog(
                         Button(
                             onClick = { onShareWhatsAppStatement(customer) },
                             modifier = Modifier.weight(1f),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF128C7E)),
-                            shape = RoundedCornerShape(8.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.tertiary,
+                                contentColor = MaterialTheme.colorScheme.onTertiary
+                            ),
+                            shape = RoundedCornerShape(design.buttonCornerRadius),
                             contentPadding = PaddingValues(horizontal = 6.dp, vertical = 10.dp)
                         ) {
                             Icon(Icons.Outlined.Send, contentDescription = null, modifier = Modifier.size(14.dp))

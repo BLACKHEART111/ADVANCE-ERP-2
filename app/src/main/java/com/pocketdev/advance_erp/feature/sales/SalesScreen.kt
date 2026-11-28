@@ -107,13 +107,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.pocketdev.advance_erp.core.designsystem.DeepNavy
 import com.pocketdev.advance_erp.core.designsystem.ERPBackground
 import com.pocketdev.advance_erp.core.designsystem.ERPCalendar
 import com.pocketdev.advance_erp.core.designsystem.ERPCard
+import com.pocketdev.advance_erp.core.designsystem.ERPDivider
 import com.pocketdev.advance_erp.core.designsystem.PosTerminalIcon
 import com.pocketdev.advance_erp.core.designsystem.PrimaryPurple
-import com.pocketdev.advance_erp.core.designsystem.PrimaryPurpleDark
 import com.pocketdev.advance_erp.core.designsystem.SecondaryTeal
 import com.pocketdev.advance_erp.core.designsystem.StatusError
 import com.pocketdev.advance_erp.core.designsystem.StatusSuccess
@@ -121,6 +120,9 @@ import com.pocketdev.advance_erp.core.designsystem.TextMuted
 import com.pocketdev.advance_erp.core.designsystem.TextPrimary
 import com.pocketdev.advance_erp.core.designsystem.TextSecondary
 import com.pocketdev.advance_erp.core.model.AppLanguage
+import com.pocketdev.advance_erp.core.theme.DarkSemanticColors
+import com.pocketdev.advance_erp.core.theme.ErpTheme
+import com.pocketdev.advance_erp.core.theme.FinancialSemanticStatus
 import com.pocketdev.advance_erp.core.util.AppMediaStorage
 import com.pocketdev.advance_erp.core.util.Formatters
 import com.pocketdev.advance_erp.core.util.InvoicePdfGenerator
@@ -307,7 +309,7 @@ fun SalesScreen(
                                 icon = PosTerminalIcon,
                                 accentColor = SecondaryTeal,
                                 highlightedGradient = Brush.horizontalGradient(
-                                    colors = listOf(PrimaryPurple, PrimaryPurpleDark, DeepNavy)
+                                    colors = ErpTheme.palette.brandGradientColors
                                 ),
                                 onClick = {
                                     isSalesFabExpanded = false
@@ -949,20 +951,34 @@ private fun InvoicesTab(
                             color = TextPrimary,
                             style = MaterialTheme.typography.titleMedium
                         )
-                        val (badgeColor, statusLabel) = when (inv.status) {
-                            "PAID" -> Pair(StatusSuccess, if (isBangla) "পরিশোধিত" else "Paid")
-                            "POSTED" -> Pair(SecondaryTeal, if (isBangla) "অনুমোদিত (Posted)" else "Posted")
-                            "PARTIALLY_PAID" -> Pair(StatusWarning, if (isBangla) "আংশিক পরিশোধ" else "Partially Paid")
-                            "DRAFT" -> Pair(Color.Gray, if (isBangla) "খসড়া" else "Draft")
-                            else -> Pair(Color.Gray, inv.status)
+                        val invSemantic = ErpTheme.semantic
+                        val (invStatus, statusLabel) = when (inv.status) {
+                            "PAID" -> FinancialSemanticStatus.FULLY_PAID to (if (isBangla) "পরিশোধিত" else "Paid")
+                            "POSTED" -> (if (inv.dueAmountMinor > 0L) FinancialSemanticStatus.OUTSTANDING else FinancialSemanticStatus.ADVANCE_CREDIT) to (if (isBangla) "অনুমোদিত (Posted)" else "Posted")
+                            "PARTIALLY_PAID" -> FinancialSemanticStatus.PARTIALLY_PAID to (if (isBangla) "আংশিক পরিশোধ" else "Partially Paid")
+                            "DRAFT" -> FinancialSemanticStatus.CANCELLED to (if (isBangla) "খসড়া" else "Draft")
+                            else -> FinancialSemanticStatus.CANCELLED to inv.status
                         }
+                        val statusPair = invSemantic.pairFor(invStatus)
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Box(
-                                modifier = Modifier
-                                    .background(badgeColor.copy(alpha = 0.15f), RoundedCornerShape(6.dp))
-                                    .padding(horizontal = 8.dp, vertical = 2.dp)
+                            Surface(
+                                shape = RoundedCornerShape(6.dp),
+                                color = statusPair.background,
+                                border = BorderStroke(0.8.dp, statusPair.border)
                             ) {
-                                Text(statusLabel, color = badgeColor, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = invSemantic.iconFor(invStatus),
+                                        contentDescription = null,
+                                        tint = statusPair.foreground,
+                                        modifier = Modifier.size(12.dp)
+                                    )
+                                    Text(statusLabel, color = statusPair.foreground, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
+                                }
                             }
                             if (inv.status != "CANCELLED") {
                                 IconButton(
@@ -1000,7 +1016,7 @@ private fun InvoicesTab(
                         color = TextSecondary
                     )
 
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = DeepNavy.copy(alpha = 0.08f))
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = ERPDivider)
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -1020,7 +1036,7 @@ private fun InvoicesTab(
                             Text(
                                 "৳" + Formatters.formatMinorUnit(inv.dueAmountMinor),
                                 fontWeight = FontWeight.Bold,
-                                color = if (inv.dueAmountMinor > 0) StatusError else StatusSuccess
+                                color = if (inv.dueAmountMinor > 0) ErpTheme.semantic.outstanding.foreground else StatusSuccess
                             )
                         }
                     }
@@ -1303,7 +1319,7 @@ private fun PaymentsTab(
                         border = FilterChipDefaults.filterChipBorder(
                             enabled = true,
                             selected = isSelected,
-                            borderColor = if (isSelected) PrimaryPurple else DeepNavy.copy(alpha = 0.2f)
+                            borderColor = if (isSelected) PrimaryPurple else ErpTheme.palette.outline
                         )
                     )
                 }
@@ -1461,7 +1477,7 @@ private fun PaymentsTab(
                             }
                         }
                         Spacer(modifier = Modifier.height(8.dp))
-                        HorizontalDivider(color = DeepNavy.copy(alpha = 0.08f))
+                        HorizontalDivider(color = ERPDivider)
                         Spacer(modifier = Modifier.height(8.dp))
                         ERPCalendar(
                             language = language,
@@ -1505,7 +1521,7 @@ private fun PaymentsTab(
                         border = FilterChipDefaults.filterChipBorder(
                             enabled = true,
                             selected = selectedMethodFilter == key,
-                            borderColor = if (selectedMethodFilter == key) PrimaryPurple else DeepNavy.copy(alpha = 0.2f)
+                            borderColor = if (selectedMethodFilter == key) PrimaryPurple else ErpTheme.palette.outline
                         )
                     )
                 }
@@ -1869,6 +1885,7 @@ private fun SalesFabMenuItem(
     highlightedGradient: Brush? = null,
     onClick: () -> Unit
 ) {
+    val fabMenuPalette = ErpTheme.palette
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(24.dp),
@@ -1876,7 +1893,7 @@ private fun SalesFabMenuItem(
         color = if (highlightedGradient == null) MaterialTheme.colorScheme.surface else Color.Transparent,
         border = BorderStroke(
             width = 1.dp,
-            color = if (highlightedGradient != null) Color.White.copy(alpha = 0.25f) else accentColor.copy(alpha = 0.28f)
+            color = if (highlightedGradient != null) fabMenuPalette.onBrandGradient.copy(alpha = 0.25f) else accentColor.copy(alpha = 0.28f)
         )
     ) {
         Row(
@@ -1900,28 +1917,28 @@ private fun SalesFabMenuItem(
                 Icon(
                     imageVector = icon,
                     contentDescription = title,
-                    tint = if (highlightedGradient != null) Color.White else accentColor,
+                    tint = if (highlightedGradient != null) fabMenuPalette.onBrandGradient else accentColor,
                     modifier = Modifier.size(18.dp)
                 )
             }
-            Spacer(modifier = Modifier.width(10.dp))
-            Column {
+        Spacer(modifier = Modifier.width(10.dp))
+        Column {
+            Text(
+                text = title,
+                fontWeight = FontWeight.Bold,
+                fontSize = 13.sp,
+                color = if (highlightedGradient != null) fabMenuPalette.onBrandGradient else TextPrimary
+            )
+            if (!subtitle.isNullOrBlank()) {
                 Text(
-                    text = title,
+                    text = subtitle,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 13.sp,
-                    color = if (highlightedGradient != null) Color.White else TextPrimary
+                    fontSize = 9.sp,
+                    letterSpacing = 0.8.sp,
+                    color = if (highlightedGradient != null) fabMenuPalette.onBrandGradientMuted else accentColor.copy(alpha = 0.95f)
                 )
-                if (!subtitle.isNullOrBlank()) {
-                    Text(
-                        text = subtitle,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 9.sp,
-                        letterSpacing = 0.8.sp,
-                        color = accentColor.copy(alpha = 0.95f)
-                    )
-                }
             }
+        }
         }
     }
 }
@@ -1933,6 +1950,8 @@ private fun ReportsTab(
     customerReport: List<com.pocketdev.advance_erp.domain.repository.CustomerWiseSalesItem>,
     isBangla: Boolean
 ) {
+    val reportPalette = ErpTheme.palette
+    val cardRadius = ErpTheme.design.cardCornerRadius
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -1945,43 +1964,49 @@ private fun ReportsTab(
             item {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
-                    color = DeepNavy
+                    shape = RoundedCornerShape(cardRadius),
+                    color = Color.Transparent,
+                    border = BorderStroke(1.dp, reportPalette.onBrandGradient.copy(alpha = 0.16f))
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(Brush.horizontalGradient(reportPalette.brandGradientColors))
+                            .padding(16.dp)
+                    ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Outlined.TrendingUp, contentDescription = null, tint = SecondaryTeal, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Outlined.TrendingUp, contentDescription = null, tint = reportPalette.preset.dark.accent, modifier = Modifier.size(20.dp))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = if (isBangla) "গত ৩০ দিনের বিক্রয় ও লাভ বিশ্লেষণ" else "30-Day Sales & Profit Performance",
-                                color = Color.White,
+                                color = reportPalette.onBrandGradient,
                                 fontWeight = FontWeight.Bold,
                                 style = MaterialTheme.typography.titleSmall
                             )
                         }
 
-                        HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = Color.White.copy(alpha = 0.15f))
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = reportPalette.onBrandGradient.copy(alpha = 0.16f))
 
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Column {
-                                Text("Gross Revenue:", style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.7f))
-                                Text("৳" + Formatters.formatMinorUnit(summary.totalGrossSalesMinor), color = Color.White, fontWeight = FontWeight.Bold)
+                                Text("Gross Revenue:", style = MaterialTheme.typography.labelSmall, color = reportPalette.onBrandGradientMuted)
+                                Text("৳" + Formatters.formatMinorUnit(summary.totalGrossSalesMinor), color = reportPalette.onBrandGradient, fontWeight = FontWeight.Bold)
                             }
                             Column {
-                                Text("COGS (Total Cost):", style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.7f))
-                                Text("৳" + Formatters.formatMinorUnit(summary.totalCogsMinor), color = Color.White.copy(alpha = 0.9f), fontWeight = FontWeight.SemiBold)
+                                Text("COGS (Total Cost):", style = MaterialTheme.typography.labelSmall, color = reportPalette.onBrandGradientMuted)
+                                Text("৳" + Formatters.formatMinorUnit(summary.totalCogsMinor), color = reportPalette.onBrandGradient, fontWeight = FontWeight.SemiBold)
                             }
                             Column(horizontalAlignment = Alignment.End) {
-                                Text("Gross Profit:", style = MaterialTheme.typography.labelSmall, color = SecondaryTeal)
-                                Text("৳" + Formatters.formatMinorUnit(summary.totalGrossProfitMinor), color = StatusSuccess, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                                Text("Gross Profit:", style = MaterialTheme.typography.labelSmall, color = reportPalette.preset.dark.accent)
+                                Text("৳" + Formatters.formatMinorUnit(summary.totalGrossProfitMinor), color = DarkSemanticColors.fullyPaid.foreground, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                             }
                         }
 
                         Spacer(modifier = Modifier.height(10.dp))
 
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Profit Margin:", style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.7f))
-                            Text(String.format(Locale.US, "%.1f%%", summary.grossProfitMarginPercent), color = SecondaryTeal, fontWeight = FontWeight.Bold)
+                            Text("Profit Margin:", style = MaterialTheme.typography.labelSmall, color = reportPalette.onBrandGradientMuted)
+                            Text(String.format(Locale.US, "%.1f%%", summary.grossProfitMarginPercent), color = reportPalette.preset.dark.accent, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -2060,10 +2085,11 @@ private fun ReportsTab(
                     }
                     Column(horizontalAlignment = Alignment.End) {
                         Text("Purchased: ৳" + Formatters.formatMinorUnit(cust.totalPurchasedMinor), fontWeight = FontWeight.SemiBold, color = TextPrimary)
+                        val dueSemanticColor = if (cust.outstandingBalanceMinor > 0) ErpTheme.semantic.outstanding.foreground else StatusSuccess
                         Text(
                             text = "Due: ৳${Formatters.formatMinorUnit(cust.outstandingBalanceMinor)}",
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (cust.outstandingBalanceMinor > 0) StatusError else StatusSuccess,
+                            color = dueSemanticColor,
                             fontWeight = FontWeight.Bold
                         )
                     }

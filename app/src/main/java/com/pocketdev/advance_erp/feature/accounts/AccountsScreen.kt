@@ -108,16 +108,16 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.pocketdev.advance_erp.R
-import com.pocketdev.advance_erp.core.designsystem.DeepNavy
 import com.pocketdev.advance_erp.core.designsystem.ERPBackground
 import com.pocketdev.advance_erp.core.designsystem.ERPCard
 import com.pocketdev.advance_erp.core.designsystem.ERPDivider
 import com.pocketdev.advance_erp.core.designsystem.ERPLoadingState
 import com.pocketdev.advance_erp.core.designsystem.ERPSearchBar
 import com.pocketdev.advance_erp.core.designsystem.ERPSectionHeader
-import com.pocketdev.advance_erp.core.designsystem.LocalIsDarkTheme
 import com.pocketdev.advance_erp.core.designsystem.PrimaryPurple
 import com.pocketdev.advance_erp.core.designsystem.SecondaryTeal
+import com.pocketdev.advance_erp.core.theme.DarkSemanticColors
+import com.pocketdev.advance_erp.core.theme.ErpTheme
 import com.pocketdev.advance_erp.core.designsystem.StatusError
 import com.pocketdev.advance_erp.core.designsystem.StatusSuccess
 import com.pocketdev.advance_erp.core.designsystem.StatusWarning
@@ -324,26 +324,19 @@ fun AccountsScreen(
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
             // Module Overview Header
+            val palette = ErpTheme.palette
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(
-                        Brush.linearGradient(
-                            if (LocalIsDarkTheme.current) {
-                                listOf(DeepNavy, Color(0xFF282044), Color(0xFF064C54))
-                            } else {
-                                listOf(Color(0xFF792B87), Color(0xFF8B45A7), Color(0xFF008F91))
-                            }
-                        )
-                    )
+                    .clip(RoundedCornerShape(ErpTheme.design.heroCardRadius))
+                    .background(Brush.linearGradient(palette.brandGradientColors))
                     .padding(16.dp)
             ) {
                 Box(modifier = Modifier.fillMaxWidth()) {
                     Icon(
                         imageVector = Icons.Outlined.Assessment,
                         contentDescription = null,
-                        tint = Color.White.copy(alpha = 0.12f),
+                        tint = palette.onBrandGradient.copy(alpha = 0.12f),
                         modifier = Modifier.align(Alignment.CenterEnd).size(88.dp)
                     )
                     Row(
@@ -524,7 +517,10 @@ fun AccountsScreen(
                                     depositCapitalPreselectedEquityId = null
                                     showDepositCapitalDialog = true
                                 },
-                                colors = ButtonDefaults.buttonColors(containerColor = DeepNavy),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.secondary,
+                                    contentColor = MaterialTheme.colorScheme.onSecondary
+                                ),
                                 shape = RoundedCornerShape(10.dp),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
@@ -560,18 +556,19 @@ fun AccountsScreen(
 
                     // Total Liquid Summary Card
                     item {
-                        FinanceCard(backgroundColor = DeepNavy, contentPadding = 14.dp) {
+                        val brandPalette = ErpTheme.palette
+                        FinanceCard(backgroundColor = brandPalette.brandGradientColors.first(), contentPadding = 14.dp) {
                             Column(modifier = Modifier.fillMaxWidth()) {
                                 Text(
                                     text = if (isBangla) "মোট তরল তহবিল (Cash + Bank + MFS)" else "Total Liquid Balance (Cash + Bank + MFS)",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = Color.White.copy(alpha = 0.75f)
+                                    color = brandPalette.onBrandGradientMuted
                                 )
                                 Text(
                                     text = Formatters.formatMoney(totalLiquidMinor, CurrencyCode.BDT, uiState.language),
                                     style = MaterialTheme.typography.headlineSmall,
                                     fontWeight = FontWeight.Black,
-                                    color = Color.White
+                                    color = brandPalette.onBrandGradient
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Row(
@@ -606,7 +603,7 @@ fun AccountsScreen(
                             LiquidAccountKind.CASH -> PrimaryPurple
                             LiquidAccountKind.BANK -> SecondaryTeal
                             LiquidAccountKind.MOBILE_BANKING -> PrimaryPurple
-                            null -> DeepNavy
+                            null -> MaterialTheme.colorScheme.tertiary
                         }
                         val subDetails = buildList {
                             add(acc.accountCode)
@@ -836,9 +833,10 @@ fun AccountsScreen(
 
                     val postedExpenses = uiState.expenses.filter { it.isPosted && !it.isReversed }
                     item {
+                        val brandPalette = ErpTheme.palette
                         FinanceCard(
-                            backgroundColor = DeepNavy,
-                            border = BorderStroke(1.dp, SecondaryTeal.copy(alpha = 0.35f)),
+                            backgroundColor = brandPalette.brandGradientColors.first(),
+                            border = BorderStroke(1.dp, brandPalette.outline.copy(alpha = 0.35f)),
                             contentPadding = 14.dp
                         ) {
                             Row(
@@ -847,12 +845,12 @@ fun AccountsScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column {
-                                    Text(if (isBangla) "মোট নথিভুক্ত ব্যয়" else "Total posted expenses", color = Color.White.copy(alpha = 0.75f), style = MaterialTheme.typography.labelMedium)
-                                    Text(Formatters.formatMoney(postedExpenses.sumOf { it.bdtAmountMinor }, CurrencyCode.BDT, uiState.language), color = Color.White, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black)
+                                    Text(if (isBangla) "মোট নথিভুক্ত ব্যয়" else "Total posted expenses", color = brandPalette.onBrandGradientMuted, style = MaterialTheme.typography.labelMedium)
+                                    Text(Formatters.formatMoney(postedExpenses.sumOf { it.bdtAmountMinor }, CurrencyCode.BDT, uiState.language), color = brandPalette.onBrandGradient, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black)
                                 }
                                 Column(horizontalAlignment = Alignment.End) {
-                                    Text(if (isBangla) "ভাউচার" else "Vouchers", color = Color.White.copy(alpha = 0.72f), style = MaterialTheme.typography.labelSmall)
-                                    Text(Formatters.formatNumber(postedExpenses.size.toLong(), uiState.language), color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                                    Text(if (isBangla) "ভাউচার" else "Vouchers", color = brandPalette.onBrandGradientMuted, style = MaterialTheme.typography.labelSmall)
+                                    Text(Formatters.formatNumber(postedExpenses.size.toLong(), uiState.language), color = brandPalette.onBrandGradient, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -1592,25 +1590,26 @@ fun AccountsScreen(
 
                     // Trial Balance Summary Card
                     item {
-                        FinanceCard(backgroundColor = DeepNavy, contentPadding = 14.dp) {
+                        val brandPalette = ErpTheme.palette
+                        FinanceCard(backgroundColor = brandPalette.brandGradientColors.first(), contentPadding = 14.dp) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceAround
                             ) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text(if (isBangla) "মোট ডেবিট" else "Total Debit", color = Color.White.copy(alpha = 0.72f), style = MaterialTheme.typography.labelSmall)
+                                    Text(if (isBangla) "মোট ডেবিট" else "Total Debit", color = brandPalette.onBrandGradientMuted, style = MaterialTheme.typography.labelSmall)
                                     Text(
                                         Formatters.formatMoney(uiState.totalTrialDebit, CurrencyCode.BDT, uiState.language),
-                                        color = Color.White,
+                                        color = brandPalette.onBrandGradient,
                                         fontWeight = FontWeight.Black,
                                         style = MaterialTheme.typography.titleMedium
                                     )
                                 }
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text(if (isBangla) "মোট ক্রেডিট" else "Total Credit", color = Color.White.copy(alpha = 0.72f), style = MaterialTheme.typography.labelSmall)
+                                    Text(if (isBangla) "মোট ক্রেডিট" else "Total Credit", color = brandPalette.onBrandGradientMuted, style = MaterialTheme.typography.labelSmall)
                                     Text(
                                         Formatters.formatMoney(uiState.totalTrialCredit, CurrencyCode.BDT, uiState.language),
-                                        color = SecondaryTeal,
+                                        color = DarkSemanticColors.advanceCredit.foreground,
                                         fontWeight = FontWeight.Black,
                                         style = MaterialTheme.typography.titleMedium
                                     )
@@ -2109,7 +2108,7 @@ private fun FinanceCard(
         elevation = elevation,
         border = border ?: BorderStroke(
             1.dp,
-            (if (LocalIsDarkTheme.current) SecondaryTeal else PrimaryPurple).copy(alpha = if (LocalIsDarkTheme.current) 0.24f else 0.11f)
+            ErpTheme.palette.outline.copy(alpha = if (ErpTheme.palette.isDark) 0.45f else 0.35f)
         ),
         onClick = onClick,
         contentPadding = contentPadding,
@@ -2152,13 +2151,14 @@ private fun LiquidSummaryPill(
     amount: String,
     modifier: Modifier = Modifier
 ) {
+    val palette = ErpTheme.palette
     Column(
         modifier = modifier
-            .background(Color.White.copy(alpha = 0.1f), RoundedCornerShape(10.dp))
+            .background(palette.onBrandGradient.copy(alpha = 0.12f), RoundedCornerShape(10.dp))
             .padding(horizontal = 8.dp, vertical = 6.dp)
     ) {
-        Text(label, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.7f), fontSize = 10.sp)
-        Text(amount, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = palette.onBrandGradientMuted, fontSize = 10.sp)
+        Text(amount, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = palette.onBrandGradient, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -2181,7 +2181,7 @@ private fun AccountBalanceCard(
     FinanceCard(
         contentPadding = 14.dp,
         onClick = onClick,
-        border = BorderStroke(1.dp, color.copy(alpha = if (LocalIsDarkTheme.current) 0.32f else 0.18f))
+        border = BorderStroke(1.dp, color.copy(alpha = if (ErpTheme.palette.isDark) 0.32f else 0.18f))
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -2400,7 +2400,7 @@ private fun ChartOfAccountCard(
                     color = when {
                         capitalizedImportMinor > 0L -> SecondaryTeal
                         netBalanceMinor < 0L -> StatusError
-                        else -> DeepNavy
+                        else -> ErpTheme.palette.primaryText
                     }
                 )
                 Text(
@@ -2418,7 +2418,7 @@ private fun ChartOfAccountCard(
 private fun accountTypeColor(accountType: String): Color = when (accountType) {
     "ASSET" -> StatusSuccess
     "LIABILITY" -> PrimaryPurple
-    "EQUITY" -> DeepNavy
+    "EQUITY" -> MaterialTheme.colorScheme.tertiary
     "REVENUE" -> SecondaryTeal
     else -> StatusError
 }

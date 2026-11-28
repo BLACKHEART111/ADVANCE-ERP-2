@@ -36,7 +36,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.pocketdev.advance_erp.core.designsystem.DeepNavy
 import com.pocketdev.advance_erp.core.designsystem.ERPSurface
 import com.pocketdev.advance_erp.core.designsystem.PrimaryPurple
 import com.pocketdev.advance_erp.core.designsystem.SecondaryTeal
@@ -47,6 +46,7 @@ import com.pocketdev.advance_erp.core.designsystem.StatusSuccessContainer
 import com.pocketdev.advance_erp.core.designsystem.TextMuted
 import com.pocketdev.advance_erp.core.designsystem.TextPrimary
 import com.pocketdev.advance_erp.core.designsystem.TextSecondary
+import com.pocketdev.advance_erp.core.theme.ErpTheme
 import com.pocketdev.advance_erp.core.util.Formatters
 import com.pocketdev.advance_erp.data.entity.Customer
 import com.pocketdev.advance_erp.domain.repository.CustomerSummary
@@ -189,6 +189,7 @@ fun CustomerSummaryCard(
 
             Spacer(modifier = Modifier.height(6.dp))
 
+            val cardSemantic = ErpTheme.semantic
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -196,16 +197,16 @@ fun CustomerSummaryCard(
                 MetricMiniCard(
                     title = if (isBangla) "বকেয়া ব্যালেন্স" else "Outstanding Due",
                     value = "৳" + Formatters.formatMinorUnit(outstandingBalanceMinor),
-                    containerColor = if (outstandingBalanceMinor > 0) StatusErrorContainer.copy(alpha = 0.6f) else ERPSurface,
-                    contentColor = if (outstandingBalanceMinor > 0) StatusError else TextPrimary,
+                    containerColor = if (outstandingBalanceMinor > 0) cardSemantic.outstanding.background else ERPSurface,
+                    contentColor = if (outstandingBalanceMinor > 0) cardSemantic.outstanding.foreground else TextPrimary,
                     isBordered = outstandingBalanceMinor <= 0,
                     modifier = Modifier.weight(1f)
                 )
                 MetricMiniCard(
                     title = if (isBangla) "মোট ফেরত" else "Total Returns",
                     value = "৳" + Formatters.formatMinorUnit(totalReturnsMinor),
-                    containerColor = DeepNavy.copy(alpha = 0.06f),
-                    contentColor = DeepNavy,
+                    containerColor = cardSemantic.advanceCredit.background,
+                    contentColor = cardSemantic.advanceCredit.foreground,
                     modifier = Modifier.weight(1f)
                 )
             }
