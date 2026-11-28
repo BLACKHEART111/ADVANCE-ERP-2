@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -50,12 +51,11 @@ import com.pocketdev.advance_erp.core.designsystem.ERPBottomNavigation
 import com.pocketdev.advance_erp.core.designsystem.ERPDrawer
 import com.pocketdev.advance_erp.core.designsystem.ERPTopBar
 import com.pocketdev.advance_erp.core.designsystem.LocalIsDarkTheme
-import com.pocketdev.advance_erp.core.designsystem.SecondaryTeal
 import com.pocketdev.advance_erp.core.model.AppLanguage
+import com.pocketdev.advance_erp.core.theme.ErpTheme
 import com.pocketdev.advance_erp.data.entity.BusinessProfile
 import com.pocketdev.advance_erp.domain.repository.BackupRepository
 import com.pocketdev.advance_erp.domain.repository.SettingsRepository
-import com.pocketdev.advance_erp.feature.contacts.contactsHeroStatusBarColor
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -113,6 +113,8 @@ fun MainAppScaffold(
         Destinations.REPORTS -> stringResource(R.string.business_control_center)
         Destinations.SETTINGS ->
             if (currentLanguage == AppLanguage.BANGLA) "সেটিংস" else "Settings"
+        Destinations.THEME_STUDIO ->
+            if (currentLanguage == AppLanguage.BANGLA) "থিম স্টুডিও" else "Theme Studio"
         else -> stringResource(R.string.app_name)
     }
 
@@ -123,13 +125,11 @@ fun MainAppScaffold(
     )
     val view = LocalView.current
     val surfaceColor = MaterialTheme.colorScheme.surface
+    val palette = ErpTheme.palette
+    val design = ErpTheme.design
     val isDarkTheme = LocalIsDarkTheme.current
-    val heroStatusBarColor = contactsHeroStatusBarColor(isDarkTheme)
-    val salesHeaderStatusBarColor = if (isDarkTheme) {
-        androidx.compose.ui.graphics.Color(0xFF140F21)
-    } else {
-        androidx.compose.ui.graphics.Color(0xFFF4EEFB)
-    }
+    val heroStatusBarColor = if (isDarkTheme) palette.background else palette.primary
+    val salesHeaderStatusBarColor = if (isDarkTheme) palette.background else palette.surfaceVariant
     if (!view.isInEditMode) {
         SideEffect {
             val activity = generateSequence(view.context) { (it as? ContextWrapper)?.baseContext }
@@ -312,6 +312,7 @@ fun MainAppScaffold(
         val isBn = currentLanguage == AppLanguage.BANGLA
         AlertDialog(
             onDismissRequest = { restoreOutcomeDialog = null },
+            shape = RoundedCornerShape(design.dialogRadius),
             title = {
                 Text(
                     text = if (outcome.success) {
@@ -336,6 +337,7 @@ fun MainAppScaffold(
         val isBn = currentLanguage == AppLanguage.BANGLA
         AlertDialog(
             onDismissRequest = { showSyncLogoutDialog = false },
+            shape = RoundedCornerShape(design.dialogRadius),
             title = {
                 Text(
                     text = if (isAppLockConfigured) {
@@ -387,7 +389,10 @@ fun MainAppScaffold(
                             }
                         )
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = SecondaryTeal)
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    )
                 ) {
                     Text(
                         if (isAppLockConfigured) {

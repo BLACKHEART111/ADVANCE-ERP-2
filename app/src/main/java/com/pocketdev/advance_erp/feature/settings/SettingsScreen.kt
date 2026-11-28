@@ -16,6 +16,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,6 +24,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -30,11 +32,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.outlined.Business
 import androidx.compose.material.icons.outlined.DeleteOutline
@@ -94,6 +98,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -120,6 +125,8 @@ import com.pocketdev.advance_erp.core.designsystem.TextSecondary
 import com.pocketdev.advance_erp.core.model.AppLanguage
 import com.pocketdev.advance_erp.core.model.CurrencyCode
 import com.pocketdev.advance_erp.core.security.BiometricHelper
+import com.pocketdev.advance_erp.core.theme.ErpTheme
+import com.pocketdev.advance_erp.core.theme.ThemePreset
 import com.pocketdev.advance_erp.core.util.AppMediaStorage
 import com.pocketdev.advance_erp.core.util.CompanyBrandingHelper
 import androidx.compose.material.icons.outlined.Draw
@@ -139,7 +146,8 @@ import java.io.File
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onOpenThemeStudio: () -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -337,6 +345,17 @@ fun SettingsScreen(
                         testTag = "settings_cat_appearance",
                         modifier = Modifier.padding(horizontal = 14.dp)
                     ) {
+                        // 0. Theme Studio Entry Card
+                        ThemeStudioLaunchCard(
+                            activePreset = state.activeThemePreset,
+                            themeMode = state.themeMode,
+                            isBangla = isBn,
+                            tokens = tokens,
+                            onClick = onOpenThemeStudio
+                        )
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
                         // A. App Theme
                         SubSectionTitle(
                             icon = Icons.Outlined.DesktopWindows,
@@ -1156,6 +1175,98 @@ fun SettingsScreen(
             },
             onDismiss = { showSelectiveDataClearDialog = false }
         )
+    }
+}
+
+@Composable
+private fun ThemeStudioLaunchCard(
+    activePreset: ThemePreset,
+    themeMode: String,
+    isBangla: Boolean,
+    tokens: SettingsColorTokens,
+    onClick: () -> Unit
+) {
+    val design = ErpTheme.design
+    val colors = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(design.cardCornerRadius)
+    val swatches = if (tokens.isDark) {
+        listOf(activePreset.dark.background, activePreset.dark.surface, activePreset.dark.accent, activePreset.dark.container)
+    } else {
+        listOf(activePreset.light.primary, activePreset.light.accent, activePreset.light.background, activePreset.light.container)
+    }
+    val modeLabel = when (themeMode) {
+        "dark" -> if (isBangla) "ডার্ক" else "Dark"
+        "light" -> if (isBangla) "লাইট" else "Light"
+        else -> if (isBangla) "সিস্টেম" else "System"
+    }
+
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .defaultMinSize(minHeight = 64.dp)
+            .clip(shape)
+            .clickable(onClick = onClick)
+            .testTag("settings_open_theme_studio"),
+        shape = shape,
+        color = tokens.innerPanelBg,
+        border = BorderStroke(1.dp, tokens.innerPanelBorder)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(colors.primaryContainer),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Palette,
+                    contentDescription = null,
+                    tint = colors.onPrimaryContainer,
+                    modifier = Modifier.size(design.standardIconSize)
+                )
+            }
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = if (isBangla) "থিম স্টুডিও" else "Theme Studio",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = tokens.titleText
+                )
+                Text(
+                    text = "${activePreset.displayName(isBangla)} • $modeLabel",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = tokens.subtitleText
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    swatches.forEach { swatch ->
+                        Box(
+                            modifier = Modifier
+                                .size(14.dp)
+                                .clip(CircleShape)
+                                .background(swatch)
+                                .border(0.8.dp, colors.outline.copy(alpha = 0.6f), CircleShape)
+                        )
+                    }
+                }
+            }
+
+            Icon(
+                imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                contentDescription = if (isBangla) "থিম স্টুডিও খুলুন" else "Open Theme Studio",
+                tint = tokens.chevronTint,
+                modifier = Modifier.size(design.standardIconSize)
+            )
+        }
     }
 }
 

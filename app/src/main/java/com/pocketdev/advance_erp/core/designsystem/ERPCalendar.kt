@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -23,7 +22,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -35,7 +33,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pocketdev.advance_erp.core.model.AppLanguage
+import com.pocketdev.advance_erp.core.theme.ErpTheme
 import com.pocketdev.advance_erp.core.util.Formatters
+import java.text.SimpleDateFormat
 import java.util.Calendar
 
 @Composable
@@ -45,6 +45,10 @@ fun ERPCalendar(
     selectedTimestamp: Long = System.currentTimeMillis(),
     onDateSelected: (Long) -> Unit = {}
 ) {
+    val colors = MaterialTheme.colorScheme
+    val design = ErpTheme.design
+    val palette = ErpTheme.palette
+
     val calendar = remember { Calendar.getInstance().apply { timeInMillis = selectedTimestamp } }
     var currentMonthOffset by remember { mutableIntStateOf(0) }
     var selectedDay by remember { mutableIntStateOf(calendar.get(Calendar.DAY_OF_MONTH)) }
@@ -57,14 +61,13 @@ fun ERPCalendar(
     }
 
     val monthName = remember(currentMonthOffset, language) {
-        val pattern = if (language == AppLanguage.BANGLA) "MMMM yyyy" else "MMMM yyyy"
-        val sdf = java.text.SimpleDateFormat(pattern, language.locale)
+        val sdf = SimpleDateFormat("MMMM yyyy", language.locale)
         val raw = sdf.format(activeCal.time)
         if (language == AppLanguage.BANGLA) Formatters.toBanglaDigits(raw) else raw
     }
 
     val daysInMonth = activeCal.getActualMaximum(Calendar.DAY_OF_MONTH)
-    val firstDayOfWeek = activeCal.get(Calendar.DAY_OF_WEEK) - 1 // 0=Sun, 1=Mon...
+    val firstDayOfWeek = activeCal.get(Calendar.DAY_OF_WEEK) - 1
 
     val weekDays = if (language == AppLanguage.BANGLA) {
         listOf("রবি", "সোম", "মঙ্গল", "বুধ", "বৃহঃ", "শুক্র", "শনি")
@@ -72,16 +75,14 @@ fun ERPCalendar(
         listOf("Su", "Mo", "Tu", "We", "Th", "Fr", "Sa")
     }
 
-    // Example active days with transactions (e.g. today and a couple days)
     val activityDays = setOf(2, 5, 8, 12, 15, 18, 22, 25)
 
     ERPCard(
         modifier = modifier.fillMaxWidth(),
-        backgroundColor = ERPSurface,
+        backgroundColor = colors.surface,
         contentPadding = 14.dp
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            // Header: Month & Navigation
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -91,30 +92,30 @@ fun ERPCalendar(
                     text = monthName,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = TextPrimary
+                    color = colors.onSurface
                 )
 
                 Row {
                     IconButton(
                         onClick = { currentMonthOffset-- },
-                        modifier = Modifier.size(32.dp)
+                        modifier = Modifier.size(design.minTouchTarget)
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                             contentDescription = "Previous Month",
-                            tint = TextPrimary,
-                            modifier = Modifier.size(20.dp)
+                            tint = colors.onSurface,
+                            modifier = Modifier.size(design.standardIconSize)
                         )
                     }
                     IconButton(
                         onClick = { currentMonthOffset++ },
-                        modifier = Modifier.size(32.dp)
+                        modifier = Modifier.size(design.minTouchTarget)
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                             contentDescription = "Next Month",
-                            tint = TextPrimary,
-                            modifier = Modifier.size(20.dp)
+                            tint = colors.onSurface,
+                            modifier = Modifier.size(design.standardIconSize)
                         )
                     }
                 }
@@ -122,7 +123,6 @@ fun ERPCalendar(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Weekdays Row
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceAround
@@ -131,16 +131,15 @@ fun ERPCalendar(
                     Text(
                         text = dayName,
                         style = MaterialTheme.typography.labelSmall,
-                        color = TextMuted,
+                        color = palette.disabledText,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.weight(1f)
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(design.space8))
 
-            // Days Grid (up to 6 rows)
             var dayCounter = 1
             for (row in 0..5) {
                 if (dayCounter > daysInMonth) break
@@ -161,9 +160,7 @@ fun ERPCalendar(
                                     .weight(1f)
                                     .height(36.dp)
                                     .clip(CircleShape)
-                                    .background(
-                                        if (isSelected) PrimaryPurple else Color.Transparent
-                                    )
+                                    .background(if (isSelected) colors.primary else Color.Transparent)
                                     .clickable {
                                         selectedDay = currentDay
                                         val cal = Calendar.getInstance().apply {
@@ -187,13 +184,13 @@ fun ERPCalendar(
                                         text = dayText,
                                         style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                        color = if (isSelected) MaterialTheme.colorScheme.onPrimary else TextPrimary
+                                        color = if (isSelected) colors.onPrimary else colors.onSurface
                                     )
                                     if (hasActivity && !isSelected) {
                                         Box(
                                             modifier = Modifier
                                                 .size(4.dp)
-                                                .background(SecondaryTeal, CircleShape)
+                                                .background(colors.secondary, CircleShape)
                                         )
                                     }
                                 }

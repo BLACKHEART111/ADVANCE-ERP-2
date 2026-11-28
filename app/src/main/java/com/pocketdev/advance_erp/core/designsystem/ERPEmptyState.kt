@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.pocketdev.advance_erp.core.theme.ErpTheme
 
 @Composable
 fun ERPEmptyState(
@@ -30,10 +31,13 @@ fun ERPEmptyState(
     actionText: String? = null,
     onActionClick: (() -> Unit)? = null
 ) {
+    val colors = MaterialTheme.colorScheme
+    val design = ErpTheme.design
+
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(24.dp),
+            .padding(design.space24),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -41,7 +45,7 @@ fun ERPEmptyState(
             modifier = Modifier
                 .size(72.dp)
                 .background(
-                    color = PrimaryPurple.copy(alpha = 0.08f),
+                    color = colors.primaryContainer,
                     shape = CircleShape
                 ),
             contentAlignment = Alignment.Center
@@ -50,17 +54,17 @@ fun ERPEmptyState(
                 imageVector = icon,
                 contentDescription = null,
                 modifier = Modifier.size(36.dp),
-                tint = PrimaryPurple
+                tint = colors.onPrimaryContainer
             )
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(design.space16))
 
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
-            color = TextPrimary,
+            color = colors.onSurface,
             textAlign = TextAlign.Center
         )
 
@@ -69,12 +73,12 @@ fun ERPEmptyState(
         Text(
             text = message,
             style = MaterialTheme.typography.bodyMedium,
-            color = TextSecondary,
+            color = colors.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
 
         if (actionText != null && onActionClick != null) {
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(design.space16))
             ERPActionButton(
                 text = actionText,
                 onClick = onActionClick,

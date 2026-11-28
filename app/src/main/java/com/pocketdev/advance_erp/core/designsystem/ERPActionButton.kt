@@ -4,9 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -14,6 +12,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -24,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.pocketdev.advance_erp.core.theme.ErpTheme
 
 enum class ERPButtonVariant {
     PRIMARY,
@@ -43,20 +43,25 @@ fun ERPActionButton(
     isLoading: Boolean = false,
     contentPadding: PaddingValues = PaddingValues(horizontal = 20.dp, vertical = 12.dp)
 ) {
-    val shape = RoundedCornerShape(12.dp)
+    val colors = MaterialTheme.colorScheme
+    val design = ErpTheme.design
+    val palette = ErpTheme.palette
+    val shape = RoundedCornerShape(design.buttonCornerRadius)
+    val disabledBg = colors.onSurface.copy(alpha = 0.12f)
+    val disabledFg = palette.disabledText
 
     when (variant) {
         ERPButtonVariant.PRIMARY -> {
             Button(
                 onClick = onClick,
-                modifier = modifier.heightIn(min = 48.dp),
+                modifier = modifier.heightIn(min = design.minTouchTarget),
                 enabled = enabled && !isLoading,
                 shape = shape,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = PrimaryPurple,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                    disabledContainerColor = PrimaryPurple.copy(alpha = 0.5f),
-                    disabledContentColor = Color.White.copy(alpha = 0.7f)
+                    containerColor = colors.primary,
+                    contentColor = colors.onPrimary,
+                    disabledContainerColor = disabledBg,
+                    disabledContentColor = disabledFg
                 ),
                 contentPadding = contentPadding
             ) {
@@ -66,14 +71,14 @@ fun ERPActionButton(
         ERPButtonVariant.SECONDARY -> {
             Button(
                 onClick = onClick,
-                modifier = modifier.heightIn(min = 48.dp),
+                modifier = modifier.heightIn(min = design.minTouchTarget),
                 enabled = enabled && !isLoading,
                 shape = shape,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = SecondaryTeal,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                    disabledContainerColor = SecondaryTeal.copy(alpha = 0.5f),
-                    disabledContentColor = Color.White.copy(alpha = 0.7f)
+                    containerColor = colors.secondary,
+                    contentColor = colors.onSecondary,
+                    disabledContainerColor = disabledBg,
+                    disabledContentColor = disabledFg
                 ),
                 contentPadding = contentPadding
             ) {
@@ -83,13 +88,13 @@ fun ERPActionButton(
         ERPButtonVariant.OUTLINED -> {
             OutlinedButton(
                 onClick = onClick,
-                modifier = modifier.heightIn(min = 48.dp),
+                modifier = modifier.heightIn(min = design.minTouchTarget),
                 enabled = enabled && !isLoading,
                 shape = shape,
-                border = BorderStroke(1.5.dp, if (enabled) PrimaryPurple else ERPDivider),
+                border = BorderStroke(1.5.dp, if (enabled) colors.primary else colors.outline),
                 colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = PrimaryPurple,
-                    disabledContentColor = TextMuted
+                    contentColor = colors.primary,
+                    disabledContentColor = disabledFg
                 ),
                 contentPadding = contentPadding
             ) {
@@ -99,17 +104,19 @@ fun ERPActionButton(
         ERPButtonVariant.GHOST -> {
             Button(
                 onClick = onClick,
-                modifier = modifier.heightIn(min = 48.dp),
+                modifier = modifier.heightIn(min = design.minTouchTarget),
                 enabled = enabled && !isLoading,
                 shape = shape,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color.Transparent,
-                    contentColor = TextPrimary
+                    contentColor = colors.onSurface,
+                    disabledContainerColor = Color.Transparent,
+                    disabledContentColor = disabledFg
                 ),
                 contentPadding = contentPadding,
                 elevation = null
             ) {
-                ButtonInnerContent(text, icon, isLoading, TextPrimary)
+                ButtonInnerContent(text, icon, isLoading, LocalContentColor.current)
             }
         }
     }

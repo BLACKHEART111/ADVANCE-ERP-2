@@ -2,6 +2,7 @@ package com.pocketdev.advance_erp.core.designsystem
 
 import android.view.WindowManager
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -11,6 +12,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
+import com.pocketdev.advance_erp.core.theme.ErpTheme
 
 /** A native full-screen editor: system bars and keyboard never cover its actions. */
 @Composable
@@ -76,6 +78,7 @@ fun ERPLeaveEditorDialog(
 ) {
     AlertDialog(
         onDismissRequest = { if (!isSaving) onContinue() },
+        shape = RoundedCornerShape(ErpTheme.design.dialogRadius),
         title = { Text(if (isBangla) "পরিবর্তন সংরক্ষণ করবেন?" else "Save your changes?") },
         text = { Text(if (isBangla) "খসড়া রাখলে পরে এখান থেকে কাজ চালাতে পারবেন। এটি অর্ডার নিশ্চিত বা স্টকে পোস্ট করবে না।" else "Keep a draft to continue later. This does not confirm the order or post stock.") },
         confirmButton = {

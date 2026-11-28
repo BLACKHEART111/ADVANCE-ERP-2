@@ -2,8 +2,10 @@ package com.pocketdev.advance_erp.core.designsystem
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -12,7 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
+import com.pocketdev.advance_erp.core.theme.ErpTheme
 
 @Composable
 fun ERPSectionHeader(
@@ -22,10 +24,13 @@ fun ERPSectionHeader(
     actionText: String? = null,
     onActionClick: (() -> Unit)? = null
 ) {
+    val colors = MaterialTheme.colorScheme
+    val design = ErpTheme.design
+
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp),
+            .padding(vertical = design.space8),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -34,27 +39,32 @@ fun ERPSectionHeader(
                 text = title,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = TextPrimary
+                color = colors.onSurface
             )
             if (subtitle != null) {
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary
+                    color = colors.onSurfaceVariant
                 )
             }
         }
 
         if (actionText != null && onActionClick != null) {
-            Text(
-                text = actionText,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = PrimaryPurple,
+            Box(
                 modifier = Modifier
+                    .defaultMinSize(minHeight = design.minTouchTarget)
                     .clickable(onClick = onActionClick)
-                    .padding(start = 12.dp, top = 4.dp, bottom = 4.dp)
-            )
+                    .padding(start = design.space12, top = design.space4, bottom = design.space4),
+                contentAlignment = Alignment.CenterEnd
+            ) {
+                Text(
+                    text = actionText,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.primary
+                )
+            }
         }
     }
 }

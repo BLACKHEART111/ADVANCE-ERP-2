@@ -1,7 +1,5 @@
 package com.pocketdev.advance_erp.feature.settings.components
 
-import com.pocketdev.advance_erp.core.designsystem.StatusError
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -14,9 +12,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -26,7 +24,6 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -35,11 +32,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -48,12 +45,13 @@ import androidx.compose.ui.unit.sp
 import androidx.fragment.app.FragmentActivity
 import com.pocketdev.advance_erp.core.designsystem.AdvanceErpLogo
 import com.pocketdev.advance_erp.core.designsystem.BrandConfig
-import com.pocketdev.advance_erp.core.designsystem.DeepNavy
-import com.pocketdev.advance_erp.core.designsystem.PrimaryPurple
-import com.pocketdev.advance_erp.core.designsystem.SecondaryTeal
 import com.pocketdev.advance_erp.core.model.AppLanguage
 import com.pocketdev.advance_erp.core.security.BiometricHelper
 import com.pocketdev.advance_erp.core.security.PinSecurityHelper
+import com.pocketdev.advance_erp.core.theme.DarkSemanticColors
+import com.pocketdev.advance_erp.core.theme.ErpTheme
+import com.pocketdev.advance_erp.core.theme.SharedThemeTokens
+import com.pocketdev.advance_erp.core.theme.accessibleContentColorFor
 
 @Composable
 fun AppLockScreen(
@@ -65,6 +63,22 @@ fun AppLockScreen(
 ) {
     val context = LocalContext.current
     val isBn = language == AppLanguage.BANGLA
+    val design = ErpTheme.design
+    val darkSpec = ErpTheme.palette.preset.dark
+    val lockBg = darkSpec.background
+    val keyBg = darkSpec.surface
+    val keyContainer = darkSpec.container
+    val accent = darkSpec.accent
+    val darkText = SharedThemeTokens.DarkPrimaryText
+    val darkSubtext = SharedThemeTokens.DarkSecondaryText
+    val darkDisabled = SharedThemeTokens.DarkDisabledText
+    val darkOutline = SharedThemeTokens.DarkOutline
+    val errorColor = DarkSemanticColors.overdue.foreground
+    val unlockContentColor = accessibleContentColorFor(
+        background = accent,
+        darkCandidate = lockBg,
+        lightCandidate = darkText
+    )
 
     var enteredPin by rememberSaveable { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf<String?>(null) }
@@ -84,7 +98,6 @@ fun AppLockScreen(
         }
     }
 
-    // Auto-prompt biometric authentication when enabled
     LaunchedEffect(isBiometricEnabled) {
         if (isBiometricEnabled && context is FragmentActivity) {
             BiometricHelper.showBiometricPrompt(
@@ -100,22 +113,22 @@ fun AppLockScreen(
 
     Surface(
         modifier = Modifier.fillMaxSize(),
-        color = DeepNavy
+        color = lockBg
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 28.dp, vertical = 24.dp),
+                .padding(horizontal = 28.dp, vertical = design.space24),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            // Top: Brand & Title
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.padding(top = 16.dp)
+                modifier = Modifier.padding(top = design.space16)
             ) {
                 AdvanceErpLogo(
                     variant = BrandConfig.LogoVariant.HORIZONTAL,
+                    isDarkBackground = true,
                     modifier = Modifier
                         .fillMaxWidth(0.7f)
                         .height(44.dp)
@@ -128,27 +141,26 @@ fun AppLockScreen(
                     Icon(
                         imageVector = Icons.Outlined.Lock,
                         contentDescription = null,
-                        tint = SecondaryTeal,
+                        tint = accent,
                         modifier = Modifier.size(18.dp)
                     )
                     Text(
                         text = if (isBn) "অ্যাপ নিরাপত্তা লক" else "App Security Lock",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        color = darkText
                     )
                 }
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = if (isBn) "আপনার ৪ থেকে ৮ ডিজিটের পিন কোড দিন" else "Enter your 4 to 8 digit security PIN",
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color.White.copy(alpha = 0.7f),
+                    color = darkSubtext,
                     textAlign = TextAlign.Center
                 )
 
                 Spacer(modifier = Modifier.height(20.dp))
 
-                // PIN dots indicators (up to 8 dots)
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -160,19 +172,18 @@ fun AppLockScreen(
                             modifier = Modifier
                                 .size(14.dp)
                                 .clip(CircleShape)
-                                .background(if (isFilled) SecondaryTeal else Color.White.copy(alpha = 0.2f))
-                                .border(1.5.dp, if (isFilled) SecondaryTeal else Color.White.copy(alpha = 0.5f), CircleShape)
+                                .background(if (isFilled) accent else keyBg)
+                                .border(1.5.dp, if (isFilled) accent else darkOutline, CircleShape)
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(design.space12))
 
-                // Error message
                 AnimatedVisibility(visible = errorMessage != null) {
                     Text(
                         text = errorMessage ?: "",
-                        color = StatusError,
+                        color = errorColor,
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center
@@ -180,15 +191,13 @@ fun AppLockScreen(
                 }
             }
 
-            // Middle & Bottom: Numeric Keypad
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 12.dp),
+                    .padding(bottom = design.space12),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(design.space12)
             ) {
-                // Rows 1-3, 4-6, 7-9
                 val keypadRows = listOf(
                     listOf("1", "2", "3"),
                     listOf("4", "5", "6"),
@@ -203,6 +212,9 @@ fun AppLockScreen(
                         for (digit in row) {
                             KeypadButton(
                                 text = digit,
+                                background = keyBg,
+                                borderColor = darkOutline,
+                                textColor = darkText,
                                 onClick = {
                                     if (enteredPin.length < 8) {
                                         enteredPin += digit
@@ -214,19 +226,18 @@ fun AppLockScreen(
                     }
                 }
 
-                // Row 4: Biometric / Fingerprint Button, 0, Backspace
                 Row(
                     modifier = Modifier.fillMaxWidth(0.85f),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Biometric button (if supported & enabled)
                     if (isBiometricEnabled && context is FragmentActivity) {
                         Box(
                             modifier = Modifier
                                 .size(64.dp)
                                 .clip(CircleShape)
-                                .background(SecondaryTeal.copy(alpha = 0.15f))
+                                .background(keyContainer)
+                                .border(1.dp, accent.copy(alpha = 0.45f), CircleShape)
                                 .clickable {
                                     BiometricHelper.showBiometricPrompt(
                                         activity = context,
@@ -242,7 +253,7 @@ fun AppLockScreen(
                             Icon(
                                 imageVector = Icons.Outlined.Fingerprint,
                                 contentDescription = "Biometric",
-                                tint = SecondaryTeal,
+                                tint = accent,
                                 modifier = Modifier.size(32.dp)
                             )
                         }
@@ -250,9 +261,11 @@ fun AppLockScreen(
                         Spacer(modifier = Modifier.size(64.dp))
                     }
 
-                    // Digit 0
                     KeypadButton(
                         text = "0",
+                        background = keyBg,
+                        borderColor = darkOutline,
+                        textColor = darkText,
                         onClick = {
                             if (enteredPin.length < 8) {
                                 enteredPin += "0"
@@ -261,12 +274,12 @@ fun AppLockScreen(
                         }
                     )
 
-                    // Backspace button
                     Box(
                         modifier = Modifier
                             .size(64.dp)
                             .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.08f))
+                            .background(keyBg)
+                            .border(1.dp, darkOutline, CircleShape)
                             .clickable {
                                 if (enteredPin.isNotEmpty()) {
                                     enteredPin = enteredPin.dropLast(1)
@@ -278,32 +291,33 @@ fun AppLockScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.Backspace,
                             contentDescription = "Backspace",
-                            tint = Color.White.copy(alpha = 0.85f),
-                            modifier = Modifier.size(24.dp)
+                            tint = darkText,
+                            modifier = Modifier.size(design.standardIconSize)
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(design.space8))
 
-                // Unlock Action Button (active when pin length >= 4)
+                val canUnlock = enteredPin.length >= 4
                 Button(
                     onClick = { verifyAndUnlock() },
-                    enabled = enteredPin.length >= 4,
+                    enabled = canUnlock,
                     modifier = Modifier
                         .fillMaxWidth(0.85f)
-                        .height(48.dp),
-                    shape = RoundedCornerShape(12.dp),
+                        .heightIn(min = design.minTouchTarget),
+                    shape = RoundedCornerShape(design.buttonCornerRadius),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = PrimaryPurple,
-                        disabledContainerColor = Color.White.copy(alpha = 0.1f)
+                        containerColor = accent,
+                        contentColor = unlockContentColor,
+                        disabledContainerColor = keyBg,
+                        disabledContentColor = darkDisabled
                     )
                 ) {
                     Text(
                         text = if (isBn) "আনলক করুন (Unlock)" else "Unlock App",
                         fontWeight = FontWeight.Bold,
-                        fontSize = 15.sp,
-                        color = if (enteredPin.length >= 4) Color.White else Color.White.copy(alpha = 0.4f)
+                        fontSize = 15.sp
                     )
                 }
             }
@@ -314,19 +328,23 @@ fun AppLockScreen(
 @Composable
 private fun KeypadButton(
     text: String,
+    background: androidx.compose.ui.graphics.Color,
+    borderColor: androidx.compose.ui.graphics.Color,
+    textColor: androidx.compose.ui.graphics.Color,
     onClick: () -> Unit
 ) {
     Box(
         modifier = Modifier
             .size(64.dp)
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.1f))
+            .background(background)
+            .border(1.dp, borderColor, CircleShape)
             .clickable { onClick() },
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = text,
-            color = Color.White,
+            color = textColor,
             fontSize = 24.sp,
             fontWeight = FontWeight.SemiBold
         )

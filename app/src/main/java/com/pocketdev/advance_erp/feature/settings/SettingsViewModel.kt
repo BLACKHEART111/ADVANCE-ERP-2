@@ -10,6 +10,7 @@ import com.pocketdev.advance_erp.core.model.CurrencyCode
 import com.pocketdev.advance_erp.core.security.BiometricHelper
 import com.pocketdev.advance_erp.core.security.PinSecurityHelper
 import com.pocketdev.advance_erp.core.security.UserRole
+import com.pocketdev.advance_erp.core.theme.ThemePreset
 import com.pocketdev.advance_erp.core.worker.FridayBackupScheduler
 import com.pocketdev.advance_erp.data.entity.BackupRecord
 import com.pocketdev.advance_erp.data.entity.BusinessProfile
@@ -46,7 +47,8 @@ data class SettingsUiState(
     val backupRecords: List<BackupRecord> = emptyList(),
     val userMessage: String? = null,
     val userRole: UserRole = UserRole.OWNER_ADMIN,
-    val dataClearPreview: DataClearImpactPreview? = null
+    val dataClearPreview: DataClearImpactPreview? = null,
+    val activeThemePreset: ThemePreset = ThemePreset.ROYAL_PURPLE
 )
 
 @HiltViewModel
@@ -76,7 +78,8 @@ class SettingsViewModel @Inject constructor(
         _userMessage,
         preferencesRepository.selectedTheme,
         preferencesRepository.selectedUserRole,
-        _dataClearPreview
+        _dataClearPreview,
+        preferencesRepository.selectedThemePreset
     ) { args: Array<Any?> ->
         val profile = args[2] as? BusinessProfile
         val prefLogoPath = args[3] as? String
@@ -98,7 +101,8 @@ class SettingsViewModel @Inject constructor(
             backupRecords = (args[11] as? List<*>)?.filterIsInstance<BackupRecord>() ?: emptyList(),
             userMessage = args[12] as? String,
             userRole = (args[14] as? UserRole) ?: UserRole.OWNER_ADMIN,
-            dataClearPreview = args[15] as? DataClearImpactPreview
+            dataClearPreview = args[15] as? DataClearImpactPreview,
+            activeThemePreset = (args[16] as? ThemePreset) ?: ThemePreset.ROYAL_PURPLE
         )
     }.stateIn(
         scope = viewModelScope,

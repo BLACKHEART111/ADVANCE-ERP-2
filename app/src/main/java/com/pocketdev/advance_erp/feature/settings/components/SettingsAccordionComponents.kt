@@ -62,6 +62,8 @@ import androidx.compose.ui.unit.sp
 import com.pocketdev.advance_erp.core.designsystem.SettingsColorTokens
 import com.pocketdev.advance_erp.core.model.AppLanguage
 import com.pocketdev.advance_erp.core.model.CurrencyCode
+import com.pocketdev.advance_erp.core.theme.ErpTheme
+import com.pocketdev.advance_erp.core.theme.accessibleContentColorFor
 
 enum class SettingsCategory {
     APPEARANCE_LANGUAGE,
@@ -190,7 +192,7 @@ fun PremiumSettingsHeader(
                         if (tokens.isDark) {
                             Modifier.border(
                                 width = 1.dp,
-                                color = Color(0x80CE93D8),
+                                color = tokens.themeSelectedBorder.copy(alpha = 0.55f),
                                 shape = RoundedCornerShape(14.dp)
                             )
                         } else {
@@ -199,10 +201,15 @@ fun PremiumSettingsHeader(
                     ),
                 contentAlignment = Alignment.Center
             ) {
+                val badgeIconColor = accessibleContentColorFor(
+                    background = tokens.headerBadgeEnd,
+                    darkCandidate = tokens.titleText,
+                    lightCandidate = Color.White
+                )
                 Icon(
                     imageVector = Icons.Outlined.Settings,
                     contentDescription = null,
-                    tint = Color.White,
+                    tint = badgeIconColor,
                     modifier = Modifier.size(24.dp)
                 )
             }
@@ -240,7 +247,7 @@ fun SettingsAccordionCard(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(ErpTheme.design.cardCornerRadius)
     val chevronRotation by animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
         animationSpec = tween(durationMillis = 220),
@@ -409,13 +416,13 @@ fun ThemeSegmentedSelector(
     ) {
         options.forEach { (mode, label, icon) ->
             val isSelected = selectedMode == mode
-            val shape = RoundedCornerShape(12.dp)
+            val shape = RoundedCornerShape(ErpTheme.design.buttonCornerRadius)
 
             Box(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .defaultMinSize(minHeight = 44.dp)
+                    .defaultMinSize(minHeight = ErpTheme.design.minTouchTarget)
                     .clip(shape)
                     .background(
                         brush = if (isSelected) {
@@ -504,7 +511,7 @@ fun PremiumLanguageRow(
         ) {
             PremiumRadioIndicator(
                 selected = selected,
-                selectedColor = if (tokens.isDark) Color.White else tokens.radioSelectedColor,
+                selectedColor = tokens.radioSelectedColor,
                 unselectedColor = tokens.radioUnselectedColor
             )
             Spacer(modifier = Modifier.width(12.dp))
@@ -571,7 +578,7 @@ fun PremiumCurrencyRow(
     ) {
         PremiumRadioIndicator(
             selected = selected,
-            selectedColor = if (tokens.isDark) Color.White else tokens.radioSelectedColor,
+            selectedColor = tokens.radioSelectedColor,
             unselectedColor = tokens.radioUnselectedColor
         )
         Spacer(modifier = Modifier.width(12.dp))

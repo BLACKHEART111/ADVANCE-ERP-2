@@ -16,28 +16,34 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.pocketdev.advance_erp.core.theme.ErpTheme
 
 /**
- * Reusable white floating card with soft shadow and rounded corners.
+ * Reusable floating card styled via centralized theme design and surface tokens.
  */
 @Composable
 fun ERPCard(
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(16.dp),
+    shape: Shape = RoundedCornerShape(ErpTheme.design.cardCornerRadius),
     backgroundColor: Color = MaterialTheme.colorScheme.surface,
-    elevation: Dp = 2.dp,
-    border: BorderStroke? = null,
+    elevation: Dp = ErpTheme.design.cardElevationDefault,
+    border: BorderStroke? = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     onClick: (() -> Unit)? = null,
-    contentPadding: Dp = 16.dp,
+    contentPadding: Dp = ErpTheme.design.space16,
     content: @Composable BoxScope.() -> Unit
 ) {
+    val isDark = LocalIsDarkTheme.current
+    val shadowBase = ErpTheme.palette.primaryText
+    val ambientShadow = shadowBase.copy(alpha = if (isDark) 0.22f else 0.08f)
+    val spotShadow = shadowBase.copy(alpha = if (isDark) 0.30f else 0.12f)
+
     Card(
         modifier = modifier
             .shadow(
                 elevation = elevation,
                 shape = shape,
-                ambientColor = Color(0x14000000),
-                spotColor = Color(0x1F000000)
+                ambientColor = ambientShadow,
+                spotColor = spotShadow
             )
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
         shape = shape,

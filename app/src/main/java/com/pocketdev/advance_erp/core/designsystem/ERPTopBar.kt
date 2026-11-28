@@ -1,7 +1,6 @@
 package com.pocketdev.advance_erp.core.designsystem
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -25,13 +24,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pocketdev.advance_erp.R
 import com.pocketdev.advance_erp.core.model.AppLanguage
+import com.pocketdev.advance_erp.core.theme.ErpTheme
 
 @Composable
 fun ERPTopBar(
@@ -43,10 +45,13 @@ fun ERPTopBar(
     onToggleLanguage: (() -> Unit)? = null,
     onNotificationsClick: (() -> Unit)? = null
 ) {
+    val colors = MaterialTheme.colorScheme
+    val design = ErpTheme.design
+
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(ERPSurface)
+            .background(colors.surface)
             .statusBarsPadding()
     ) {
         Row(
@@ -58,12 +63,13 @@ fun ERPTopBar(
         ) {
             IconButton(
                 onClick = onOpenDrawer,
-                modifier = Modifier.size(48.dp)
+                modifier = Modifier.size(design.minTouchTarget)
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Menu,
                     contentDescription = stringResource(R.string.menu_drawer_open),
-                    tint = TextPrimary
+                    tint = colors.onSurface,
+                    modifier = Modifier.size(design.standardIconSize)
                 )
             }
 
@@ -79,15 +85,15 @@ fun ERPTopBar(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Column {
-                    val brandPrimary=PrimaryPurple
-                    val brandSecondary=SecondaryTeal
+                    val brandPrimary = colors.primary
+                    val brandSecondary = colors.secondary
                     Text(
-                        text = if(title=="ADVANCE ERP") androidx.compose.ui.text.buildAnnotatedString {
-                            pushStyle(androidx.compose.ui.text.SpanStyle(color=brandPrimary));append("ADVANCE ");pop()
-                            pushStyle(androidx.compose.ui.text.SpanStyle(color=brandSecondary));append("ERP");pop()
-                        } else androidx.compose.ui.text.AnnotatedString(title),
+                        text = if (title == "ADVANCE ERP") buildAnnotatedString {
+                            pushStyle(SpanStyle(color = brandPrimary)); append("ADVANCE "); pop()
+                            pushStyle(SpanStyle(color = brandSecondary)); append("ERP"); pop()
+                        } else AnnotatedString(title),
                         style = MaterialTheme.typography.titleLarge,
-                        color = TextPrimary,
+                        color = colors.onSurface,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -96,7 +102,7 @@ fun ERPTopBar(
                         Text(
                             text = subtitle,
                             style = MaterialTheme.typography.labelSmall,
-                            color = TextSecondary,
+                            color = colors.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -108,21 +114,21 @@ fun ERPTopBar(
                 IconButton(
                     onClick = onToggleLanguage,
                     modifier = Modifier
-                        .size(48.dp)
+                        .size(design.minTouchTarget)
                         .clip(CircleShape)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = Icons.Outlined.Translate,
                             contentDescription = "Language",
-                            tint = PrimaryPurple,
+                            tint = colors.primary,
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(2.dp))
                         Text(
                             text = if (currentLanguage == AppLanguage.BANGLA) "EN" else "বাং",
                             style = MaterialTheme.typography.labelSmall,
-                            color = TextPrimary,
+                            color = colors.onSurface,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -132,17 +138,17 @@ fun ERPTopBar(
             if (onNotificationsClick != null) {
                 IconButton(
                     onClick = onNotificationsClick,
-                    modifier = Modifier.size(48.dp)
+                    modifier = Modifier.size(design.minTouchTarget)
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.NotificationsNone,
                         contentDescription = "Notifications",
-                        tint = TextPrimary.copy(alpha = 0.9f),
-                        modifier = Modifier.size(22.dp)
+                        tint = colors.onSurface.copy(alpha = 0.9f),
+                        modifier = Modifier.size(design.standardIconSize)
                     )
                 }
             }
         }
-        HorizontalDivider(color = ERPDivider, thickness = 1.dp)
+        HorizontalDivider(color = colors.outlineVariant, thickness = 1.dp)
     }
 }

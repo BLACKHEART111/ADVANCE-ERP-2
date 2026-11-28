@@ -14,12 +14,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.pocketdev.advance_erp.core.theme.ErpTheme
 
 @Composable
 fun ERPLoadingState(
     modifier: Modifier = Modifier,
     message: String = "Loading..."
 ) {
+    val colors = MaterialTheme.colorScheme
+    val design = ErpTheme.design
+
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -31,17 +35,17 @@ fun ERPLoadingState(
             variant = BrandConfig.LogoVariant.SYMBOL,
             modifier = Modifier.size(48.dp)
         )
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(design.space16))
         CircularProgressIndicator(
             modifier = Modifier.size(32.dp),
-            color = PrimaryPurple,
+            color = colors.primary,
             strokeWidth = 3.dp
         )
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(design.space12))
         Text(
             text = message,
             style = MaterialTheme.typography.bodyMedium,
-            color = TextSecondary
+            color = colors.onSurfaceVariant
         )
     }
 }

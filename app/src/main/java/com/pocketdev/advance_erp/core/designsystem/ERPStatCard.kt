@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.pocketdev.advance_erp.core.theme.ErpTheme
 
 @Composable
 fun ERPStatCard(
@@ -30,16 +31,20 @@ fun ERPStatCard(
     icon: ImageVector,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
-    accentColor: Color = PrimaryPurple,
+    accentColor: Color = MaterialTheme.colorScheme.primary,
     containerColor: Color = MaterialTheme.colorScheme.surface,
     badgeText: String? = null,
     onClick: (() -> Unit)? = null
 ) {
+    val colors = MaterialTheme.colorScheme
+    val design = ErpTheme.design
+    val palette = ErpTheme.palette
+
     ERPCard(
         modifier = modifier,
         backgroundColor = containerColor,
         onClick = onClick,
-        contentPadding = 16.dp
+        contentPadding = design.space16
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
@@ -51,8 +56,8 @@ fun ERPStatCard(
                     modifier = Modifier
                         .size(42.dp)
                         .background(
-                            color = accentColor.copy(alpha = 0.12f),
-                            shape = RoundedCornerShape(12.dp)
+                            color = accentColor.copy(alpha = 0.14f),
+                            shape = RoundedCornerShape(design.space12)
                         ),
                     contentAlignment = Alignment.Center
                 ) {
@@ -68,7 +73,7 @@ fun ERPStatCard(
                     Box(
                         modifier = Modifier
                             .background(
-                                color = accentColor.copy(alpha = 0.1f),
+                                color = accentColor.copy(alpha = 0.12f),
                                 shape = CircleShape
                             )
                             .padding(horizontal = 8.dp, vertical = 4.dp)
@@ -83,29 +88,29 @@ fun ERPStatCard(
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(design.space12))
 
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextSecondary
+                color = colors.onSurfaceVariant
             )
 
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(design.space4))
 
             Text(
                 text = value,
                 style = MaterialTheme.typography.headlineSmall,
-                color = TextPrimary,
+                color = colors.onSurface,
                 fontWeight = FontWeight.Bold
             )
 
             if (subtitle != null) {
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(design.space4))
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.labelSmall,
-                    color = TextMuted
+                    color = palette.disabledText
                 )
             }
         }

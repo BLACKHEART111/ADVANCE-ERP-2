@@ -24,6 +24,7 @@ import com.pocketdev.advance_erp.feature.more.MoreHubScreen
 import com.pocketdev.advance_erp.feature.product.ProductListScreen
 import com.pocketdev.advance_erp.feature.sales.SalesScreen
 import com.pocketdev.advance_erp.feature.settings.SettingsScreen
+import com.pocketdev.advance_erp.feature.settings.themestudio.ThemeStudioScreen
 
 object Destinations {
     const val DASHBOARD = "dashboard"
@@ -41,6 +42,7 @@ object Destinations {
     const val LEDGER = "ledger"
     const val REPORTS = "reports"
     const val SETTINGS = "settings"
+    const val THEME_STUDIO = "theme_studio"
 }
 
 @Composable
@@ -186,7 +188,19 @@ fun AdvanceErpNavGraph(
         }
 
         composable(Destinations.SETTINGS) {
-            SettingsScreen(viewModel = hiltViewModel())
+            SettingsScreen(
+                viewModel = hiltViewModel(),
+                onOpenThemeStudio = {
+                    navController.navigate(Destinations.THEME_STUDIO) { launchSingleTop = true }
+                }
+            )
+        }
+
+        composable(Destinations.THEME_STUDIO) {
+            ThemeStudioScreen(
+                viewModel = hiltViewModel(),
+                onNavigateBack = { navController.popBackStack() }
+            )
         }
     }
     }
