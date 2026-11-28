@@ -1,5 +1,40 @@
 # ADVANCE ERP — Premium UI implementation checkpoint
 
+## Dynamic Theme Studio V1.0 — Phase 6 Complete & V1.0 Production Ready (2026-11-29)
+- **Git Baseline Checkpoint**: Built on committed verified Phase 4 work at `6252247` plus Phase 5 matrix suite.
+- **Visual & Dark Mode Contrast Polish Fixes**:
+  - [SalesCustomersLedgerSection.kt](file:///data/user/0/ai.antigem/files/home/ADVANCE-ERP-2/app/src/main/java/com/pocketdev/advance_erp/feature/sales/SalesCustomersLedgerSection.kt): Switched customer status badge from `statusColor` + `Color.White` to gentle semantic `statusTintBg` container with `statusColor` foreground & border (`0.28f`), restoring accessible Dark Mode contrast across `DUE`, `OVERDUE`, `SETTLED`, and `ADVANCE_CREDIT`.
+  - [ThemeStudioScreen.kt](file:///data/user/0/ai.antigem/files/home/ADVANCE-ERP-2/app/src/main/java/com/pocketdev/advance_erp/feature/settings/themestudio/ThemeStudioScreen.kt): Replaced `"ডিফল্টে ফিরুন"` / `"থিম প্রয়োগ করুন"` `Text` with `AutoShrinkSingleLineText(..., minFontSizeSp = 10.5f)` + compact horizontal padding (`10.dp`/`12.dp`) to prevent clipping under Bangla and `1.30x` font scaling; switched selected `ThemePresetGridCard` fill from translucent `primaryContainer.copy(alpha = 0.42f)` to opaque `lerp(colors.surface, colors.primaryContainer, 0.45f)` to eliminate inner elevation shadow bleed.
+  - [CustomerLookupDialog.kt](file:///data/user/0/ai.antigem/files/home/ADVANCE-ERP-2/app/src/main/java/com/pocketdev/advance_erp/feature/sales/CustomerLookupDialog.kt): Migrated CTA gradient bar, empty-search action button, and selected checkmark badge from `Color.White` to `palette.onBrandGradient` / `MaterialTheme.colorScheme.onPrimary` for dark-mode light-primary/accent legibility.
+- **On-Device Edge-Case Verification Suite**:
+  - [ThemeStudioPhase6EdgeCaseAndroidTest.kt](file:///data/user/0/ai.antigem/files/home/ADVANCE-ERP-2/app/src/androidTest/java/com/pocketdev/advance_erp/ThemeStudioPhase6EdgeCaseAndroidTest.kt): Added 4 isolated instrumentation tests verifying:
+    1. Real `PreferenceDataStoreFactory` persistence (`OCEAN_TEAL` + `DARK`), recreation across `ThemeManager` scopes, `Reset to Default` (`ROYAL_PURPLE` + `SYSTEM`), and corrupt preset/mode fallback — without mutating live `user_preferences` or Room `v16`.
+    2. Automatic `AppearanceMode.SYSTEM` switching between Light & Dark `LocalConfiguration.uiMode` (`CHAMPAGNE_GOLD`).
+    3. Bilingual (`bn`/`en`), compact & large display density (`1.12x`/`0.85x`), `1.30x` font scaling, and all 7 Dark Mode `SemanticStatusChip` badges (`OUTSTANDING`, `PARTIALLY_PAID`, `FULLY_PAID`, `ADVANCE_CREDIT`, `OVERDUE`, `LOW_STOCK`, `CANCELLED`).
+    4. Dialog (`CustomerLookupDialog`) & ModalBottomSheet (`ContactsDueAlertsSheet`) theme consistency plus 100% preservation of unsaved form inputs during live theme/mode switching (`phase6_01`..`phase6_07` captured under `docs/ui-refinement/2026-11-28/theme-studio-v1/phase6/`).
+- **Final V1.0 Verification Summary**:
+  - `git diff --check`: clean.
+  - Gradle `:app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest --console=plain`: **`BUILD SUCCESSFUL`**, **`UNIT_SUMMARY suites=101 tests=547 failures=0 errors=0 skipped=0`** (including accounting, FIFO inventory, backup/restore, and Phases 1–4 theme suites).
+  - Signing SHA-256 (`70a28cffe1b6c502cd5847dc8c3afed59d931a4ecc975a747fd81d82fbfa8d43`) verified and updated in-place via `adb -s emulator-5554 install -r`, preserving live business data (`firstInstallTime=2026-11-22 02:39:36`).
+  - On-Device Instrumentation (`emulator-5554`): `ThemeStudioPhase6EdgeCaseAndroidTest` + `ThemeStudioVisualMatrixAndroidTest` + `PremiumUiRegressionTest` -> **`OK (12 tests)`**, plus Phase 5 `PurchaseOrderSixReferenceTest` -> **`OK (2 tests)`**; pulled & visually verified `66` matrix PNGs + `7` Phase 6 PNGs (`docs/ui-refinement/2026-11-28/theme-studio-v1/`).
+  - **Verification Note**: `app-debug.apk` rebuilt & installed in-place cleanly after Phase 6 source fixes (`Status: Success`, `firstInstallTime=2026-11-22 02:39:36` intact) and exercised end-to-end across all `12/12` `ComponentActivity` instrumentation tests (`547/547` unit tests); Phase 5 post-install live cold launch (`MainActivity`) recorded `Status: ok, LaunchState: COLD, TotalTime: 508`.
+
+## Dynamic Theme Studio V1.0 — Phase 5 Complete (2026-11-28)
+- **Git Baseline Checkpoint**: Built on committed verified Phase 4 work at `6252247`.
+- **On-Device Visual Matrix Test & Visibility Update**:
+  - [InventoryScreen.kt](file:///data/user/0/ai.antigem/files/home/ADVANCE-ERP-2/app/src/main/java/com/pocketdev/advance_erp/feature/inventory/InventoryScreen.kt): Widened `CompactInventorySummary` and `CompactStockProductCard` to `internal` so on-device visual verification renders real stateless stock & low-stock/out-of-stock semantic cards cleanly.
+  - [ThemeStudioVisualMatrixAndroidTest.kt](file:///data/user/0/ai.antigem/files/home/ADVANCE-ERP-2/app/src/androidTest/java/com/pocketdev/advance_erp/ThemeStudioVisualMatrixAndroidTest.kt): Added isolated on-device visual verification capturing all 6 presets × 2 appearance modes × 5 primary screens (`60` PNGs: `Dashboard`, `Purchase`, `Inventory`, `Sales`, `More`) plus `6` `ThemeStudioScreen` interactive captures (`studio_01`..`studio_06`), verifying `Preview` before `Apply`, `Apply Theme`, Dark/Light mode toggling, and `Reset to Default` (`66` PNGs total under `docs/ui-refinement/2026-11-28/theme-studio-v1/matrix/`).
+- **Phase 5 Verification Results**:
+  - `git diff --check`: clean.
+  - Gradle `:app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest --console=plain`: **`BUILD SUCCESSFUL in 1m 55s`**, **`UNIT_SUMMARY suites=101 tests=547 failures=0 errors=0 skipped=0`**, APKs built (`app-debug.apk` `97M`, `app-debug-androidTest.apk` `3.1M`).
+  - Signing SHA-256 matched installed `com.pocketdev.advance_erp2` (`70a28cffe1b6c502cd5847dc8c3afed59d931a4ecc975a747fd81d82fbfa8d43`); safe in-place `adb -s emulator-5554 install -r` succeeded (`Success`), preserving live `firstInstallTime=2026-11-22 02:39:36`.
+  - Connected Instrumentation (`ThemeStudioVisualMatrixAndroidTest`, `PremiumUiRegressionTest`, `PurchaseOrderSixReferenceTest`): **`OK (10 tests)` in `71.044s`**, **`MATRIX_PNG_COUNT 66 MIN_SIZE 346500`**.
+  - Live cold launch (`com.pocketdev.advance_erp2/com.pocketdev.advance_erp.MainActivity`): `Status: ok`, `LaunchState: COLD`, `TotalTime: 508`, zero fatal/crash errors.
+- **Visual Inspection Findings Queued for Phase 6 Fix Pass**:
+  1. [SalesCustomersLedgerSection.kt](file:///data/user/0/ai.antigem/files/home/ADVANCE-ERP-2/app/src/main/java/com/pocketdev/advance_erp/feature/sales/SalesCustomersLedgerSection.kt) lines `1300-1325`: Dark Mode customer status pill uses `statusColor` (light pastel `#E8C483` / `#F1A8BA`) behind hardcoded `Color.White` icon/text — switch pill to gentle `SemanticStatusChip` pair (`statusTintBg` container + `statusColor` foreground).
+  2. [ThemeStudioScreen.kt](file:///data/user/0/ai.antigem/files/home/ADVANCE-ERP-2/app/src/main/java/com/pocketdev/advance_erp/feature/settings/themestudio/ThemeStudioScreen.kt) lines `149-153` & `510`: `"ডিফল্টে ফিরুন"` bottom-bar label clips to `"ডিফল্টে ফি..."` at `1f` weight (`AutoShrinkSingleLineText` / compact padding needed), and translucent `primaryContainer.copy(alpha = 0.42f)` with `shadowElevation` shows an inner shadow rectangle inside selected `ThemePresetGridCard` (use opaque `lerp(colors.surface, colors.primaryContainer, 0.45f)`).
+  3. **Next Gate**: Wait for user approval before starting Phase 6 (applying those visual fixes + full edge-case ADB testing: System mode, restart persistence, Reset to Default, BN/EN, display & font scaling with restore, dialogs/sheets, unsaved form preservation, final report).
+
 ## Dynamic Theme Studio V1.0 — Phase 4 Complete (2026-11-28)
 - **Git Baseline Checkpoint**: Built on committed verified Phase 3 work at `488759a` (`31 modified files + 1 new test file`).
 - **Sales, POS, Invoice & Customer Ledger Migration (`feature/sales/`)**:

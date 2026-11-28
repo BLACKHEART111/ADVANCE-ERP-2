@@ -975,7 +975,7 @@ fun InventoryScreen(
  * Collapsed height ~38dp.
  */
 @Composable
-private fun CompactInventorySummary(
+internal fun CompactInventorySummary(
     state: InventoryUiState,
     isExpanded: Boolean,
     onToggleExpand: () -> Unit,
@@ -1153,7 +1153,7 @@ private fun CompactInventorySummary(
  * low stock status badge, chevron tap indicator, and bottom stock metrics pill row.
  */
 @Composable
-private fun CompactStockProductCard(
+internal fun CompactStockProductCard(
     item: StockItemOverview,
     language: AppLanguage,
     canViewCost: Boolean,

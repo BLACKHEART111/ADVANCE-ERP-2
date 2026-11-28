@@ -61,6 +61,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.pocketdev.advance_erp.core.designsystem.AutoShrinkSingleLineText
 import com.pocketdev.advance_erp.core.model.AppLanguage
 import com.pocketdev.advance_erp.core.theme.AppearanceMode
 import com.pocketdev.advance_erp.core.theme.ErpTheme
@@ -138,7 +139,8 @@ fun ThemeStudioScreen(
                                 .heightIn(min = design.minTouchTarget)
                                 .testTag("studio_reset_default_btn"),
                             shape = RoundedCornerShape(design.buttonCornerRadius),
-                            border = BorderStroke(1.dp, colors.outline)
+                            border = BorderStroke(1.dp, colors.outline),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Outlined.RestartAlt,
@@ -146,10 +148,12 @@ fun ThemeStudioScreen(
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text(
+                            AutoShrinkSingleLineText(
                                 text = if (isBn) "ডিফল্টে ফিরুন" else "Reset to Default",
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                minFontSizeSp = 10.5f,
+                                keepSpacesNonBreaking = false
                             )
                         }
 
@@ -173,6 +177,7 @@ fun ThemeStudioScreen(
                                 .heightIn(min = design.minTouchTarget)
                                 .testTag("studio_apply_theme_btn"),
                             shape = RoundedCornerShape(design.buttonCornerRadius),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = colors.primary,
                                 contentColor = colors.onPrimary,
@@ -186,11 +191,12 @@ fun ThemeStudioScreen(
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text(
+                            AutoShrinkSingleLineText(
                                 text = if (isBn) "থিম প্রয়োগ করুন" else "Apply Theme",
+                                style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                minFontSizeSp = 10.5f,
+                                keepSpacesNonBreaking = false
                             )
                         }
                     }
@@ -507,7 +513,7 @@ private fun ThemePresetGridCard(
             .clickable(onClick = onClick)
             .testTag("theme_card_${preset.id}"),
         shape = shape,
-        color = if (isSelectedForPreview) colors.primaryContainer.copy(alpha = 0.42f) else colors.surface,
+        color = if (isSelectedForPreview) lerp(colors.surface, colors.primaryContainer, 0.45f) else colors.surface,
         border = BorderStroke(
             width = if (isSelectedForPreview) 2.dp else 1.dp,
             color = if (isSelectedForPreview) colors.primary else colors.outlineVariant

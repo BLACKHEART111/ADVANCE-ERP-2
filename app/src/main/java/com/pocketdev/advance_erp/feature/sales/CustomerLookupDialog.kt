@@ -477,7 +477,7 @@ fun CustomerLookupDialog(
                                 Icon(
                                     imageVector = Icons.Outlined.Add,
                                     contentDescription = null,
-                                    tint = Color.White,
+                                    tint = palette.onBrandGradient,
                                     modifier = Modifier.size(19.dp)
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
@@ -487,7 +487,7 @@ fun CustomerLookupDialog(
                                     } else {
                                         "New Customer — Create & Continue"
                                     },
-                                    color = Color.White,
+                                    color = palette.onBrandGradient,
                                     fontSize = 13.sp,
                                     letterSpacing = (-0.15).sp,
                                     fontWeight = FontWeight.Bold,
@@ -498,7 +498,7 @@ fun CustomerLookupDialog(
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
                                     contentDescription = null,
-                                    tint = Color.White,
+                                    tint = palette.onBrandGradient,
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
@@ -567,7 +567,10 @@ fun CustomerLookupDialog(
                                                 formError = null
                                                 isCreatingNew = true
                                             },
-                                            colors = ButtonDefaults.buttonColors(containerColor = primaryPurple),
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = primaryPurple,
+                                                contentColor = MaterialTheme.colorScheme.onPrimary
+                                            ),
                                             shape = RoundedCornerShape(10.dp)
                                         ) {
                                             Text(
@@ -577,7 +580,7 @@ fun CustomerLookupDialog(
                                                     "Create '${searchQuery.trim()}' as New Customer"
                                                 },
                                                 fontSize = 12.sp,
-                                                color = Color.White
+                                                color = MaterialTheme.colorScheme.onPrimary
                                             )
                                         }
                                     }
@@ -674,13 +677,17 @@ fun CustomerLookupDialog(
                                                         .size(26.dp)
                                                         .clip(CircleShape)
                                                         .background(selectedCheckBg)
-                                                        .border(1.5.dp, Color.White.copy(alpha = 0.85f), CircleShape),
+                                                        .border(
+                                                            1.5.dp,
+                                                            MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f),
+                                                            CircleShape
+                                                        ),
                                                     contentAlignment = Alignment.Center
                                                 ) {
                                                     Icon(
                                                         imageVector = Icons.Outlined.Check,
                                                         contentDescription = "Selected",
-                                                        tint = Color.White,
+                                                        tint = MaterialTheme.colorScheme.onPrimary,
                                                         modifier = Modifier.size(15.dp)
                                                     )
                                                 }

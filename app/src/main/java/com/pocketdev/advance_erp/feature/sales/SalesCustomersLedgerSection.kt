@@ -1300,7 +1300,8 @@ private fun SalesPremiumCustomerCard(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(50))
-                            .background(statusColor)
+                            .background(statusTintBg)
+                            .border(1.dp, statusColor.copy(alpha = 0.28f), RoundedCornerShape(50))
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
@@ -1310,12 +1311,12 @@ private fun SalesPremiumCustomerCard(
                             Icon(
                                 imageVector = statusIcon,
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = statusColor,
                                 modifier = Modifier.size(12.dp)
                             )
                             Text(
                                 text = statusLabel,
-                                color = Color.White,
+                                color = statusColor,
                                 fontSize = 10.5.sp,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
