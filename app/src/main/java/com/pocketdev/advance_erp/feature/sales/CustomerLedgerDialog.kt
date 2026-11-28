@@ -70,10 +70,34 @@ fun CustomerLedgerDialog(
     isBangla: Boolean,
     onDismiss: () -> Unit,
     onShareWhatsAppStatement: (Customer) -> Unit = {},
-    onSendDueReminder: (Customer) -> Unit = {}
+    onSendDueReminder: (Customer) -> Unit = {},
+    onCollectDue: ((Customer) -> Unit)? = null,
+    totalPurchaseMinor: Long? = null,
+    totalPaymentMinor: Long? = null
 ) {
     val context = LocalContext.current
     val dateFormat = SimpleDateFormat("dd MMM yyyy", Locale.US)
+    val closingBalanceMinor = ledger.lastOrNull()?.runningBalanceMinor ?: customer.outstandingBalanceMinor
+    val computedPurchaseMinor = totalPurchaseMinor ?: ledger
+        .filter { it.transactionType == "INVOICE" }
+        .sumOf { it.debitMinor } - ledger
+        .filter { it.transactionType == "INVOICE_CANCELLED" }
+        .sumOf { it.creditMinor }
+    val computedPaymentMinor = totalPaymentMinor ?: ledger
+        .filter { it.transactionType == "PAYMENT" }
+        .sumOf { it.creditMinor } - ledger
+        .filter { it.transactionType == "PAYMENT_VOID" }
+        .sumOf { it.debitMinor }
+    val balanceColor = when {
+        closingBalanceMinor > 0L -> Color(0xFFFF6B81)
+        closingBalanceMinor < 0L -> Color(0xFF60A5FA)
+        else -> Color(0xFF34D399)
+    }
+    val balanceLabel = when {
+        closingBalanceMinor > 0L -> if (isBangla) "মোট বকেয়া:" else "Outstanding Due:"
+        closingBalanceMinor < 0L -> if (isBangla) "অগ্রিম ক্রেডিট:" else "Advance Credit:"
+        else -> if (isBangla) "পরিশোধিত:" else "Settled:"
+    }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -161,33 +185,74 @@ fun CustomerLedgerDialog(
                 // Customer Summary Bar
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(12.dp),
                     color = DeepNavy
                 ) {
-                    Row(
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(14.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Column {
-                            Text(
-                                text = if (isBangla) "ক্রেডিট লিমিট:" else "Credit Limit:",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = Color.White.copy(alpha = 0.7f)
-                            )
-                            Text("৳" + Formatters.formatMinorUnit(customer.creditLimitMinor), color = Color.White, fontWeight = FontWeight.Bold)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column {
+                                Text(
+                                    text = if (isBangla) "মোট ক্রয়:" else "Total Purchase:",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Color.White.copy(alpha = 0.72f)
+                                )
+                                Text(
+                                    text = SalesCustomerLedgerUiLogic.formatBdtIndian(computedPurchaseMinor, alwaysShowDecimals = false),
+                                    color = Color.White,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(
+                                    text = if (isBangla) "মোট পরিশোধ:" else "Total Payment:",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Color.White.copy(alpha = 0.72f)
+                                )
+                                Text(
+                                    text = SalesCustomerLedgerUiLogic.formatBdtIndian(computedPaymentMinor, alwaysShowDecimals = false),
+                                    color = Color(0xFF34D399),
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text(
+                                    text = if (isBangla) "ক্রেডিট লিমিট:" else "Credit Limit:",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Color.White.copy(alpha = 0.72f)
+                                )
+                                Text(
+                                    text = SalesCustomerLedgerUiLogic.formatBdtIndian(customer.creditLimitMinor, alwaysShowDecimals = false),
+                                    color = Color.White,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
                         }
-                        Column(horizontalAlignment = Alignment.End) {
+                        HorizontalDivider(color = Color.White.copy(alpha = 0.14f))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
                             Text(
-                                text = if (isBangla) "মোট বকেয়া:" else "Derived Outstanding:",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = Color.White.copy(alpha = 0.7f)
+                                text = balanceLabel,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = Color.White.copy(alpha = 0.85f)
                             )
                             Text(
-                                "৳" + Formatters.formatMinorUnit(customer.outstandingBalanceMinor),
-                                color = if (customer.outstandingBalanceMinor > 0) StatusError else StatusSuccess,
-                                fontWeight = FontWeight.Bold,
+                                text = SalesCustomerLedgerUiLogic.formatBdtIndian(
+                                    kotlin.math.abs(closingBalanceMinor),
+                                    alwaysShowDecimals = true
+                                ),
+                                color = balanceColor,
+                                fontWeight = FontWeight.ExtraBold,
                                 style = MaterialTheme.typography.titleMedium
                             )
                         }
@@ -310,22 +375,41 @@ fun CustomerLedgerDialog(
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        if (customer.outstandingBalanceMinor > 0) {
+                        if (closingBalanceMinor > 0 && onCollectDue != null) {
+                            Button(
+                                onClick = { onCollectDue(customer) },
+                                modifier = Modifier.weight(1f),
+                                colors = ButtonDefaults.buttonColors(containerColor = PrimaryPurple),
+                                shape = RoundedCornerShape(8.dp),
+                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 10.dp)
+                            ) {
+                                Text(
+                                    if (isBangla) "বকেয়া আদায়" else "Collect Due",
+                                    fontSize = 11.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                        if (closingBalanceMinor > 0) {
                             Button(
                                 onClick = { onSendDueReminder(customer) },
                                 modifier = Modifier.weight(1f),
                                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF25D366)),
                                 shape = RoundedCornerShape(8.dp),
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp)
+                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 10.dp)
                             ) {
-                                Icon(Icons.Outlined.Send, contentDescription = null, modifier = Modifier.size(15.dp), tint = Color.White)
-                                Spacer(modifier = Modifier.width(5.dp))
+                                Icon(Icons.Outlined.Send, contentDescription = null, modifier = Modifier.size(14.dp), tint = Color.White)
+                                Spacer(modifier = Modifier.width(4.dp))
                                 Text(
-                                    if (isBangla) "ভদ্র তাগাদা" else "Due Reminder",
-                                    fontSize = 12.sp,
+                                    if (isBangla) "বকেয়া তাগাদা" else "Reminder",
+                                    fontSize = 11.5.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color.White,
                                     maxLines = 1,
@@ -340,13 +424,13 @@ fun CustomerLedgerDialog(
                             modifier = Modifier.weight(1f),
                             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF128C7E)),
                             shape = RoundedCornerShape(8.dp),
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp)
+                            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 10.dp)
                         ) {
-                            Icon(Icons.Outlined.Send, contentDescription = null, modifier = Modifier.size(15.dp))
-                            Spacer(modifier = Modifier.width(5.dp))
+                            Icon(Icons.Outlined.Send, contentDescription = null, modifier = Modifier.size(14.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                if (isBangla) "WA স্টেটমেন্ট" else "WA Statement",
-                                fontSize = 12.sp,
+                                if (isBangla) "স্টেটমেন্ট" else "Statement",
+                                fontSize = 11.5.sp,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
                                 softWrap = false,

@@ -88,7 +88,11 @@ fun AdvanceErpNavGraph(
         }
 
         composable(Destinations.SALES) {
-            SalesScreen()
+            SalesScreen(
+                companyName = companyName,
+                onOpenDrawer = onOpenDrawer,
+                onToggleLanguage = onToggleLanguage
+            )
         }
 
         composable(Destinations.ACCOUNTS) {

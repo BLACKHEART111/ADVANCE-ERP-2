@@ -116,11 +116,20 @@ fun MainAppScaffold(
         else -> stringResource(R.string.app_name)
     }
 
-    val hasIntegratedHeroTopBar = currentRoute in setOf(Destinations.CUSTOMERS, Destinations.SUPPLIERS)
+    val hasIntegratedHeroTopBar = currentRoute in setOf(
+        Destinations.CUSTOMERS,
+        Destinations.SUPPLIERS,
+        Destinations.SALES
+    )
     val view = LocalView.current
     val surfaceColor = MaterialTheme.colorScheme.surface
     val isDarkTheme = LocalIsDarkTheme.current
     val heroStatusBarColor = contactsHeroStatusBarColor(isDarkTheme)
+    val salesHeaderStatusBarColor = if (isDarkTheme) {
+        androidx.compose.ui.graphics.Color(0xFF140F21)
+    } else {
+        androidx.compose.ui.graphics.Color(0xFFF4EEFB)
+    }
     if (!view.isInEditMode) {
         SideEffect {
             val activity = generateSequence(view.context) { (it as? ContextWrapper)?.baseContext }
@@ -128,14 +137,22 @@ fun MainAppScaffold(
                 .firstOrNull()
             activity?.window?.let { window ->
                 val controller = WindowCompat.getInsetsController(window, view)
-                if (hasIntegratedHeroTopBar) {
-                    @Suppress("DEPRECATION")
-                    window.statusBarColor = heroStatusBarColor.toArgb()
-                    controller.isAppearanceLightStatusBars = false
-                } else {
-                    @Suppress("DEPRECATION")
-                    window.statusBarColor = surfaceColor.toArgb()
-                    controller.isAppearanceLightStatusBars = !isDarkTheme
+                when {
+                    currentRoute in setOf(Destinations.CUSTOMERS, Destinations.SUPPLIERS) -> {
+                        @Suppress("DEPRECATION")
+                        window.statusBarColor = heroStatusBarColor.toArgb()
+                        controller.isAppearanceLightStatusBars = false
+                    }
+                    currentRoute == Destinations.SALES -> {
+                        @Suppress("DEPRECATION")
+                        window.statusBarColor = salesHeaderStatusBarColor.toArgb()
+                        controller.isAppearanceLightStatusBars = !isDarkTheme
+                    }
+                    else -> {
+                        @Suppress("DEPRECATION")
+                        window.statusBarColor = surfaceColor.toArgb()
+                        controller.isAppearanceLightStatusBars = !isDarkTheme
+                    }
                 }
             }
         }

@@ -148,6 +148,14 @@ interface AccountingDao {
     suspend fun getCustomerLedgerAdjustments(customerId: String?): List<JournalEntry>
 
     @Query("""
+        SELECT * FROM journal_entries
+        WHERE isPosted = 1 AND isReversed = 0
+          AND referenceType IN ('CUSTOMER_LEDGER_DEBIT_ADJUSTMENT', 'CUSTOMER_LEDGER_CREDIT_ADJUSTMENT')
+        ORDER BY entryDate, createdAt, id
+    """)
+    fun getAllCustomerLedgerAdjustmentsFlow(): Flow<List<JournalEntry>>
+
+    @Query("""
         SELECT * FROM journal_entries WHERE isPosted = 1 AND isReversed = 0
         AND referenceType IN ('SUPPLIER_LEDGER_CREDIT_ADJUSTMENT', 'SUPPLIER_LEDGER_DEBIT_ADJUSTMENT')
         AND (:supplierId IS NULL OR referenceId = :supplierId)

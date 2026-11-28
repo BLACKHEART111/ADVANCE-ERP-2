@@ -9,6 +9,7 @@ import com.pocketdev.advance_erp.core.datastore.UserPreferencesRepository
 import com.pocketdev.advance_erp.core.model.AppLanguage
 import com.pocketdev.advance_erp.core.security.UserRole
 import com.pocketdev.advance_erp.core.util.InvoicePdfGenerator
+import com.pocketdev.advance_erp.data.dao.AccountingDao
 import com.pocketdev.advance_erp.data.dao.BusinessProfileDao
 import com.pocketdev.advance_erp.data.dao.CustomerDao
 import com.pocketdev.advance_erp.data.dao.CustomerPaymentDao
@@ -21,6 +22,7 @@ import com.pocketdev.advance_erp.data.entity.ChartOfAccount
 import com.pocketdev.advance_erp.data.entity.Customer
 import com.pocketdev.advance_erp.data.entity.CustomerPayment
 import com.pocketdev.advance_erp.data.entity.InvoiceStatus
+import com.pocketdev.advance_erp.data.entity.JournalEntry
 import com.pocketdev.advance_erp.data.entity.PaymentAllocation
 import com.pocketdev.advance_erp.data.entity.Product
 import com.pocketdev.advance_erp.data.entity.ProductVariant
@@ -48,12 +50,16 @@ import com.pocketdev.advance_erp.domain.repository.SalesRepository
 import com.pocketdev.advance_erp.domain.repository.SalesReturnDraft
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import javax.inject.Inject
 
@@ -61,6 +67,8 @@ data class SalesUiState(
     val communicationSuccessRequest: CommunicationRequest? = null,
     val invoices: List<SalesInvoice> = emptyList(),
     val customers: List<Customer> = emptyList(),
+    val customerCardMetrics: List<CustomerLedgerCardMetrics> = emptyList(),
+    val customerDirectorySummary: CustomerLedgerDirectorySummary = CustomerLedgerDirectorySummary(),
     val warehouses: List<Warehouse> = emptyList(),
     val products: List<Product> = emptyList(),
     val variants: List<ProductVariant> = emptyList(),
@@ -105,6 +113,7 @@ class SalesViewModel @Inject constructor(
     private val stockBalanceDao: StockBalanceDao,
     private val inventoryCostLayerDao: InventoryCostLayerDao,
     private val businessProfileDao: BusinessProfileDao,
+    private val accountingDao: AccountingDao,
     private val accountingRepository: AccountingRepository,
     private val contactsRepository: ContactsRepository,
     private val preferencesRepository: UserPreferencesRepository
@@ -118,6 +127,19 @@ class SalesViewModel @Inject constructor(
         loadDefaultReport()
         refreshNextPaymentNumber()
     }
+
+    private data class PrimarySalesSnapshot(
+        val invoices: List<SalesInvoice>,
+        val customers: List<Customer>,
+        val metrics: List<CustomerLedgerCardMetrics>,
+        val directorySummary: CustomerLedgerDirectorySummary,
+        val warehouses: List<Warehouse>,
+        val products: List<Product>,
+        val fallbackImages: Map<String, String>,
+        val payments: List<CustomerPayment>,
+        val returns: List<SalesReturn>,
+        val language: AppLanguage
+    )
 
     private fun loadInitialData() {
         viewModelScope.launch {
@@ -161,30 +183,55 @@ class SalesViewModel @Inject constructor(
             combine(
                 streamA,
                 streamB,
+                accountingDao.getAllCustomerLedgerAdjustmentsFlow().onStart { emit(emptyList()) },
                 preferencesRepository.selectedLanguage
-            ) { (invoices, customers, warehouses), (productsAndImages, payments, returns), lang ->
+            ) { (invoices, customers, warehouses), (productsAndImages, payments, returns), adjustments, lang ->
                 val (products, fallbackImages) = productsAndImages
-                val currentSelectedId = _uiState.value.selectedInvoice?.id
-                val updatedSelectedInvoice = if (currentSelectedId != null) {
-                    invoices.find { it.id == currentSelectedId }
-                } else null
-                val mergedProdImages = fallbackImages + _uiState.value.productImages
-
-                _uiState.value.copy(
-                    invoices = invoices,
+                val metrics = SalesCustomerLedgerUiLogic.buildCustomerMetricsList(
                     customers = customers,
-                    warehouses = warehouses,
-                    products = products,
-                    productImages = mergedProdImages,
+                    invoices = invoices,
                     payments = payments,
                     returns = returns,
-                    selectedInvoice = updatedSelectedInvoice ?: _uiState.value.selectedInvoice,
-                    language = lang,
-                    isLoading = false
+                    customerAdjustments = adjustments
                 )
-            }.collect { newState ->
-                _uiState.value = newState
+                val directorySummary = SalesCustomerLedgerUiLogic.computeDirectorySummary(metrics)
+
+                PrimarySalesSnapshot(
+                    invoices = invoices,
+                    customers = customers,
+                    metrics = metrics,
+                    directorySummary = directorySummary,
+                    warehouses = warehouses,
+                    products = products,
+                    fallbackImages = fallbackImages,
+                    payments = payments,
+                    returns = returns,
+                    language = lang
+                )
             }
+                .flowOn(Dispatchers.Default)
+                .collect { snap ->
+                    _uiState.update { current ->
+                        val currentSelectedId = current.selectedInvoice?.id
+                        val updatedSelectedInvoice = if (currentSelectedId != null) {
+                            snap.invoices.find { it.id == currentSelectedId }
+                        } else null
+                        current.copy(
+                            invoices = snap.invoices,
+                            customers = snap.customers,
+                            customerCardMetrics = snap.metrics,
+                            customerDirectorySummary = snap.directorySummary,
+                            warehouses = snap.warehouses,
+                            products = snap.products,
+                            productImages = snap.fallbackImages + current.productImages,
+                            payments = snap.payments,
+                            returns = snap.returns,
+                            selectedInvoice = updatedSelectedInvoice ?: current.selectedInvoice,
+                            language = snap.language,
+                            isLoading = false
+                        )
+                    }
+                }
         }
 
         viewModelScope.launch {
@@ -368,6 +415,147 @@ class SalesViewModel @Inject constructor(
                 onCreated(saved)
             } catch (e: Exception) {
                 onError(e.message ?: "Failed to create customer")
+            }
+        }
+    }
+
+    fun saveCustomerFromLedgerTab(
+        editingCustomer: Customer?,
+        name: String,
+        phone: String,
+        email: String?,
+        address: String,
+        creditLimitMinor: Long,
+        profileImagePath: String?,
+        openingDueMinor: Long,
+        openingNote: String?,
+        onSuccess: () -> Unit = {}
+    ) {
+        viewModelScope.launch {
+            val isBn = _uiState.value.language == AppLanguage.BANGLA
+            try {
+                val normalizedPhone = com.pocketdev.advance_erp.core.util.Formatters
+                    .toEnglishDigits(phone)
+                    .replace("[^0-9+]".toRegex(), "")
+                    .trim()
+                val duplicate = _uiState.value.customers.find { existing ->
+                    existing.id != editingCustomer?.id &&
+                        com.pocketdev.advance_erp.core.util.Formatters.toEnglishDigits(existing.phone)
+                            .replace("[^0-9+]".toRegex(), "") == normalizedPhone &&
+                        normalizedPhone.isNotBlank()
+                } ?: customerDao.getCustomerByPhone(normalizedPhone)?.takeIf { it.id != editingCustomer?.id }
+
+                if (duplicate != null) {
+                    _uiState.update {
+                        it.copy(
+                            userMessage = if (isBn) {
+                                "এই মোবাইল নম্বরে ইতিমধ্যে গ্রাহক নিবন্ধিত আছে: ${duplicate.name}"
+                            } else {
+                                "Customer already exists with this phone: ${duplicate.name}"
+                            }
+                        )
+                    }
+                    return@launch
+                }
+
+                if (editingCustomer != null) {
+                    val updated = editingCustomer.copy(
+                        name = name.trim(),
+                        phone = normalizedPhone.ifBlank { phone.trim() },
+                        email = email?.trim()?.ifBlank { null },
+                        address = address.trim(),
+                        creditLimitMinor = creditLimitMinor,
+                        profileImagePath = profileImagePath
+                    )
+                    contactsRepository.updateCustomer(updated)
+                    if (openingDueMinor > 0L) {
+                        contactsRepository.recordCustomerOpeningDue(
+                            customerId = updated.id,
+                            amountMinor = openingDueMinor,
+                            note = openingNote
+                        )
+                    }
+                    _uiState.update {
+                        it.copy(
+                            userMessage = if (isBn) {
+                                if (openingDueMinor > 0L) "গ্রাহকের তথ্য ও পূর্বের বকেয়া আপডেট হয়েছে"
+                                else "গ্রাহকের তথ্য সফলভাবে আপডেট হয়েছে"
+                            } else {
+                                if (openingDueMinor > 0L) "Customer details & opening due updated"
+                                else "Customer details updated"
+                            }
+                        )
+                    }
+                } else {
+                    val existingCodes = _uiState.value.customers.map { it.customerCode.uppercase() }.toSet()
+                    var suffix = ((System.currentTimeMillis() % 9000L) + 1000L).toInt()
+                    var guard = 0
+                    while ("CUST-$suffix" in existingCodes && guard < 9000) {
+                        suffix = ((suffix - 1000 + 1) % 9000) + 1000
+                        guard++
+                    }
+                    val newCustomer = Customer(
+                        id = java.util.UUID.randomUUID().toString(),
+                        customerCode = "CUST-$suffix",
+                        name = name.trim(),
+                        phone = normalizedPhone.ifBlank { phone.trim() },
+                        email = email?.trim()?.ifBlank { null },
+                        address = address.trim(),
+                        creditLimitMinor = creditLimitMinor,
+                        outstandingBalanceMinor = 0L,
+                        profileImagePath = profileImagePath,
+                        isActive = true,
+                        createdAt = System.currentTimeMillis()
+                    )
+                    contactsRepository.addCustomerWithOptionalOpeningDue(
+                        customer = newCustomer,
+                        openingDueMinor = openingDueMinor,
+                        openingNote = openingNote
+                    )
+                    _uiState.update {
+                        it.copy(
+                            userMessage = if (isBn) {
+                                if (openingDueMinor > 0L) "নতুন গ্রাহক ও পূর্বের বকেয়া সংরক্ষিত হয়েছে"
+                                else "নতুন গ্রাহক সফলভাবে যোগ করা হয়েছে"
+                            } else {
+                                if (openingDueMinor > 0L) "Customer and opening due recorded"
+                                else "Customer added successfully"
+                            }
+                        )
+                    }
+                }
+                onSuccess()
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        userMessage = e.message ?: if (isBn) "গ্রাহকের তথ্য সংরক্ষণ করা যায়নি" else "Failed to save customer"
+                    )
+                }
+            }
+        }
+    }
+
+    fun updateCustomerPhoto(customer: Customer, photoPath: String?) {
+        viewModelScope.launch {
+            val isBn = _uiState.value.language == AppLanguage.BANGLA
+            runCatching {
+                contactsRepository.updateCustomer(customer.copy(profileImagePath = photoPath))
+            }.onSuccess {
+                _uiState.update {
+                    it.copy(
+                        userMessage = if (isBn) {
+                            if (photoPath != null) "গ্রাহকের প্রোফাইল ছবি সংরক্ষিত হয়েছে" else "ছবি সরানো হয়েছে"
+                        } else {
+                            if (photoPath != null) "Customer profile photo saved" else "Photo removed"
+                        }
+                    )
+                }
+            }.onFailure { err ->
+                _uiState.update {
+                    it.copy(
+                        userMessage = err.message ?: if (isBn) "ছবি সংরক্ষণ করা যায়নি" else "Failed to save photo"
+                    )
+                }
             }
         }
     }

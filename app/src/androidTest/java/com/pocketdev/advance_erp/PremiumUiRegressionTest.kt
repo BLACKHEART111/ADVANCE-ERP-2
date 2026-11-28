@@ -12,7 +12,15 @@ import android.view.ViewGroup
 import android.view.Window
 import android.view.inspector.WindowInspector
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Assessment
+import androidx.compose.material.icons.outlined.ContactPage
+import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.Payments
+import androidx.compose.material.icons.outlined.ReceiptLong
+import androidx.compose.material.icons.outlined.Replay
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -41,6 +49,13 @@ import com.pocketdev.advance_erp.feature.dashboard.DashboardUiState
 import com.pocketdev.advance_erp.feature.imports.CreatePurchaseOrderDialog
 import com.pocketdev.advance_erp.feature.more.MoreHubScreen
 import com.pocketdev.advance_erp.feature.product.ProductDetailDialog
+import com.pocketdev.advance_erp.feature.sales.CustomerAccountStatus
+import com.pocketdev.advance_erp.feature.sales.CustomerLedgerCardMetrics
+import com.pocketdev.advance_erp.feature.sales.CustomerLedgerDirectorySummary
+import com.pocketdev.advance_erp.feature.sales.CustomerLedgerFilterState
+import com.pocketdev.advance_erp.feature.sales.SalesAddCustomerFab
+import com.pocketdev.advance_erp.feature.sales.SalesCustomersLedgerTabContent
+import com.pocketdev.advance_erp.feature.sales.SalesIntegratedTopSection
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -579,5 +594,192 @@ class PremiumUiRegressionTest {
         compose.onNodeWithTag("product_detail_barcode_view").performScrollTo()
         compose.onNodeWithContentDescription("Collapse Barcode").performClick()
         compose.onNodeWithContentDescription("Expand Barcode").assertExists()
+    }
+
+    @Test fun salesCustomersLedgerCompactTopBarSmartCommAndCardsVerify() {
+        val customers = listOf(
+            Customer("c1", "CUST-9668", "Hasan Mojumdar", "01866482142", address = "Dhaka", creditLimitMinor = 5_000_000L, outstandingBalanceMinor = 3_508_000L),
+            Customer("c2", "CUST-1060", "Jahangir mama", "+8801758967461", address = "Chattogram", creditLimitMinor = 2_000_000L, outstandingBalanceMinor = 1_090_000L),
+            Customer("c3", "CUST-2044", "Karim Enterprise", "01711002233", address = "Sylhet", creditLimitMinor = 3_000_000L, outstandingBalanceMinor = -520_000L),
+            Customer("c4", "CUST-3099", "Salam Traders", "01911223344", address = "Khulna", creditLimitMinor = 1_500_000L, outstandingBalanceMinor = 0L)
+        )
+        val metrics = listOf(
+            CustomerLedgerCardMetrics(customers[0], "HM", 13_800_000L, 10_292_000L, 0L, 0L, 3_508_000L, 0L, 3_508_000L, 5_000_000L, false, CustomerAccountStatus.DUE, 4),
+            CustomerLedgerCardMetrics(customers[1], "JM", 5_890_000L, 4_800_000L, 0L, 0L, 1_090_000L, 0L, 1_090_000L, 2_000_000L, false, CustomerAccountStatus.DUE, 2),
+            CustomerLedgerCardMetrics(customers[2], "KE", 4_000_000L, 4_520_000L, 0L, 0L, 0L, 520_000L, -520_000L, 3_000_000L, false, CustomerAccountStatus.ADVANCE_CREDIT, 1),
+            CustomerLedgerCardMetrics(customers[3], "ST", 2_500_000L, 2_500_000L, 0L, 0L, 0L, 0L, 0L, 1_500_000L, false, CustomerAccountStatus.SETTLED, 1)
+        )
+        val summary = CustomerLedgerDirectorySummary(
+            totalCustomers = 128,
+            totalOutstandingDueMinor = 48_526_000L,
+            totalCustomerCreditMinor = 5_200_000L,
+            dueCustomerCount = 2,
+            settledCustomerCount = 1,
+            creditCustomerCount = 1
+        )
+        var isDark by mutableStateOf(false)
+        var isBangla by mutableStateOf(true)
+        var smartCommClicks = 0
+        var collectDueClicks = 0
+        var reminderClicks = 0
+        var statementClicks = 0
+        var ledgerClicks = 0
+        var searchQuery by mutableStateOf("")
+        var filterState by mutableStateOf(CustomerLedgerFilterState())
+
+        compose.setContent {
+            val lang = if (isBangla) AppLanguage.BANGLA else AppLanguage.ENGLISH
+            val baseConfig = LocalConfiguration.current
+            val baseContext = LocalContext.current
+            val localizedConfig = remember(lang, baseConfig) {
+                Configuration(baseConfig).apply { setLocale(lang.locale) }
+            }
+            val localizedContext = remember(lang, baseContext) {
+                baseContext.createConfigurationContext(localizedConfig)
+            }
+            val tabs = listOf(
+                Pair(if (isBangla) "বিক্রয় চালান" else "Invoices", Icons.Outlined.ReceiptLong),
+                Pair(if (isBangla) "গ্রাহক ও লেজার" else "Customers", Icons.Outlined.Groups),
+                Pair(if (isBangla) "পেমেন্ট ও কালেকশন" else "Payments", Icons.Outlined.Payments),
+                Pair(if (isBangla) "বিক্রয় ফেরত" else "Returns", Icons.Outlined.Replay),
+                Pair(if (isBangla) "রিপোর্ট ও লাভ" else "Reports", Icons.Outlined.Assessment)
+            )
+            CompositionLocalProvider(
+                LocalConfiguration provides localizedConfig,
+                LocalContext provides localizedContext
+            ) {
+                AdvanceErpTheme(darkTheme = isDark) {
+                    Scaffold(
+                        bottomBar = { ERPBottomNavigation("sales", {}, language = lang) },
+                        floatingActionButton = {
+                            SalesAddCustomerFab(isBangla = isBangla, onClick = {})
+                        }
+                    ) { padding ->
+                        Column(modifier = Modifier.padding(padding)) {
+                            SalesIntegratedTopSection(
+                                companyName = "TUKTAK BD",
+                                businessProfile = BusinessProfile(
+                                    companyName = "TUKTAK BD",
+                                    phone = "01700000000",
+                                    address = "Dhaka",
+                                    tagline = "Your Trusted Sourcing & Wholesale Partner"
+                                ),
+                                selectedTabIndex = 1,
+                                tabs = tabs,
+                                dueAlertCount = 2,
+                                isBangla = isBangla,
+                                onOpenDrawer = {},
+                                onToggleLanguage = { isBangla = !isBangla },
+                                onDueAlertsClick = {},
+                                onSmartCommClick = { smartCommClicks++ },
+                                onSelectTab = {}
+                            )
+                            SalesCustomersLedgerTabContent(
+                                metrics = metrics,
+                                summary = summary,
+                                searchQuery = searchQuery,
+                                filterState = filterState,
+                                isBangla = isBangla,
+                                onSearchChange = { searchQuery = it },
+                                onFilterStateChange = { filterState = it },
+                                onDialPhone = {},
+                                onOpenWhatsApp = {},
+                                onOpenStatement = { statementClicks++ },
+                                onViewLedger = { ledgerClicks++ },
+                                onCollectDue = { collectDueClicks++ },
+                                onSendReminder = { reminderClicks++ },
+                                onEditCustomer = {},
+                                onUpdatePhoto = {},
+                                onAddNewCustomer = {}
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        fun saveCapture(fileName: String) {
+            compose.waitForIdle()
+            val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
+            val dir = InstrumentationRegistry.getInstrumentation().targetContext.cacheDir
+            File(dir, fileName).outputStream().use {
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+            }
+            bitmap.recycle()
+        }
+
+        compose.waitForIdle()
+        // 1. Dedicated full-width Smart Communication row must be gone
+        compose.onAllNodesWithText("স্মার্ট যোগাযোগ / WhatsApp").assertCountEquals(0)
+
+        // 2. Compact top-bar Smart Communication button exists, >= 48dp target, beside language switcher
+        val smartBtnNode = compose.onNodeWithTag("sales_smart_communication_btn").assertIsDisplayed()
+        val smartBounds = smartBtnNode.fetchSemanticsNode().boundsInRoot
+        val langBounds = compose.onNodeWithTag("sales_language_toggle_pill").fetchSemanticsNode().boundsInRoot
+        val density = compose.activity.resources.displayMetrics.density
+        assertTrue(
+            "Smart Communication touch target width must be >= 48dp (was ${smartBounds.width / density}dp)",
+            (smartBounds.width / density) >= 47.5f
+        )
+        assertTrue(
+            "Smart Communication touch target height must be >= 48dp (was ${smartBounds.height / density}dp)",
+            (smartBounds.height / density) >= 47.5f
+        )
+        assertTrue(
+            "Smart Communication button must sit beside the language switcher (smartRight=${smartBounds.right}, langLeft=${langBounds.left})",
+            smartBounds.right <= langBounds.left + 4f && abs(smartBounds.top - langBounds.top) <= 30f * density
+        )
+
+        // Capture default BN Light state before triggering click ripple
+        saveCapture("after_compact_comm_bn_light.png")
+
+        smartBtnNode.performClick()
+        compose.runOnIdle { assertEquals(1, smartCommClicks) }
+
+        // 3. Expand first customer card to inspect & test secondary actions (Collect Due, Due Reminder, Edit)
+        compose.onNodeWithTag("sales_customer_expand_CUST-9668").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("sales_customer_expanded_tray_CUST-9668").assertIsDisplayed()
+        compose.onNodeWithText("বকেয়া আদায়").assertIsDisplayed()
+        compose.onNodeWithText("বকেয়া তাগাদা").assertIsDisplayed()
+        saveCapture("after_compact_comm_expanded_bn_light.png")
+
+        compose.onNodeWithText("বকেয়া আদায়").performClick()
+        compose.onNodeWithText("বকেয়া তাগাদা").performClick()
+        compose.runOnIdle {
+            assertEquals(1, collectDueClicks)
+            assertEquals(1, reminderClicks)
+        }
+
+        // Collapse back before scrolling to Credit & Settled cards
+        compose.onNodeWithTag("sales_customer_expand_CUST-9668").performClick()
+        compose.waitForIdle()
+
+        // 4. Scroll down to verify Blue Advance Credit & Green Settled customer cards
+        compose.onNodeWithTag("sales_customers_lazy_list")
+            .performScrollToNode(hasTestTag("sales_customer_card_CUST-3099"))
+        compose.waitForIdle()
+        compose.onAllNodesWithText("অগ্রিম ক্রেডিট").onFirst().assertIsDisplayed()
+        compose.onAllNodesWithText("পরিশোধিত").onFirst().assertIsDisplayed()
+        saveCapture("after_compact_comm_credit_settled_bn_light.png")
+
+        compose.onNodeWithTag("sales_customers_lazy_list").performScrollToIndex(0)
+        compose.waitForIdle()
+
+        // 5. Switch to English + Light mode
+        compose.onNodeWithTag("sales_language_toggle_pill").performClick()
+        compose.waitForIdle()
+        compose.onAllNodesWithText("Smart Communication / WhatsApp").assertCountEquals(0)
+        compose.onAllNodesWithText("Customers & Ledger").onFirst().assertIsDisplayed()
+        saveCapture("after_compact_comm_en_light.png")
+
+        // 6. Switch back to Bangla + Dark mode
+        compose.runOnIdle {
+            isBangla = true
+            isDark = true
+        }
+        compose.waitForIdle()
+        compose.onNodeWithText("বিক্রয় ও গ্রাহক").assertIsDisplayed()
+        saveCapture("after_compact_comm_bn_dark.png")
     }
 }

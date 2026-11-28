@@ -77,8 +77,21 @@ fun ERPBottomNavigation(currentRoute: String, onNavigate: (BottomNavDestination)
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    Box(Modifier.clip(RoundedCornerShape(18.dp)).background(if(selected) { if(dark) Color(0xFF6E2693) else Color(0xFFF1E0F9) } else Color.Transparent).padding(horizontal=20.dp,vertical=5.dp)) {
-                        Icon(imageVector=if(selected) destination.selectedIcon else destination.icon,contentDescription=null,tint=if(selected) { if(dark) Color.White else colors.primary } else colors.onSurfaceVariant,modifier=Modifier.size(23.dp))
+                    val pillModifier = if (selected) {
+                        if (dark) {
+                            Modifier.background(Color(0xFF6E2693))
+                        } else {
+                            Modifier.background(
+                                Brush.verticalGradient(
+                                    listOf(Color(0xFFA033D5), Color(0xFF651896))
+                                )
+                            )
+                        }
+                    } else {
+                        Modifier.background(Color.Transparent)
+                    }
+                    Box(Modifier.clip(RoundedCornerShape(18.dp)).then(pillModifier).padding(horizontal=20.dp,vertical=5.dp)) {
+                        Icon(imageVector=if(selected) destination.selectedIcon else destination.icon,contentDescription=null,tint=if(selected) Color.White else colors.onSurfaceVariant,modifier=Modifier.size(23.dp))
                     }
                     Spacer(Modifier.size(2.dp))
                     Text(

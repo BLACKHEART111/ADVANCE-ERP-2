@@ -5,8 +5,13 @@ import com.pocketdev.advance_erp.feature.communication.*
 
 import com.pocketdev.advance_erp.core.designsystem.StatusWarning
 import androidx.compose.runtime.saveable.rememberSaveable
+import android.content.Intent
+import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
@@ -50,6 +55,7 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContactPage
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FilterList
+import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Payment
 import androidx.compose.material.icons.outlined.Payments
 import androidx.compose.material.icons.outlined.PictureAsPdf
@@ -75,13 +81,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRowDefaults
-import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -119,12 +121,14 @@ import com.pocketdev.advance_erp.core.designsystem.TextMuted
 import com.pocketdev.advance_erp.core.designsystem.TextPrimary
 import com.pocketdev.advance_erp.core.designsystem.TextSecondary
 import com.pocketdev.advance_erp.core.model.AppLanguage
+import com.pocketdev.advance_erp.core.util.AppMediaStorage
 import com.pocketdev.advance_erp.core.util.Formatters
 import com.pocketdev.advance_erp.core.util.InvoicePdfGenerator
 import com.pocketdev.advance_erp.data.entity.Customer
 import com.pocketdev.advance_erp.data.entity.CustomerPayment
 import com.pocketdev.advance_erp.data.entity.SalesInvoice
 import com.pocketdev.advance_erp.data.entity.SalesReturn
+import com.pocketdev.advance_erp.feature.contacts.ContactFormDialog
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -135,6 +139,10 @@ import kotlinx.coroutines.launch
 @Composable
 fun SalesScreen(
     modifier: Modifier = Modifier,
+    companyName: String = "ADVANCE ERP",
+    onOpenDrawer: () -> Unit = {},
+    onToggleLanguage: () -> Unit = {},
+    initialTabIndex: Int = 0,
     viewModel: SalesViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -142,8 +150,21 @@ fun SalesScreen(
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     var communicationRequest by remember { mutableStateOf<CommunicationRequest?>(null) }
+    var openSmartCommHub by rememberSaveable { mutableStateOf(false) }
     val activeCommunicationRequest = communicationRequest ?: uiState.communicationSuccessRequest
     val isSuccessCommunication = communicationRequest == null && uiState.communicationSuccessRequest != null
+
+    var selectedTabIndex by rememberSaveable { mutableIntStateOf(initialTabIndex) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    var selectedStatusFilter by rememberSaveable { mutableStateOf("ALL") }
+    var customerSearchQuery by rememberSaveable { mutableStateOf("") }
+    var customerStatusFilter by rememberSaveable { mutableStateOf(CustomerPaymentStatusFilter.ALL) }
+    var customerSortOption by rememberSaveable { mutableStateOf(CustomerLedgerSortOption.DUE_HIGH_TO_LOW) }
+    var showCustomerDueAlertsSheet by rememberSaveable { mutableStateOf(false) }
+    var showCustomerFormDialog by rememberSaveable { mutableStateOf(false) }
+    var editingCustomer by remember { mutableStateOf<Customer?>(null) }
+    var customerForPhotoUpdate by remember { mutableStateOf<Customer?>(null) }
+
     activeCommunicationRequest?.let { request ->
         CommunicationDialog(
             initialRequest = request,
@@ -155,10 +176,20 @@ fun SalesScreen(
         )
     }
 
-
-    var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
-    var searchQuery by rememberSaveable { mutableStateOf("") }
-    var selectedStatusFilter by rememberSaveable { mutableStateOf("ALL") }
+    if (openSmartCommHub && activeCommunicationRequest == null) {
+        val hubModule = when (selectedTabIndex) {
+            1 -> CommunicationModule.LEDGER
+            2 -> CommunicationModule.PAYMENT
+            3 -> CommunicationModule.RETURN
+            else -> CommunicationModule.INVOICE
+        }
+        CommunicationDialog(
+            initialRequest = null,
+            initialModule = hubModule,
+            dialogKey = "sales_smart_comm_hub_${hubModule.name}",
+            onDismiss = { openSmartCommHub = false }
+        )
+    }
 
     // Dialog state
     var isSalesFabExpanded by rememberSaveable { mutableStateOf(false) }
@@ -172,6 +203,44 @@ fun SalesScreen(
     var showCustomerLedgerDialog by rememberSaveable { mutableStateOf(false) }
     var ledgerCustomer by remember { mutableStateOf<Customer?>(null) }
     var remainingDeliveryItems by remember { mutableStateOf<List<com.pocketdev.advance_erp.domain.repository.UndeliveredItemInfo>>(emptyList()) }
+    val coroutineScope = androidx.compose.runtime.rememberCoroutineScope()
+
+    val customerPhotoLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        uri?.let { pickedUri ->
+            customerForPhotoUpdate?.let { targetCust ->
+                coroutineScope.launch {
+                    runCatching {
+                        val savedPath = AppMediaStorage.saveCustomerPhoto(context, pickedUri, targetCust.id)
+                        viewModel.updateCustomerPhoto(targetCust, savedPath)
+                    }
+                }
+            }
+        }
+        customerForPhotoUpdate = null
+    }
+
+    val dialPhone: (String) -> Unit = { rawPhone ->
+        val clean = rawPhone.trim()
+        if (clean.isNotBlank() && !clean.equals("N/A", ignoreCase = true)) {
+            runCatching {
+                context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$clean")))
+            }.onFailure {
+                Toast.makeText(
+                    context,
+                    if (isBangla) "ফোন ডায়ালার খোলা যায়নি" else "Unable to open dialer",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        } else {
+            Toast.makeText(
+                context,
+                if (isBangla) "মোবাইল নম্বর দেওয়া নেই" else "No phone number available",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
 
     LaunchedEffect(selectedTabIndex) {
         isSalesFabExpanded = false
@@ -195,7 +264,7 @@ fun SalesScreen(
 
     val tabs = listOf(
         Pair(if (isBangla) "বিক্রয় চালান" else "Invoices", Icons.Outlined.ReceiptLong),
-        Pair(if (isBangla) "গ্রাহক ও লেজার" else "Customers", Icons.Outlined.ContactPage),
+        Pair(if (isBangla) "গ্রাহক ও লেজার" else "Customers", Icons.Outlined.Groups),
         Pair(if (isBangla) "পেমেন্ট ও কালেকশন" else "Payments", Icons.Outlined.Payments),
         Pair(if (isBangla) "বিক্রয় ফেরত" else "Returns", Icons.Outlined.Replay),
         Pair(if (isBangla) "রিপোর্ট ও লাভ" else "Reports", Icons.Outlined.Assessment)
@@ -274,6 +343,14 @@ fun SalesScreen(
                         )
                     }
                 }
+            } else if (selectedTabIndex == 1) {
+                SalesAddCustomerFab(
+                    isBangla = isBangla,
+                    onClick = {
+                        editingCustomer = null
+                        showCustomerFormDialog = true
+                    }
+                )
             } else if (selectedTabIndex == 2) {
                 FloatingActionButton(
                     onClick = {
@@ -295,44 +372,19 @@ fun SalesScreen(
                 .padding(padding)
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
-            CommunicationLauncher(isBangla = isBangla)
-            // Top Navigation Tabs
-            ScrollableTabRow(
-                selectedTabIndex = selectedTabIndex,
-                containerColor = DeepNavy,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-                edgePadding = 12.dp,
-                indicator = { tabPositions ->
-                    TabRowDefaults.Indicator(
-                        Modifier.tabIndicatorOffset(tabPositions[selectedTabIndex]),
-                        color = SecondaryTeal,
-                        height = 3.dp
-                    )
-                }
-            ) {
-                tabs.forEachIndexed { index, tab ->
-                    Tab(
-                        selected = selectedTabIndex == index,
-                        onClick = { selectedTabIndex = index },
-                        text = {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = tab.second,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp),
-                                    tint = if (selectedTabIndex == index) SecondaryTeal else Color.White.copy(alpha = 0.7f)
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = tab.first,
-                                    fontWeight = if (selectedTabIndex == index) FontWeight.Bold else FontWeight.Normal,
-                                    color = if (selectedTabIndex == index) Color.White else Color.White.copy(alpha = 0.7f)
-                                )
-                            }
-                        }
-                    )
-                }
-            }
+                SalesIntegratedTopSection(
+                    companyName = companyName,
+                    businessProfile = uiState.businessProfile,
+                    selectedTabIndex = selectedTabIndex,
+                    tabs = tabs,
+                    dueAlertCount = uiState.customerDirectorySummary.dueCustomerCount,
+                    isBangla = isBangla,
+                    onOpenDrawer = onOpenDrawer,
+                    onToggleLanguage = onToggleLanguage,
+                    onDueAlertsClick = { showCustomerDueAlertsSheet = true },
+                    onSmartCommClick = { openSmartCommHub = true },
+                    onSelectTab = { selectedTabIndex = it }
+                )
 
             if (uiState.isLoading) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -358,22 +410,59 @@ fun SalesScreen(
                         },
                         onEditInvoice = { inv -> viewModel.startEditingInvoice(inv) }
                     )
-                    1 -> CustomersTab(
-                        customers = uiState.customers,
+                    1 -> SalesCustomersLedgerTabContent(
+                        metrics = uiState.customerCardMetrics,
+                        summary = uiState.customerDirectorySummary,
+                        searchQuery = customerSearchQuery,
+                        filterState = CustomerLedgerFilterState(
+                            statusFilter = customerStatusFilter,
+                            sortOption = customerSortOption
+                        ),
                         isBangla = isBangla,
-                        onCollectDue = { cust ->
-                            viewModel.clearSelectedInvoice()
-                            collectDueCustomerId = cust.id
-                            viewModel.refreshNextPaymentNumber()
-                            showRecordPaymentDialog = true
+                        onSearchChange = { customerSearchQuery = it },
+                        onFilterStateChange = { updated ->
+                            customerStatusFilter = updated.statusFilter
+                            customerSortOption = updated.sortOption
+                        },
+                        onDialPhone = dialPhone,
+                        onOpenWhatsApp = { itemMetrics ->
+                            val module = if (itemMetrics.outstandingDueMinor > 0L) {
+                                CommunicationModule.REMINDER
+                            } else {
+                                CommunicationModule.LEDGER
+                            }
+                            communicationRequest = CommunicationRequest(module, itemMetrics.customer.id)
+                        },
+                        onOpenStatement = { cust ->
+                            communicationRequest = CommunicationRequest(CommunicationModule.STATEMENT, cust.id)
                         },
                         onViewLedger = { cust ->
                             ledgerCustomer = cust
                             viewModel.loadCustomerLedger(cust.id)
                             showCustomerLedgerDialog = true
                         },
+                        onCollectDue = { cust ->
+                            viewModel.clearSelectedInvoice()
+                            collectDueCustomerId = cust.id
+                            viewModel.refreshNextPaymentNumber()
+                            showRecordPaymentDialog = true
+                        },
                         onSendReminder = { cust ->
                             communicationRequest = CommunicationRequest(CommunicationModule.REMINDER, cust.id)
+                        },
+                        onEditCustomer = { cust ->
+                            editingCustomer = cust
+                            showCustomerFormDialog = true
+                        },
+                        onUpdatePhoto = { cust ->
+                            customerForPhotoUpdate = cust
+                            customerPhotoLauncher.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                            )
+                        },
+                        onAddNewCustomer = {
+                            editingCustomer = null
+                            showCustomerFormDialog = true
                         }
                     )
                     2 -> PaymentsTab(
@@ -425,7 +514,87 @@ fun SalesScreen(
         }
     }
 
-    val coroutineScope = androidx.compose.runtime.rememberCoroutineScope()
+    // Customer Ledger Dialog
+    if (showCustomerLedgerDialog && ledgerCustomer != null) {
+        val currentLedgerMetrics = uiState.customerCardMetrics.find { it.customer.id == ledgerCustomer!!.id }
+        val activeCust = currentLedgerMetrics?.customer ?: ledgerCustomer!!
+        CustomerLedgerDialog(
+            customer = activeCust,
+            ledger = uiState.selectedCustomerLedger,
+            isBangla = isBangla,
+            onDismiss = {
+                showCustomerLedgerDialog = false
+                ledgerCustomer = null
+            },
+            onShareWhatsAppStatement = { cust ->
+                communicationRequest = CommunicationRequest(CommunicationModule.STATEMENT, cust.id)
+            },
+            onSendDueReminder = { cust ->
+                communicationRequest = CommunicationRequest(CommunicationModule.REMINDER, cust.id)
+            },
+            onCollectDue = { cust ->
+                showCustomerLedgerDialog = false
+                ledgerCustomer = null
+                viewModel.clearSelectedInvoice()
+                collectDueCustomerId = cust.id
+                viewModel.refreshNextPaymentNumber()
+                showRecordPaymentDialog = true
+            },
+            totalPurchaseMinor = currentLedgerMetrics?.totalPurchaseMinor,
+            totalPaymentMinor = currentLedgerMetrics?.totalPaymentMinor
+        )
+    }
+
+    if (showCustomerDueAlertsSheet) {
+        SalesCustomerDueAlertsSheet(
+            dueMetrics = uiState.customerCardMetrics
+                .filter { it.outstandingDueMinor > 0L }
+                .sortedByDescending { it.outstandingDueMinor },
+            isBangla = isBangla,
+            onDismiss = { showCustomerDueAlertsSheet = false },
+            onSendReminder = { cust ->
+                communicationRequest = CommunicationRequest(CommunicationModule.REMINDER, cust.id)
+            },
+            onCollectDue = { cust ->
+                viewModel.clearSelectedInvoice()
+                collectDueCustomerId = cust.id
+                viewModel.refreshNextPaymentNumber()
+                showRecordPaymentDialog = true
+            }
+        )
+    }
+
+    if (showCustomerFormDialog) {
+        ContactFormDialog(
+            isCustomer = true,
+            editingCustomer = editingCustomer,
+            editingSupplier = null,
+            canEditSupplierCurrency = true,
+            isBangla = isBangla,
+            onDismiss = {
+                showCustomerFormDialog = false
+                editingCustomer = null
+            },
+            onSaveCustomer = { name, phone, email, address, limit, photoPath, openingDueMinor, openingNote ->
+                viewModel.saveCustomerFromLedgerTab(
+                    editingCustomer = editingCustomer,
+                    name = name,
+                    phone = phone,
+                    email = email,
+                    address = address,
+                    creditLimitMinor = limit,
+                    profileImagePath = photoPath,
+                    openingDueMinor = openingDueMinor,
+                    openingNote = openingNote,
+                    onSuccess = {
+                        showCustomerFormDialog = false
+                        editingCustomer = null
+                    }
+                )
+            },
+            onSaveSupplier = { _, _, _, _, _, _, _, _, _ -> }
+        )
+    }
 
     // Invoice Detail Dialog
     if (uiState.selectedInvoice != null) {
@@ -613,24 +782,7 @@ fun SalesScreen(
         )
     }
 
-    // Customer Ledger Dialog
-    if (showCustomerLedgerDialog && ledgerCustomer != null) {
-        CustomerLedgerDialog(
-            customer = ledgerCustomer!!,
-            ledger = uiState.selectedCustomerLedger,
-            isBangla = isBangla,
-            onDismiss = {
-                showCustomerLedgerDialog = false
-                ledgerCustomer = null
-            },
-            onShareWhatsAppStatement = { cust ->
-                communicationRequest = CommunicationRequest(CommunicationModule.LEDGER, cust.id)
-            },
-            onSendDueReminder = { cust ->
-                communicationRequest = CommunicationRequest(CommunicationModule.REMINDER, cust.id)
-            }
-        )
-    }
+    // Customer Ledger Dialog (legacy block replaced above)
 
     // POS Rapid Terminal Dialog
     if (showPosDialog) {
@@ -869,135 +1021,6 @@ private fun InvoicesTab(
                                 "৳" + Formatters.formatMinorUnit(inv.dueAmountMinor),
                                 fontWeight = FontWeight.Bold,
                                 color = if (inv.dueAmountMinor > 0) StatusError else StatusSuccess
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun CustomersTab(
-    customers: List<Customer>,
-    isBangla: Boolean,
-    onCollectDue: (Customer) -> Unit,
-    onViewLedger: (Customer) -> Unit,
-    onSendReminder: (Customer) -> Unit
-) {
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-        contentPadding = PaddingValues(bottom = 128.dp)
-    ) {
-        items(customers) { cust ->
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp)),
-                color = MaterialTheme.colorScheme.surface,
-                shadowElevation = 1.dp
-            ) {
-                Column(modifier = Modifier.padding(14.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .weight(1f)
-                                .padding(end = 8.dp)
-                        ) {
-                            Text(
-                                text = cust.name,
-                                fontWeight = FontWeight.Bold,
-                                color = TextPrimary,
-                                style = MaterialTheme.typography.titleMedium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
-                                text = "Code: ${cust.customerCode} • ${cust.phone}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = TextSecondary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        if (cust.outstandingBalanceMinor > 0) {
-                            Button(
-                                onClick = { onCollectDue(cust) },
-                                colors = ButtonDefaults.buttonColors(containerColor = StatusSuccess),
-                                shape = RoundedCornerShape(8.dp),
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                            ) {
-                                Text(
-                                    text = if (isBangla) "বকেয়া আদায়" else "Collect Due",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
-                            TextButton(
-                                onClick = { onSendReminder(cust) },
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-                            ) {
-                                Text(
-                                    text = if (isBangla) "বকেয়া তাগাদা" else "Remind",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
-                        }
-                        Button(
-                            onClick = { onViewLedger(cust) },
-                            colors = ButtonDefaults.buttonColors(containerColor = PrimaryPurple),
-                            shape = RoundedCornerShape(8.dp),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                        ) {
-                            Text(
-                                text = if (isBangla) "লেজার দেখুন" else "View Ledger",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                softWrap = false
-                            )
-                        }
-                        }
-                    }
-
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = DeepNavy.copy(alpha = 0.08f))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Column {
-                            Text(
-                                text = if (isBangla) "ক্রেডিট লিমিট:" else "Credit Limit:",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = TextMuted
-                            )
-                            Text("৳" + Formatters.formatMinorUnit(cust.creditLimitMinor), fontWeight = FontWeight.SemiBold, color = TextPrimary)
-                        }
-                        Column(horizontalAlignment = Alignment.End) {
-                            Text(
-                                text = if (isBangla) "মোট বকেয়া:" else "Outstanding Receivable:",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = TextMuted
-                            )
-                            Text(
-                                "৳" + Formatters.formatMinorUnit(cust.outstandingBalanceMinor),
-                                fontWeight = FontWeight.Bold,
-                                color = if (cust.outstandingBalanceMinor > 0) StatusError else StatusSuccess
                             )
                         }
                     }

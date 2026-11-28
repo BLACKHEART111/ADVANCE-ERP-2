@@ -776,7 +776,7 @@ fun ContactsScreen(
 }
 
 @Composable
-private fun ContactFormDialog(
+internal fun ContactFormDialog(
     isCustomer: Boolean,
     editingCustomer: Customer? = null,
     editingSupplier: Supplier? = null,

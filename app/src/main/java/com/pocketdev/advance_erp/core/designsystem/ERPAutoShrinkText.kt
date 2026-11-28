@@ -57,8 +57,8 @@ fun AutoShrinkSingleLineText(
             lineHeight = resolvedLineHeight
         ),
         onTextLayout = { result ->
-            if (result.didOverflowWidth && scaledFontSize.value > minFontSizeSp) {
-                val nextSize = (scaledFontSize.value * 0.90f).coerceAtLeast(minFontSizeSp)
+            if (result.hasVisualOverflow && scaledFontSize.value > minFontSizeSp) {
+                val nextSize = (scaledFontSize.value * 0.88f).coerceAtLeast(minFontSizeSp)
                 if (nextSize < scaledFontSize.value) {
                     scaledFontSize = nextSize.sp
                 }
