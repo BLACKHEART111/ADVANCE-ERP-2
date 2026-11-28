@@ -13,6 +13,9 @@ import com.pocketdev.advance_erp.core.database.BackupArchiveContract
 import com.pocketdev.advance_erp.core.database.PortableBackupPreferences
 import com.pocketdev.advance_erp.core.model.AppLanguage
 import com.pocketdev.advance_erp.core.model.CurrencyCode
+import com.pocketdev.advance_erp.core.theme.AppearanceMode
+import com.pocketdev.advance_erp.core.theme.ThemePreferences
+import com.pocketdev.advance_erp.core.theme.ThemePreset
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -29,13 +32,46 @@ class UserPreferencesRepository @Inject constructor(
     @ApplicationContext private val context: Context
 ) {
     private val keyTheme = stringPreferencesKey("app_theme")
+    private val keyThemePreset = stringPreferencesKey("theme_preset_id")
+
     val selectedTheme: Flow<String> = context.dataStore.data
         .catch { if (it is IOException) emit(emptyPreferences()) else throw it }
         .map { it[keyTheme]?.takeIf { mode -> mode in setOf("system", "light", "dark") } ?: "system" }
 
+    val selectedThemePreset: Flow<ThemePreset> = context.dataStore.data
+        .catch { if (it is IOException) emit(emptyPreferences()) else throw it }
+        .map { ThemePreset.fromId(it[keyThemePreset]) }
+
+    val themePreferences: Flow<ThemePreferences> = context.dataStore.data
+        .catch { if (it is IOException) emit(emptyPreferences()) else throw it }
+        .map { prefs ->
+            ThemePreferences(
+                preset = ThemePreset.fromId(prefs[keyThemePreset]),
+                appearanceMode = AppearanceMode.fromCode(prefs[keyTheme])
+            )
+        }
+
     suspend fun setTheme(mode: String) {
         require(mode in setOf("system", "light", "dark"))
         context.dataStore.edit { it[keyTheme] = mode }
+    }
+
+    suspend fun setThemePreset(preset: ThemePreset) {
+        context.dataStore.edit { it[keyThemePreset] = preset.id }
+    }
+
+    suspend fun setThemePreferences(preset: ThemePreset, mode: AppearanceMode) {
+        context.dataStore.edit {
+            it[keyThemePreset] = preset.id
+            it[keyTheme] = mode.code
+        }
+    }
+
+    suspend fun resetThemeToDefault() {
+        context.dataStore.edit {
+            it[keyThemePreset] = ThemePreset.ROYAL_PURPLE.id
+            it[keyTheme] = AppearanceMode.SYSTEM.code
+        }
     }
 
     private val keyLanguage = stringPreferencesKey("app_language")
@@ -285,6 +321,9 @@ class UserPreferencesRepository @Inject constructor(
             if (!prefs.legacyMode) {
                 prefs.appTheme?.takeIf { it in setOf("system", "light", "dark") }?.let {
                     mutablePrefs[keyTheme] = it
+                }
+                prefs.themePresetId?.takeIf { it.isNotBlank() }?.let { rawPresetId ->
+                    mutablePrefs[keyThemePreset] = ThemePreset.fromId(rawPresetId).id
                 }
                 prefs.appLanguage?.takeIf { it.isNotBlank() }?.let {
                     mutablePrefs[keyLanguage] = AppLanguage.fromCode(it).code

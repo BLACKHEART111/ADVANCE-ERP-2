@@ -14,6 +14,7 @@ import com.pocketdev.advance_erp.data.repository.InventoryRepositoryImpl
 import com.pocketdev.advance_erp.data.repository.ProductRepositoryImpl
 import com.pocketdev.advance_erp.data.repository.SalesRepositoryImpl
 import com.pocketdev.advance_erp.data.repository.SettingsRepositoryImpl
+import com.pocketdev.advance_erp.data.repository.ThemeRepositoryImpl
 import com.pocketdev.advance_erp.domain.repository.AccountingRepository
 import com.pocketdev.advance_erp.domain.repository.BackupRepository
 import com.pocketdev.advance_erp.domain.repository.BusinessControlCenterRepository
@@ -28,6 +29,7 @@ import com.pocketdev.advance_erp.domain.repository.InventoryRepository
 import com.pocketdev.advance_erp.domain.repository.ProductRepository
 import com.pocketdev.advance_erp.domain.repository.SalesRepository
 import com.pocketdev.advance_erp.domain.repository.SettingsRepository
+import com.pocketdev.advance_erp.domain.repository.ThemeRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -93,4 +95,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindCommunicationRepository(impl: CommunicationRepositoryImpl): CommunicationRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindThemeRepository(impl: ThemeRepositoryImpl): ThemeRepository
 }

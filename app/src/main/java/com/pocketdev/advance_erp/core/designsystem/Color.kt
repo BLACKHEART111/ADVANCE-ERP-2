@@ -4,7 +4,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.ui.graphics.luminance
+import com.pocketdev.advance_erp.core.theme.LocalSemanticColors
 
 // Primary Purple tokens
 val PrimaryPurple: Color
@@ -62,20 +62,20 @@ val TextMuted: Color
     @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme.onSurfaceVariant
 val TextOnDark = Color(0xFFFFFFFF)
 
-// Accent / Status tokens
+// Accent / Status tokens backed by theme-independent gentle SemanticColors
 val StatusSuccess: Color
-    @Composable @ReadOnlyComposable get() = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) Color(0xFF83D8A7) else Color(0xFF167347)
+    @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.fullyPaid.foreground
 val StatusSuccessContainer: Color
-    @Composable @ReadOnlyComposable get() = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) Color(0xFF173E2A) else Color(0xFFE3F3E9)
+    @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.fullyPaid.background
 val StatusWarning: Color
-    @Composable @ReadOnlyComposable get() = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) Color(0xFFF5CD81) else Color(0xFF855500)
+    @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.outstanding.foreground
 val StatusWarningContainer: Color
-    @Composable @ReadOnlyComposable get() = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) Color(0xFF47371B) else Color(0xFFFFF1D2)
+    @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.outstanding.background
 val StatusError: Color
-    @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme.error
+    @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.overdue.foreground
 val StatusErrorContainer: Color
-    @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme.errorContainer
+    @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.overdue.background
 val StatusInfo: Color
-    @Composable @ReadOnlyComposable get() = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) Color(0xFFA8C7FA) else Color(0xFF245FB0)
+    @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.advanceCredit.foreground
 val StatusInfoContainer: Color
-    @Composable @ReadOnlyComposable get() = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) Color(0xFF203A60) else Color(0xFFE4EDFA)
+    @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.advanceCredit.background

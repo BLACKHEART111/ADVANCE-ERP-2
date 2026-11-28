@@ -13,7 +13,8 @@ data class PortableBackupPreferences(
     val profilePhotoRelativePath: String? = null,
     val companyLogoRelativePath: String? = null,
     val fridayAutoBackupEnabled: Boolean? = null,
-    val legacyMode: Boolean = false
+    val legacyMode: Boolean = false,
+    val themePresetId: String? = null
 )
 
 /**
@@ -157,6 +158,7 @@ object BackupArchiveContract {
     fun encodePreferencesJson(prefs: PortableBackupPreferences): String = buildString {
         append("{\n")
         appendField("appTheme", prefs.appTheme, trailingComma = true)
+        appendField("themePresetId", prefs.themePresetId, trailingComma = true)
         appendField("appLanguage", prefs.appLanguage, trailingComma = true)
         appendField("appCurrency", prefs.appCurrency, trailingComma = true)
         appendField("userName", prefs.userName, trailingComma = true)
@@ -179,7 +181,8 @@ object BackupArchiveContract {
             profilePhotoRelativePath = map.optionalString("profilePhotoRelativePath"),
             companyLogoRelativePath = map.optionalString("companyLogoRelativePath"),
             fridayAutoBackupEnabled = map.optionalBoolean("fridayAutoBackupEnabled"),
-            legacyMode = map.optionalBoolean("legacyMode") ?: false
+            legacyMode = map.optionalBoolean("legacyMode") ?: false,
+            themePresetId = map.optionalString("themePresetId")
         )
     }
 

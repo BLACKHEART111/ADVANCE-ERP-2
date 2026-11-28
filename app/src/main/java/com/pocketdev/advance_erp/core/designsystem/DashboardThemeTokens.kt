@@ -3,6 +3,12 @@ package com.pocketdev.advance_erp.core.designsystem
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import com.pocketdev.advance_erp.core.theme.SemanticColors
+import com.pocketdev.advance_erp.core.theme.ThemePaletteTokens
+import com.pocketdev.advance_erp.core.theme.ThemePreset
+import com.pocketdev.advance_erp.core.theme.buildThemePaletteTokens
+import com.pocketdev.advance_erp.core.theme.semanticColorsFor
 
 /**
  * Reusable Light & Dark theme color tokens exclusively for the Dashboard screen,
@@ -217,3 +223,162 @@ val DarkDashboardTokens = DashboardColorTokens(
 )
 
 val LocalDashboardTokens = staticCompositionLocalOf { LightDashboardTokens }
+
+fun dashboardTokensFor(
+    preset: ThemePreset,
+    darkTheme: Boolean,
+    palette: ThemePaletteTokens = buildThemePaletteTokens(preset, darkTheme),
+    semantic: SemanticColors = semanticColorsFor(darkTheme)
+): DashboardColorTokens {
+    return if (!darkTheme) {
+        val primary = preset.light.primary
+        val accent = preset.light.accent
+        val bg = preset.light.background
+        val container = preset.light.container
+        val deepHero = lerp(primary, preset.dark.background, 0.38f)
+        val borderTint = lerp(palette.outline, container, 0.55f)
+        DashboardColorTokens(
+            isDark = false,
+            pageBgTop = bg,
+            pageBgBottom = lerp(bg, container, 0.45f),
+            heroBgStart = primary,
+            heroBgMid = lerp(primary, accent, 0.45f),
+            heroBgEnd = accent,
+            heroWaveStart = lerp(accent, Color.White, 0.14f),
+            heroWaveEnd = lerp(container, Color.White, 0.25f),
+            heroTitleColor = Color.White,
+            heroSubtitleColor = Color.White.copy(alpha = 0.88f),
+            dateCardBg = palette.cardSurface,
+            dateCardBorderStart = borderTint,
+            dateCardBorderEnd = palette.outlineVariant,
+            dateArrowTint = primary,
+            dateTextColor = palette.primaryText,
+            todayBtnBg = lerp(bg, container, 0.65f),
+            todayBtnBorder = lerp(primary, accent, 0.45f),
+            todayBtnContent = primary,
+            overviewBgTop = primary,
+            overviewBgMid = lerp(primary, deepHero, 0.55f),
+            overviewBgBottom = deepHero,
+            overviewBorderStart = accent,
+            overviewBorderEnd = lerp(accent, Color.White, 0.22f),
+            overviewIconBgStart = accent,
+            overviewIconBgEnd = primary,
+            overviewDivider = Color(0x28FFFFFF),
+            overviewMetricIcon = preset.dark.accent,
+            liveBadgeBg = semantic.fullyPaid.background,
+            liveBadgeBorder = semantic.fullyPaid.foreground.copy(alpha = 0.45f),
+            liveBadgeContent = semantic.fullyPaid.foreground,
+            cardBgStart = palette.cardSurface,
+            cardBgEnd = lerp(palette.cardSurface, bg, 0.55f),
+            cardBorderStart = borderTint,
+            cardBorderEnd = palette.outlineVariant,
+            cardTitleText = palette.secondaryText,
+            cardValueText = palette.primaryText,
+            sectionTitleText = palette.primaryText,
+            sectionSubtitleText = palette.secondaryText,
+            sectionIconTint = primary,
+            dividerColor = palette.outlineVariant,
+            accentPurple = primary,
+            accentBlue = semantic.advanceCredit.foreground,
+            accentGreen = semantic.fullyPaid.foreground,
+            accentRed = semantic.overdue.foreground,
+            accentTeal = accent,
+            accentAmber = semantic.outstanding.foreground,
+            reportBtnBgStart = palette.cardSurface,
+            reportBtnBgEnd = bg,
+            reportBtnBorderStart = borderTint,
+            reportBtnBorderEnd = palette.outline,
+            reportBtnText = palette.primaryText,
+            reportBtnIcon = primary,
+            emptyCardBgStart = palette.cardSurface,
+            emptyCardBgEnd = bg,
+            emptyWaveLeft = container,
+            emptyWaveRight = lerp(container, palette.cardSurface, 0.45f),
+            emptyOrbStart = container,
+            emptyOrbEnd = lerp(container, accent, 0.18f),
+            emptyOrbBorder = borderTint,
+            emptyOrbIcon = primary,
+            fabBgStart = accent,
+            fabBgEnd = primary,
+            fabBorder = Color(0x33FFFFFF),
+            fabScrim = preset.dark.background.copy(alpha = 0.25f),
+            fabPillBg = palette.cardSurface,
+            fabPillText = palette.primaryText
+        )
+    } else {
+        val bg = preset.dark.background
+        val surface = preset.dark.surface
+        val accent = preset.dark.accent
+        val container = preset.dark.container
+        val deepHeader = lerp(bg, container, 0.55f)
+        val borderSoft = lerp(palette.outline, container, 0.45f)
+        DashboardColorTokens(
+            isDark = true,
+            pageBgTop = bg,
+            pageBgBottom = lerp(bg, surface, 0.45f),
+            heroBgStart = deepHeader,
+            heroBgMid = container,
+            heroBgEnd = lerp(container, preset.light.primary, 0.42f),
+            heroWaveStart = accent.copy(alpha = 0.55f),
+            heroWaveEnd = lerp(accent, Color.White, 0.20f).copy(alpha = 0.35f),
+            heroTitleColor = palette.primaryText,
+            heroSubtitleColor = palette.secondaryText,
+            dateCardBg = surface,
+            dateCardBorderStart = borderSoft,
+            dateCardBorderEnd = palette.outlineVariant,
+            dateArrowTint = accent,
+            dateTextColor = palette.primaryText,
+            todayBtnBg = container,
+            todayBtnBorder = accent.copy(alpha = 0.70f),
+            todayBtnContent = palette.primaryText,
+            overviewBgTop = lerp(container, preset.light.primary, 0.30f),
+            overviewBgMid = container,
+            overviewBgBottom = surface,
+            overviewBorderStart = accent.copy(alpha = 0.65f),
+            overviewBorderEnd = palette.outline,
+            overviewIconBgStart = lerp(container, preset.light.primary, 0.45f),
+            overviewIconBgEnd = container,
+            overviewDivider = Color(0x28FFFFFF),
+            overviewMetricIcon = accent,
+            liveBadgeBg = semantic.fullyPaid.background,
+            liveBadgeBorder = semantic.fullyPaid.foreground.copy(alpha = 0.50f),
+            liveBadgeContent = semantic.fullyPaid.foreground,
+            cardBgStart = surface,
+            cardBgEnd = lerp(surface, container, 0.45f),
+            cardBorderStart = palette.outlineVariant,
+            cardBorderEnd = borderSoft,
+            cardTitleText = palette.secondaryText,
+            cardValueText = palette.primaryText,
+            sectionTitleText = palette.primaryText,
+            sectionSubtitleText = palette.secondaryText,
+            sectionIconTint = accent,
+            dividerColor = palette.outlineVariant,
+            accentPurple = accent,
+            accentBlue = semantic.advanceCredit.foreground,
+            accentGreen = semantic.fullyPaid.foreground,
+            accentRed = semantic.overdue.foreground,
+            accentTeal = lerp(accent, palette.primaryText, 0.18f),
+            accentAmber = semantic.outstanding.foreground,
+            reportBtnBgStart = surface,
+            reportBtnBgEnd = lerp(surface, container, 0.55f),
+            reportBtnBorderStart = palette.outlineVariant,
+            reportBtnBorderEnd = borderSoft,
+            reportBtnText = palette.primaryText,
+            reportBtnIcon = accent,
+            emptyCardBgStart = surface,
+            emptyCardBgEnd = container,
+            emptyWaveLeft = container,
+            emptyWaveRight = lerp(container, accent, 0.25f),
+            emptyOrbStart = container,
+            emptyOrbEnd = lerp(container, preset.light.primary, 0.35f),
+            emptyOrbBorder = accent.copy(alpha = 0.65f),
+            emptyOrbIcon = palette.primaryText,
+            fabBgStart = lerp(container, preset.light.primary, 0.55f),
+            fabBgEnd = container,
+            fabBorder = accent.copy(alpha = 0.70f),
+            fabScrim = bg.copy(alpha = 0.58f),
+            fabPillBg = surface,
+            fabPillText = palette.primaryText
+        )
+    }
+}

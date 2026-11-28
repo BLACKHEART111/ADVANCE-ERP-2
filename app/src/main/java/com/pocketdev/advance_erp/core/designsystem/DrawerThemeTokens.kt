@@ -3,6 +3,12 @@ package com.pocketdev.advance_erp.core.designsystem
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import com.pocketdev.advance_erp.core.theme.SemanticColors
+import com.pocketdev.advance_erp.core.theme.ThemePaletteTokens
+import com.pocketdev.advance_erp.core.theme.ThemePreset
+import com.pocketdev.advance_erp.core.theme.buildThemePaletteTokens
+import com.pocketdev.advance_erp.core.theme.semanticColorsFor
 
 /**
  * Reusable theme tokens exclusively governing the Navigation Drawer styling
@@ -221,3 +227,162 @@ val DarkDrawerTokens = DrawerColorTokens(
 
 val LocalIsDarkTheme = staticCompositionLocalOf { false }
 val LocalDrawerTokens = staticCompositionLocalOf { LightDrawerTokens }
+
+fun drawerTokensFor(
+    preset: ThemePreset,
+    darkTheme: Boolean,
+    palette: ThemePaletteTokens = buildThemePaletteTokens(preset, darkTheme),
+    semantic: SemanticColors = semanticColorsFor(darkTheme)
+): DrawerColorTokens {
+    return if (!darkTheme) {
+        val primary = preset.light.primary
+        val accent = preset.light.accent
+        val bg = preset.light.background
+        val container = preset.light.container
+        val borderSoft = lerp(palette.outline, container, 0.50f)
+        DrawerColorTokens(
+            isDark = false,
+            drawerBackground = bg,
+            drawerEdgeGlowStart = container,
+            drawerEdgeGlowEnd = lerp(container, accent, 0.25f),
+            headerGradientStart = container,
+            headerGradientMid = bg,
+            headerGradientEnd = lerp(container, palette.cardSurface, 0.45f),
+            headerWavePrimary = accent,
+            headerWaveSecondary = primary,
+            headerRippleColor = lerp(accent, container, 0.45f),
+            brandAdvanceText = primary,
+            brandErpText = accent,
+            brandSubtitleText = palette.secondaryText,
+            syncPillBackground = palette.cardSurface.copy(alpha = 0.92f),
+            syncPillBorder = borderSoft,
+            syncPillContent = palette.primaryText,
+            syncPillDivider = palette.outlineVariant,
+            clockDateText = palette.secondaryText,
+            clockTimeText = palette.primaryText,
+            clockIconTint = primary,
+            profileBackground = bg,
+            profileNameText = palette.primaryText,
+            profileChevronTint = palette.secondaryText,
+            avatarBorder = palette.cardSurface,
+            avatarEditBadgeBg = accent,
+            avatarEditBadgeBorder = palette.cardSurface,
+            roleBadgeBg = container,
+            roleBadgeBorder = borderSoft,
+            roleBadgeText = primary,
+            crownGold = Color(0xFFEFA91A),
+            miniCardBg = palette.cardSurface,
+            miniCardBorder = palette.outlineVariant,
+            miniCardTitle = palette.secondaryText,
+            miniCardValue = palette.primaryText,
+            miniCardIconTintPurple = primary,
+            miniCardIconTintTeal = accent,
+            activeStatusBg = semantic.fullyPaid.background,
+            activeStatusDot = semantic.fullyPaid.foreground,
+            activeStatusText = semantic.fullyPaid.foreground,
+            inactiveStatusBg = semantic.cancelled.background,
+            inactiveStatusDot = semantic.cancelled.foreground,
+            inactiveStatusText = semantic.cancelled.foreground,
+            menuItemText = palette.primaryText,
+            menuItemChevron = palette.secondaryText,
+            menuDivider = palette.outlineVariant,
+            menuIconBgPurple = container,
+            menuIconTintPurple = primary,
+            menuIconBgTeal = lerp(container, palette.cardSurface, 0.40f),
+            menuIconTintTeal = accent,
+            selectedGradientStart = primary,
+            selectedGradientMid = lerp(primary, accent, 0.50f),
+            selectedGradientEnd = accent,
+            selectedBorderStart = primary,
+            selectedBorderEnd = accent,
+            selectedContent = Color.White,
+            countBadgeBg = container,
+            countBadgeBorder = borderSoft,
+            countBadgeText = primary,
+            selectedCountBadgeBg = Color(0x36FFFFFF),
+            selectedCountBadgeText = Color.White,
+            footerBg = lerp(bg, container, 0.55f),
+            footerWaveLeft = accent.copy(alpha = 0.55f),
+            footerWaveRight = primary.copy(alpha = 0.45f),
+            footerDivider = palette.outlineVariant,
+            versionBadgeBg = container,
+            versionBadgeBorder = borderSoft,
+            versionBadgeText = primary
+        )
+    } else {
+        val bg = preset.dark.background
+        val surface = preset.dark.surface
+        val accent = preset.dark.accent
+        val container = preset.dark.container
+        val borderSoft = lerp(palette.outline, container, 0.45f)
+        DrawerColorTokens(
+            isDark = true,
+            drawerBackground = bg,
+            drawerEdgeGlowStart = accent.copy(alpha = 0.40f),
+            drawerEdgeGlowEnd = container.copy(alpha = 0.65f),
+            headerGradientStart = container,
+            headerGradientMid = surface,
+            headerGradientEnd = lerp(bg, container, 0.50f),
+            headerWavePrimary = accent.copy(alpha = 0.50f),
+            headerWaveSecondary = preset.light.accent.copy(alpha = 0.35f),
+            headerRippleColor = lerp(container, accent, 0.30f),
+            brandAdvanceText = palette.primaryText,
+            brandErpText = accent,
+            brandSubtitleText = palette.secondaryText,
+            syncPillBackground = surface.copy(alpha = 0.85f),
+            syncPillBorder = borderSoft,
+            syncPillContent = palette.primaryText,
+            syncPillDivider = palette.outlineVariant,
+            clockDateText = palette.secondaryText,
+            clockTimeText = palette.primaryText,
+            clockIconTint = accent,
+            profileBackground = bg,
+            profileNameText = palette.primaryText,
+            profileChevronTint = palette.secondaryText,
+            avatarBorder = palette.primaryText,
+            avatarEditBadgeBg = lerp(container, preset.light.primary, 0.45f),
+            avatarEditBadgeBorder = palette.primaryText,
+            roleBadgeBg = container,
+            roleBadgeBorder = borderSoft,
+            roleBadgeText = accent,
+            crownGold = Color(0xFFF6C037),
+            miniCardBg = surface,
+            miniCardBorder = palette.outlineVariant,
+            miniCardTitle = palette.secondaryText,
+            miniCardValue = palette.primaryText,
+            miniCardIconTintPurple = accent,
+            miniCardIconTintTeal = lerp(accent, palette.primaryText, 0.18f),
+            activeStatusBg = semantic.fullyPaid.background,
+            activeStatusDot = semantic.fullyPaid.foreground,
+            activeStatusText = semantic.fullyPaid.foreground,
+            inactiveStatusBg = semantic.cancelled.background,
+            inactiveStatusDot = semantic.cancelled.foreground,
+            inactiveStatusText = semantic.cancelled.foreground,
+            menuItemText = palette.primaryText,
+            menuItemChevron = palette.secondaryText,
+            menuDivider = palette.outlineVariant,
+            menuIconBgPurple = container,
+            menuIconTintPurple = accent,
+            menuIconBgTeal = lerp(surface, container, 0.60f),
+            menuIconTintTeal = lerp(accent, palette.primaryText, 0.22f),
+            selectedGradientStart = lerp(container, preset.light.primary, 0.45f),
+            selectedGradientMid = container,
+            selectedGradientEnd = lerp(container, surface, 0.35f),
+            selectedBorderStart = accent.copy(alpha = 0.75f),
+            selectedBorderEnd = palette.outline,
+            selectedContent = palette.primaryText,
+            countBadgeBg = container,
+            countBadgeBorder = borderSoft,
+            countBadgeText = accent,
+            selectedCountBadgeBg = Color(0x28FFFFFF),
+            selectedCountBadgeText = palette.primaryText,
+            footerBg = surface,
+            footerWaveLeft = container,
+            footerWaveRight = accent.copy(alpha = 0.30f),
+            footerDivider = palette.outlineVariant,
+            versionBadgeBg = container,
+            versionBadgeBorder = borderSoft,
+            versionBadgeText = accent
+        )
+    }
+}

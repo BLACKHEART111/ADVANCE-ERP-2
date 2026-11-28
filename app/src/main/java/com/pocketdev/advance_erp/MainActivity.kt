@@ -16,6 +16,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import com.pocketdev.advance_erp.core.datastore.UserPreferencesRepository
 import com.pocketdev.advance_erp.core.designsystem.AdvanceErpTheme
 import com.pocketdev.advance_erp.core.model.AppLanguage
+import com.pocketdev.advance_erp.core.theme.AppearanceMode
+import com.pocketdev.advance_erp.core.theme.ThemeManager
 import com.pocketdev.advance_erp.domain.repository.BackupRepository
 import com.pocketdev.advance_erp.domain.repository.SettingsRepository
 import com.pocketdev.advance_erp.feature.settings.components.AppLockScreen
@@ -36,12 +38,19 @@ class MainActivity : FragmentActivity() {
     @Inject
     lateinit var backupRepository: BackupRepository
 
+    @Inject
+    lateinit var themeManager: ThemeManager
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         setContent {
-            val themeMode by preferencesRepository.selectedTheme.collectAsState(initial = "system")
-            val useDarkTheme = when (themeMode) { "dark" -> true; "light" -> false; else -> androidx.compose.foundation.isSystemInDarkTheme() }
+            val themePrefs by themeManager.savedPreferences.collectAsState()
+            val useDarkTheme = when (themePrefs.appearanceMode) {
+                AppearanceMode.DARK -> true
+                AppearanceMode.LIGHT -> false
+                AppearanceMode.SYSTEM -> androidx.compose.foundation.isSystemInDarkTheme()
+            }
             val language by preferencesRepository.selectedLanguage.collectAsState(initial = AppLanguage.BANGLA)
             val isAppLockEnabled by preferencesRepository.isAppLockEnabled.collectAsState(initial = false)
             val storedPinHash by preferencesRepository.pinCodeHash.collectAsState(initial = null)
@@ -67,7 +76,10 @@ class MainActivity : FragmentActivity() {
             CompositionLocalProvider(
                 LocalConfiguration provides localizedConfig
             ) {
-                AdvanceErpTheme(darkTheme = useDarkTheme) {
+                AdvanceErpTheme(
+                    darkTheme = useDarkTheme,
+                    themePreset = themePrefs.preset
+                ) {
                     if (isAppLockConfigured && !isAppUnlocked) {
                         AppLockScreen(
                             storedPinHash = storedPinHash,

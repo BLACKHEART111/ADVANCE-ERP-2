@@ -3,6 +3,10 @@ package com.pocketdev.advance_erp.core.designsystem
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import com.pocketdev.advance_erp.core.theme.ThemePaletteTokens
+import com.pocketdev.advance_erp.core.theme.ThemePreset
+import com.pocketdev.advance_erp.core.theme.buildThemePaletteTokens
 
 /**
  * Reusable Light & Dark theme tokens exclusively for the Settings Screen
@@ -157,3 +161,119 @@ val DarkSettingsTokens = SettingsColorTokens(
 )
 
 val LocalSettingsTokens = staticCompositionLocalOf { LightSettingsTokens }
+
+fun settingsTokensFor(
+    preset: ThemePreset,
+    darkTheme: Boolean,
+    palette: ThemePaletteTokens = buildThemePaletteTokens(preset, darkTheme)
+): SettingsColorTokens {
+    return if (!darkTheme) {
+        val primary = preset.light.primary
+        val accent = preset.light.accent
+        val bg = preset.light.background
+        val container = preset.light.container
+        val borderSoft = lerp(palette.outline, container, 0.55f)
+        SettingsColorTokens(
+            isDark = false,
+            pageBgTop = bg,
+            pageBgBottom = lerp(bg, container, 0.50f),
+            headerBgStart = palette.cardSurface,
+            headerBgEnd = container,
+            headerWavePurple = accent,
+            headerWaveTeal = lerp(accent, container, 0.45f),
+            headerGearWatermark = Color(0x3DFFFFFF),
+            headerBadgeStart = accent,
+            headerBadgeEnd = primary,
+            headerTitle = palette.primaryText,
+            headerSubtitle = palette.secondaryText,
+            cardBg = palette.cardSurface,
+            cardExpandedBg = palette.cardSurface,
+            cardBorderStart = borderSoft,
+            cardBorderEnd = palette.outlineVariant,
+            cardBottomWave = container,
+            iconContainerStart = container,
+            iconContainerEnd = lerp(container, palette.cardSurface, 0.45f),
+            iconContainerBorder = borderSoft,
+            iconTint = primary,
+            titleText = palette.primaryText,
+            subtitleText = palette.secondaryText,
+            chevronTint = palette.secondaryText,
+            dividerColor = palette.outlineVariant,
+            subSectionIconTint = palette.secondaryText,
+            themeBtnBg = bg,
+            themeBtnBorder = palette.outline,
+            themeBtnText = palette.primaryText,
+            themeSelectedBgStart = container,
+            themeSelectedBgEnd = lerp(container, palette.cardSurface, 0.25f),
+            themeSelectedBorder = primary,
+            themeSelectedContent = primary,
+            langSelectedBgStart = container,
+            langSelectedBgEnd = lerp(container, bg, 0.35f),
+            langSelectedBorder = borderSoft,
+            langSelectedText = primary,
+            langCheckTint = primary,
+            currencySelectedBgStart = container,
+            currencySelectedBgEnd = lerp(container, bg, 0.35f),
+            currencySelectedBorder = borderSoft,
+            currencySelectedText = palette.primaryText,
+            radioSelectedColor = primary,
+            radioUnselectedColor = palette.secondaryText,
+            innerPanelBg = bg,
+            innerPanelBorder = palette.outlineVariant
+        )
+    } else {
+        val bg = preset.dark.background
+        val surface = preset.dark.surface
+        val accent = preset.dark.accent
+        val container = preset.dark.container
+        val borderSoft = lerp(palette.outline, container, 0.45f)
+        SettingsColorTokens(
+            isDark = true,
+            pageBgTop = bg,
+            pageBgBottom = lerp(bg, surface, 0.45f),
+            headerBgStart = surface,
+            headerBgEnd = container,
+            headerWavePurple = accent.copy(alpha = 0.45f),
+            headerWaveTeal = lerp(container, accent, 0.30f).copy(alpha = 0.45f),
+            headerGearWatermark = Color(0x28FFFFFF),
+            headerBadgeStart = lerp(container, preset.light.primary, 0.45f),
+            headerBadgeEnd = container,
+            headerTitle = palette.primaryText,
+            headerSubtitle = palette.secondaryText,
+            cardBg = surface,
+            cardExpandedBg = lerp(surface, container, 0.25f),
+            cardBorderStart = borderSoft,
+            cardBorderEnd = palette.outlineVariant,
+            cardBottomWave = container,
+            iconContainerStart = container,
+            iconContainerEnd = lerp(container, surface, 0.45f),
+            iconContainerBorder = borderSoft,
+            iconTint = accent,
+            titleText = palette.primaryText,
+            subtitleText = palette.secondaryText,
+            chevronTint = palette.secondaryText,
+            dividerColor = palette.outlineVariant,
+            subSectionIconTint = palette.secondaryText,
+            themeBtnBg = bg,
+            themeBtnBorder = palette.outline,
+            themeBtnText = palette.primaryText,
+            themeSelectedBgStart = container,
+            themeSelectedBgEnd = lerp(container, surface, 0.35f),
+            themeSelectedBorder = accent,
+            themeSelectedContent = palette.primaryText,
+            langSelectedBgStart = container,
+            langSelectedBgEnd = lerp(container, surface, 0.40f),
+            langSelectedBorder = accent.copy(alpha = 0.70f),
+            langSelectedText = palette.primaryText,
+            langCheckTint = accent,
+            currencySelectedBgStart = container,
+            currencySelectedBgEnd = lerp(container, surface, 0.40f),
+            currencySelectedBorder = accent.copy(alpha = 0.70f),
+            currencySelectedText = palette.primaryText,
+            radioSelectedColor = accent,
+            radioUnselectedColor = palette.secondaryText,
+            innerPanelBg = lerp(bg, surface, 0.65f),
+            innerPanelBorder = palette.outlineVariant
+        )
+    }
+}

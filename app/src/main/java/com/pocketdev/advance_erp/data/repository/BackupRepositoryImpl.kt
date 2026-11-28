@@ -122,7 +122,8 @@ class BackupRepositoryImpl @Inject constructor(
                 companyLogoRelativePath = resolvedLogoRelativePath,
                 fridayAutoBackupEnabled = runCatching { preferencesRepository.isFridayAutoBackupEnabled.firstOrNull() }
                     .getOrNull(),
-                legacyMode = false
+                legacyMode = false,
+                themePresetId = runCatching { preferencesRepository.selectedThemePreset.firstOrNull()?.id }.getOrNull()
             )
             val preferencesJsonText = BackupArchiveContract.encodePreferencesJson(portablePrefs)
 
