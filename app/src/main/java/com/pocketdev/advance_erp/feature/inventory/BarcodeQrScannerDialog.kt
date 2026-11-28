@@ -2,6 +2,7 @@ package com.pocketdev.advance_erp.feature.inventory
 
 import com.pocketdev.advance_erp.core.designsystem.StatusError
 import com.pocketdev.advance_erp.core.designsystem.ERPDivider
+import com.pocketdev.advance_erp.core.theme.ErpTheme
 import androidx.compose.runtime.saveable.rememberSaveable
 import android.Manifest
 import android.annotation.SuppressLint
@@ -422,7 +423,8 @@ fun BarcodeQrScannerDialog(
                             .background(Color.Black.copy(alpha = 0.35f)),
                         contentAlignment = Alignment.Center
                     ) {
-                        val cornerColor = if (isSuccessHighlight) StatusSuccess else Color(0xFF299DB2)
+                        val accentReticleColor = ErpTheme.palette.accent
+                        val cornerColor = if (isSuccessHighlight) StatusSuccess else accentReticleColor
                         val laserColor = if (isSuccessHighlight) StatusSuccess else StatusError
                         Canvas(modifier = Modifier.fillMaxSize()) {
                             val w = size.width

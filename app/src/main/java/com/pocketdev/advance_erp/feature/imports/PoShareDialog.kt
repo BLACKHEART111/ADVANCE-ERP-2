@@ -93,6 +93,7 @@ import com.pocketdev.advance_erp.core.designsystem.StatusSuccess
 import com.pocketdev.advance_erp.core.designsystem.StatusSuccessContainer
 import com.pocketdev.advance_erp.core.designsystem.StatusWarning
 import com.pocketdev.advance_erp.core.designsystem.StatusWarningContainer
+import com.pocketdev.advance_erp.core.theme.ErpTheme
 import com.pocketdev.advance_erp.core.designsystem.TextMuted
 import com.pocketdev.advance_erp.core.designsystem.TextPrimary
 import com.pocketdev.advance_erp.core.designsystem.TextSecondary
@@ -404,10 +405,10 @@ fun PoShareDialog(
                     Surface(
                         shape = RoundedCornerShape(10.dp),
                         color = if (selectedPerspective == PoExportPerspective.FREIGHT_FORWARDER_PACKING_LIST)
-                            Color(0xFF0D9488).copy(alpha = 0.12f) else ERPSurfaceVariant,
+                            MaterialTheme.colorScheme.tertiary.copy(alpha = 0.12f) else ERPSurfaceVariant,
                         border = BorderStroke(
                             1.5.dp,
-                            if (selectedPerspective == PoExportPerspective.FREIGHT_FORWARDER_PACKING_LIST) Color(0xFF0D9488) else ERPDivider
+                            if (selectedPerspective == PoExportPerspective.FREIGHT_FORWARDER_PACKING_LIST) MaterialTheme.colorScheme.tertiary else ERPDivider
                         ),
                         modifier = Modifier
                             .weight(1.05f)
@@ -419,7 +420,7 @@ fun PoShareDialog(
                             Text(
                                 text = "🚢 " + if (isBangla) "ফরওয়ার্ডার" else "Forwarder",
                                 fontWeight = FontWeight.Bold,
-                                color = if (selectedPerspective == PoExportPerspective.FREIGHT_FORWARDER_PACKING_LIST) Color(0xFF0D9488) else TextPrimary,
+                                color = if (selectedPerspective == PoExportPerspective.FREIGHT_FORWARDER_PACKING_LIST) MaterialTheme.colorScheme.tertiary else TextPrimary,
                                 fontSize = 11.sp,
                                 maxLines = 1
                             )
@@ -470,10 +471,13 @@ fun PoShareDialog(
                 // Perspective Info Box
                 if (selectedPerspective != PoExportPerspective.COMPANY_INTERNAL_COPY) {
                     val isForwarder = selectedPerspective == PoExportPerspective.FREIGHT_FORWARDER_PACKING_LIST
+                    val semantic = ErpTheme.semantic
+                    val infoPair = if (isForwarder) semantic.advanceCredit else semantic.fullyPaid
                     Card(
                         colors = CardDefaults.cardColors(
-                            containerColor = if (isForwarder) Color(0xFFCCFBF1) else StatusSuccessContainer
+                            containerColor = infoPair.background
                         ),
+                        border = BorderStroke(1.dp, infoPair.border),
                         shape = RoundedCornerShape(10.dp)
                     ) {
                         Column(modifier = Modifier.padding(10.dp)) {
@@ -481,7 +485,7 @@ fun PoShareDialog(
                                 Icon(
                                     Icons.Outlined.Lock,
                                     contentDescription = null,
-                                    tint = if (isForwarder) Color(0xFF0F766E) else StatusSuccess,
+                                    tint = infoPair.foreground,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
@@ -495,7 +499,7 @@ fun PoShareDialog(
                                         else -> "Overseas Supplier Copy (Unified PDF & 4-Sheet Excel)"
                                     },
                                     fontWeight = FontWeight.Bold,
-                                    color = if (isForwarder) Color(0xFF0F766E) else StatusSuccess,
+                                    color = infoPair.foreground,
                                     fontSize = 11.5.sp
                                 )
                             }
@@ -905,7 +909,10 @@ fun PoShareDialog(
                             }
                             onOpenSmartWhatsApp(CommunicationRequest(mod, order.id))
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF128C7E)),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        ),
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier.fillMaxWidth().testTag("po_smart_whatsapp_btn")
                     ) {
@@ -942,7 +949,10 @@ fun PoShareDialog(
                                 }
                             }
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = SecondaryTeal),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = SecondaryTeal,
+                            contentColor = MaterialTheme.colorScheme.onSecondary
+                        ),
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier.fillMaxWidth().testTag("po_ctn_labels_btn")
                     ) {
@@ -1049,7 +1059,7 @@ private fun InAppPdfPreviewDialog(
                 HorizontalDivider(color = ERPDivider)
 
                 LazyColumn(
-                    modifier = Modifier.weight(1f).fillMaxWidth().background(Color(0xFFE2E8F0)),
+                    modifier = Modifier.weight(1f).fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant),
                     contentPadding = PaddingValues(12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {

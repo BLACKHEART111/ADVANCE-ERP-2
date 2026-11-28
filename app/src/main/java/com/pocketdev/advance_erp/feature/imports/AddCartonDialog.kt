@@ -65,6 +65,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -72,12 +73,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.pocketdev.advance_erp.core.designsystem.DeepNavy
 import com.pocketdev.advance_erp.core.designsystem.ERPBackground
 import com.pocketdev.advance_erp.core.designsystem.ERPDivider
 import com.pocketdev.advance_erp.core.designsystem.PrimaryPurple
 import com.pocketdev.advance_erp.core.designsystem.SecondaryTeal
-import com.pocketdev.advance_erp.core.designsystem.SecondaryTealLight
+import com.pocketdev.advance_erp.core.theme.ErpTheme
 import com.pocketdev.advance_erp.core.designsystem.StatusError
 import com.pocketdev.advance_erp.core.designsystem.TextPrimary
 import com.pocketdev.advance_erp.core.designsystem.TextSecondary
@@ -281,33 +281,34 @@ fun AddCartonDialog(
                     .background(ERPBackground)
             ) {
                 // Header
+                val headerPalette = ErpTheme.palette
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(DeepNavy)
+                        .background(Brush.horizontalGradient(headerPalette.brandGradientColors))
                         .padding(horizontal = 20.dp, vertical = 14.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Outlined.ViewInAr, contentDescription = null, tint = SecondaryTealLight, modifier = Modifier.size(22.dp))
+                            Icon(Icons.Outlined.ViewInAr, contentDescription = null, tint = headerPalette.onBrandGradient, modifier = Modifier.size(22.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = if (isBangla) "কার্টন ও প্যাকিং যুক্ত করুন" else "Add Carton & Packing",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White
+                                color = headerPalette.onBrandGradient
                             )
                         }
                         Text(
                             text = if (isBangla) "একক পণ্য অথবা মিশ্র কার্টন (স্বয়ংক্রিয় ওজন বণ্টন)" else "Single or Mixed Product Carton (Auto-allocated Weight)",
                             style = MaterialTheme.typography.bodySmall,
-                            color = Color.White.copy(alpha = 0.7f)
+                            color = headerPalette.onBrandGradientMuted
                         )
                     }
                     IconButton(onClick = requestClose, enabled = !isSaving) {
-                        Icon(Icons.Outlined.Close, contentDescription = "Close", tint = Color.White)
+                        Icon(Icons.Outlined.Close, contentDescription = "Close", tint = headerPalette.onBrandGradient)
                     }
                 }
 

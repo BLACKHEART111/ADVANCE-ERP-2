@@ -86,6 +86,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -95,7 +96,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.pocketdev.advance_erp.core.designsystem.DeepNavy
 import com.pocketdev.advance_erp.core.designsystem.ERPBackground
 import com.pocketdev.advance_erp.core.designsystem.ERPCard
 import com.pocketdev.advance_erp.core.designsystem.ERPDivider
@@ -107,6 +107,8 @@ import com.pocketdev.advance_erp.core.designsystem.StatusWarning
 import com.pocketdev.advance_erp.core.designsystem.TextMuted
 import com.pocketdev.advance_erp.core.designsystem.TextPrimary
 import com.pocketdev.advance_erp.core.designsystem.TextSecondary
+import com.pocketdev.advance_erp.core.theme.ErpTheme
+import com.pocketdev.advance_erp.core.theme.FinancialSemanticStatus
 import com.pocketdev.advance_erp.core.model.AppLanguage
 import com.pocketdev.advance_erp.core.model.CurrencyCode
 import com.pocketdev.advance_erp.core.util.Formatters
@@ -388,12 +390,45 @@ fun PurchaseOrderDetailDialog(
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     item {
-                        Surface(shape=RoundedCornerShape(19.dp),color=Color.Transparent) {
-                            Column(Modifier.fillMaxWidth().background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(0xFF9D28BD),Color(0xFF4B1974),Color(0xFF008F95)))).padding(14.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                        val heroPalette = ErpTheme.palette
+                        val heroSemantic = ErpTheme.semantic
+                        val heroStatus = when (order.status) {
+                            "DRAFT" -> FinancialSemanticStatus.OUTSTANDING
+                            "CANCELLED" -> FinancialSemanticStatus.CANCELLED
+                            "PARTIALLY_PAID" -> FinancialSemanticStatus.PARTIALLY_PAID
+                            "CONFIRMED" -> FinancialSemanticStatus.ADVANCE_CREDIT
+                            else -> FinancialSemanticStatus.FULLY_PAID
+                        }
+                        val statusPair = heroSemantic.pairFor(heroStatus)
+                        Surface(shape=RoundedCornerShape(ErpTheme.design.heroCardRadius),color=Color.Transparent) {
+                            Column(Modifier.fillMaxWidth().background(Brush.linearGradient(heroPalette.brandGradientColors)).padding(14.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                                 Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                                    Surface(shape=RoundedCornerShape(12.dp),color=Color.White.copy(alpha=.15f)) {Icon(Icons.Outlined.ViewInAr,null,Modifier.padding(9.dp).size(28.dp),tint=Color.White)}
-                                    Column(Modifier.weight(1f)) {Text(order.poNumber,color=Color.White,fontWeight=FontWeight.Bold,style=MaterialTheme.typography.titleMedium);Text(supplier?.companyName.orEmpty(),color=Color.White,style=MaterialTheme.typography.bodySmall)}
-                                    Surface(shape=RoundedCornerShape(20.dp),color=when(order.status){"DRAFT"->Color(0xFF9B6A18);"CANCELLED"->Color(0xFFB74444);"PARTIALLY_PAID"->Color(0xFF8742AA);else->Color(0xFF2C9B61)}) { Text(com.pocketdev.advance_erp.data.entity.PurchaseOrderStatus.entries.find {it.name==order.status}?.let {if(isBangla)it.labelBn else it.labelEn} ?: order.status,Modifier.padding(horizontal=9.dp,vertical=4.dp),color=Color.White,style=MaterialTheme.typography.labelSmall) }
+                                    Surface(shape=RoundedCornerShape(12.dp),color=heroPalette.onBrandGradient.copy(alpha=.15f)) {Icon(Icons.Outlined.ViewInAr,null,Modifier.padding(9.dp).size(28.dp),tint=heroPalette.onBrandGradient)}
+                                    Column(Modifier.weight(1f)) {Text(order.poNumber,color=heroPalette.onBrandGradient,fontWeight=FontWeight.Bold,style=MaterialTheme.typography.titleMedium);Text(supplier?.companyName.orEmpty(),color=heroPalette.onBrandGradientMuted,style=MaterialTheme.typography.bodySmall)}
+                                    Surface(
+                                        shape = RoundedCornerShape(20.dp),
+                                        color = statusPair.background,
+                                        border = BorderStroke(1.dp, statusPair.border)
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = heroSemantic.iconFor(heroStatus),
+                                                contentDescription = null,
+                                                tint = statusPair.foreground,
+                                                modifier = Modifier.size(12.dp)
+                                            )
+                                            Text(
+                                                text = com.pocketdev.advance_erp.data.entity.PurchaseOrderStatus.entries.find { it.name == order.status }?.let { if (isBangla) it.labelBn else it.labelEn } ?: order.status,
+                                                color = statusPair.foreground,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.SemiBold
+                                            )
+                                        }
+                                    }
                                 }
                                 Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                                     PoHeroMetadata(if(isBangla) "PO তারিখ" else "PO date",Formatters.formatDate(order.orderDate,language),Icons.Outlined.CalendarMonth,Modifier.weight(1f))

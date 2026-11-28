@@ -88,6 +88,7 @@ import androidx.compose.ui.unit.sp
 import com.pocketdev.advance_erp.R
 import com.pocketdev.advance_erp.core.designsystem.DashboardColorTokens
 import com.pocketdev.advance_erp.core.designsystem.ERPCalendar
+import com.pocketdev.advance_erp.core.theme.ErpTheme
 import com.pocketdev.advance_erp.core.model.AppLanguage
 import com.pocketdev.advance_erp.core.util.Formatters
 import com.pocketdev.advance_erp.domain.repository.DashboardTransaction
@@ -1196,12 +1197,13 @@ private fun SectionCollapsePill(
     expandedHint: String?
 ) {
     val pillText = if (expanded) expandedHint else collapsedHint
+    val palette = ErpTheme.palette
     Surface(
         shape = RoundedCornerShape(50),
-        color = if (tokens.isDark) Color(0xFF1D203D) else Color(0xFFF0E8F9),
+        color = palette.container.copy(alpha = if (tokens.isDark) 0.72f else 0.85f),
         border = BorderStroke(
             width = 1.dp,
-            color = if (tokens.isDark) Color(0xFF3E4575) else Color(0xFFE0D1F2)
+            color = palette.outline
         )
     ) {
         Row(
@@ -1275,7 +1277,7 @@ fun PremiumDashboardStatCard(
     onClick: (() -> Unit)? = null,
     trailingIcon: ImageVector? = null
 ) {
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(ErpTheme.design.cardCornerRadius)
     val borderBrush = if (tokens.isDark) {
         Brush.horizontalGradient(listOf(tokens.cardBorderStart, accentColor.copy(alpha = 0.72f)))
     } else {
@@ -1362,7 +1364,7 @@ fun PremiumDashboardStatCard(
                     Icon(
                         imageVector = icon,
                         contentDescription = null,
-                        tint = if (tokens.isDark) Color.White else accentColor,
+                        tint = accentColor,
                         modifier = Modifier.size(18.dp)
                     )
                 }
@@ -1449,8 +1451,8 @@ fun ExpandMoreMetricsButton(
 
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(14.dp),
-        color = if (tokens.isDark) Color(0xFF1A1C38) else Color(0xFFF4ECFB),
+        shape = RoundedCornerShape(ErpTheme.design.buttonCornerRadius),
+        color = ErpTheme.palette.surfaceVariant,
         border = BorderStroke(
             width = 1.dp,
             brush = Brush.horizontalGradient(
@@ -1459,6 +1461,7 @@ fun ExpandMoreMetricsButton(
         ),
         modifier = modifier
             .fillMaxWidth()
+            .heightIn(min = ErpTheme.design.minTouchTarget)
             .testTag("dashboard_daily_extra_toggle")
     ) {
         Row(
@@ -1531,7 +1534,7 @@ fun StockAndTransactionStatsBar(
         ) {
             StockStatColumn(
                 icon = Icons.Outlined.Inventory2,
-                iconTint = if (tokens.isDark) Color(0xFFD8D3EA) else tokens.sectionSubtitleText,
+                iconTint = ErpTheme.palette.secondaryText,
                 label = if (isBangla) "স্টক ইন" else "Stock In",
                 value = "+$stockInUnits units",
                 valueColor = tokens.accentGreen,
@@ -1546,7 +1549,7 @@ fun StockAndTransactionStatsBar(
             )
             StockStatColumn(
                 icon = Icons.Outlined.ArrowUpward,
-                iconTint = if (tokens.isDark) Color(0xFFD8D3EA) else tokens.sectionSubtitleText,
+                iconTint = ErpTheme.palette.secondaryText,
                 label = if (isBangla) "স্টক আউট" else "Stock Out",
                 value = "-$stockOutUnits units",
                 valueColor = tokens.accentRed,
@@ -1561,7 +1564,7 @@ fun StockAndTransactionStatsBar(
             )
             StockStatColumn(
                 icon = Icons.Outlined.EventAvailable,
-                iconTint = if (tokens.isDark) Color(0xFFD8D3EA) else tokens.sectionSubtitleText,
+                iconTint = ErpTheme.palette.secondaryText,
                 label = if (isBangla) "লেনদেন সংখ্যা" else "Transactions",
                 value = "$transactionCount events",
                 valueColor = tokens.cardValueText,
@@ -1949,8 +1952,8 @@ fun DashboardTransactionsCard(
                 Spacer(modifier = Modifier.height(8.dp))
                 Surface(
                     onClick = onToggleShowAll,
-                    shape = RoundedCornerShape(12.dp),
-                    color = if (tokens.isDark) Color(0xFF1A1C38) else Color(0xFFF4ECFB),
+                    shape = RoundedCornerShape(ErpTheme.design.buttonCornerRadius),
+                    color = ErpTheme.palette.surfaceVariant,
                     border = BorderStroke(
                         width = 1.dp,
                         brush = Brush.horizontalGradient(
@@ -1959,7 +1962,7 @@ fun DashboardTransactionsCard(
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 44.dp)
+                        .heightIn(min = ErpTheme.design.minTouchTarget)
                         .testTag("dashboard_transactions_show_more_toggle")
                 ) {
                     Row(

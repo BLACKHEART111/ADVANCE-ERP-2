@@ -63,7 +63,6 @@ import androidx.compose.ui.window.DialogProperties
 import com.pocketdev.advance_erp.core.ai.StockForecastItem
 import com.pocketdev.advance_erp.core.ai.StockForecastSummary
 import com.pocketdev.advance_erp.core.ai.StockVelocityLevel
-import com.pocketdev.advance_erp.core.designsystem.DeepNavy
 import com.pocketdev.advance_erp.core.designsystem.ERPBackground
 import com.pocketdev.advance_erp.core.designsystem.PrimaryPurple
 import com.pocketdev.advance_erp.core.designsystem.SecondaryTeal
@@ -162,7 +161,7 @@ fun StockForecastDialog(
                     }
                 }
 
-                HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = DeepNavy.copy(alpha = 0.1f))
+                HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = MaterialTheme.colorScheme.outlineVariant)
 
                 // 3 Top KPI Cards
                 Row(
@@ -234,7 +233,7 @@ fun StockForecastDialog(
                         selected = selectedTab == ForecastTab.ALL,
                         onClick = { selectedTab = ForecastTab.ALL },
                         label = { Text(if (isBangla) "সকল (${summary.items.size})" else "All (${summary.items.size})", fontSize = 11.sp) },
-                        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = DeepNavy.copy(alpha = 0.15f))
+                        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primaryContainer)
                     )
                     FilterChip(
                         selected = selectedTab == ForecastTab.URGENT,
@@ -322,7 +321,7 @@ private fun ForecastItemCard(
         item.isUrgentReorder -> StatusError
         item.isDeadStock -> SecondaryTeal
         item.velocityLevel == StockVelocityLevel.HIGH_VELOCITY -> StatusSuccess
-        else -> DeepNavy.copy(alpha = 0.1f)
+        else -> MaterialTheme.colorScheme.outlineVariant
     }
 
     Surface(

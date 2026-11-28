@@ -87,7 +87,6 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.pocketdev.advance_erp.R
 import com.pocketdev.advance_erp.core.model.CurrencyCode
-import com.pocketdev.advance_erp.core.designsystem.DeepNavy
 import com.pocketdev.advance_erp.core.designsystem.ERPActionButton
 import com.pocketdev.advance_erp.core.designsystem.ERPBackground
 import com.pocketdev.advance_erp.core.designsystem.ERPButtonVariant
@@ -103,6 +102,9 @@ import com.pocketdev.advance_erp.core.designsystem.TextPrimary
 import com.pocketdev.advance_erp.core.designsystem.TextSecondary
 import com.pocketdev.advance_erp.core.designsystem.rememberImageModel
 import com.pocketdev.advance_erp.core.model.AppLanguage
+import com.pocketdev.advance_erp.core.theme.DarkSemanticColors
+import com.pocketdev.advance_erp.core.theme.ErpTheme
+import com.pocketdev.advance_erp.core.theme.FinancialSemanticStatus
 import com.pocketdev.advance_erp.core.util.Formatters
 import com.pocketdev.advance_erp.data.dao.ProductWithDetails
 import com.pocketdev.advance_erp.data.dao.StockItemOverview
@@ -159,7 +161,7 @@ fun InventoryScreen(
                 containerColor = PrimaryPurple,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 shape = CircleShape,
-                modifier = Modifier.size(52.dp)
+                modifier = Modifier.size(ErpTheme.design.fabSize)
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Add,
@@ -979,19 +981,19 @@ private fun CompactInventorySummary(
     onToggleExpand: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val palette = ErpTheme.palette
+    val design = ErpTheme.design
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(design.cardCornerRadius),
         color = Color.Transparent,
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f)),
+        border = BorderStroke(1.dp, palette.onBrandGradient.copy(alpha = 0.16f)),
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
-                    Brush.horizontalGradient(
-                        listOf(Color(0xFF7B1FA2), Color(0xFF4A148C), Color(0xFF00796B))
-                    )
+                    Brush.horizontalGradient(palette.brandGradientColors)
                 )
                 .padding(horizontal = 12.dp, vertical = 10.dp)
         ) {
@@ -1008,13 +1010,13 @@ private fun CompactInventorySummary(
                     Text(
                         text = stringResource(R.string.stock_physical_short),
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color.White.copy(alpha = 0.80f)
+                        color = palette.onBrandGradientMuted
                     )
                     Text(
                         text = Formatters.formatNumber(state.totalInventoryQuantity.toLong(), state.language),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        color = palette.onBrandGradient
                     )
                 }
 
@@ -1023,13 +1025,13 @@ private fun CompactInventorySummary(
                     Text(
                         text = stringResource(R.string.stock_sellable_short),
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color.White.copy(alpha = 0.80f)
+                        color = palette.onBrandGradientMuted
                     )
                     Text(
                         text = Formatters.formatNumber(state.totalSellableStock.toLong(), state.language),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF69F0AE)
+                        color = DarkSemanticColors.fullyPaid.foreground
                     )
                 }
 
@@ -1038,13 +1040,13 @@ private fun CompactInventorySummary(
                     Text(
                         text = stringResource(R.string.stock_damaged_short),
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color.White.copy(alpha = 0.80f)
+                        color = palette.onBrandGradientMuted
                     )
                     Text(
                         text = Formatters.formatNumber(state.totalDamagedStock.toLong(), state.language),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Bold,
-                        color = if (state.totalDamagedStock > 0) Color(0xFFFF8A80) else Color.White.copy(alpha = 0.78f)
+                        color = if (state.totalDamagedStock > 0) DarkSemanticColors.overdue.foreground else palette.onBrandGradientMuted
                     )
                 }
 
@@ -1054,7 +1056,7 @@ private fun CompactInventorySummary(
                         Text(
                             text = stringResource(R.string.stock_valuation_short),
                             style = MaterialTheme.typography.labelSmall,
-                            color = Color.White.copy(alpha = 0.80f)
+                            color = palette.onBrandGradientMuted
                         )
                         Text(
                             text = Formatters.formatMoney(
@@ -1064,7 +1066,7 @@ private fun CompactInventorySummary(
                             ),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF80DEEA)
+                            color = palette.preset.dark.accent
                         )
                     }
                 }
@@ -1077,7 +1079,7 @@ private fun CompactInventorySummary(
                     Icon(
                         imageVector = if (isExpanded) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
                         contentDescription = if (isExpanded) "Collapse summary" else "Expand summary",
-                        tint = Color.White,
+                        tint = palette.onBrandGradient,
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -1087,7 +1089,7 @@ private fun CompactInventorySummary(
             AnimatedVisibility(visible = isExpanded) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Spacer(modifier = Modifier.height(6.dp))
-                    HorizontalDivider(color = Color.White.copy(alpha = 0.22f))
+                    HorizontalDivider(color = palette.onBrandGradient.copy(alpha = 0.22f))
                     Spacer(modifier = Modifier.height(6.dp))
 
                     Row(
@@ -1100,13 +1102,13 @@ private fun CompactInventorySummary(
                             Text(
                                 text = if (state.language == AppLanguage.BANGLA) "সংরক্ষিত মজুদ:" else "Reserved Stock:",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = Color.White.copy(alpha = 0.80f)
+                                color = palette.onBrandGradientMuted
                             )
                             Text(
                                 text = Formatters.formatNumber(reservedStock.toLong(), state.language),
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.SemiBold,
-                                color = Color.White
+                                color = palette.onBrandGradient
                             )
                         }
 
@@ -1114,13 +1116,13 @@ private fun CompactInventorySummary(
                             Text(
                                 text = if (state.language == AppLanguage.BANGLA) "স্বল্প মজুদ সতর্কতা:" else "Low Stock Alerts:",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = Color.White.copy(alpha = 0.80f)
+                                color = palette.onBrandGradientMuted
                             )
                             Text(
                                 text = "${state.lowStockItems.size} ${if (state.language == AppLanguage.BANGLA) "আইটেম" else "items"}",
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.SemiBold,
-                                color = if (state.lowStockItems.isNotEmpty()) Color(0xFFFFCC80) else Color.White.copy(alpha = 0.85f)
+                                color = if (state.lowStockItems.isNotEmpty()) DarkSemanticColors.lowStock.foreground else palette.onBrandGradientMuted
                             )
                         }
 
@@ -1129,13 +1131,13 @@ private fun CompactInventorySummary(
                             Text(
                                 text = if (state.language == AppLanguage.BANGLA) "ওয়্যারহাউস:" else "Warehouse Scope:",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = Color.White.copy(alpha = 0.80f)
+                                color = palette.onBrandGradientMuted
                             )
                             Text(
                                 text = selectedWh?.name ?: stringResource(R.string.all_warehouses),
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.SemiBold,
-                                color = Color(0xFF80DEEA)
+                                color = palette.preset.dark.accent
                             )
                         }
                     }
@@ -1160,11 +1162,13 @@ private fun CompactStockProductCard(
 ) {
     val costVisibility = rememberBiometricCostVisibility(listOf(item.productId, item.minCostMinor, item.maxCostMinor), canViewCost, language == AppLanguage.BANGLA)
     val costVisible = costVisibility.isVisible
-    val stockColor = when {
-        item.totalQuantity == 0 -> StatusError
-        item.isLowStock -> StatusWarning // Amber
-        else -> StatusSuccess
+    val semantic = ErpTheme.semantic
+    val stockStatus = when {
+        item.totalQuantity == 0 -> FinancialSemanticStatus.OVERDUE
+        item.isLowStock -> FinancialSemanticStatus.LOW_STOCK
+        else -> FinancialSemanticStatus.FULLY_PAID
     }
+    val stockPair = semantic.pairFor(stockStatus)
 
     val statusText = when {
         item.totalQuantity == 0 -> if (language == AppLanguage.BANGLA) "স্টক শেষ" else "OUT OF STOCK"
@@ -1276,18 +1280,29 @@ private fun CompactStockProductCard(
                     horizontalAlignment = Alignment.End,
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(stockColor.copy(alpha = 0.12f))
-                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = stockPair.background,
+                        border = BorderStroke(0.8.dp, stockPair.border)
                     ) {
-                        Text(
-                            text = statusText,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = stockColor,
-                            fontWeight = FontWeight.Bold
-                        )
+                        Row(
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            Icon(
+                                imageVector = semantic.iconFor(stockStatus),
+                                contentDescription = null,
+                                tint = stockPair.foreground,
+                                modifier = Modifier.size(12.dp)
+                            )
+                            Text(
+                                text = statusText,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = stockPair.foreground,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                     }
                     Icon(
                         imageVector = Icons.Outlined.ChevronRight,
@@ -1314,7 +1329,7 @@ private fun CompactStockProductCard(
                 CompactMetricPill(
                     label = stringResource(R.string.in_stock),
                     value = "${Formatters.formatNumber(item.totalQuantity.toLong(), language)} ${item.unit}",
-                    valueColor = stockColor,
+                    valueColor = stockPair.foreground,
                     modifier = Modifier.weight(1f),
                     horizontalAlignment = Alignment.Start
                 )

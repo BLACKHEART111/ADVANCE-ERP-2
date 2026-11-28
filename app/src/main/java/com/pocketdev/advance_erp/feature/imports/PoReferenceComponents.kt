@@ -15,7 +15,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.*
-import com.pocketdev.advance_erp.core.designsystem.LocalIsDarkTheme
+import com.pocketdev.advance_erp.core.theme.ErpTheme
+import com.pocketdev.advance_erp.core.theme.FinancialSemanticStatus
 import java.math.BigDecimal
 import java.math.RoundingMode
 
@@ -153,24 +154,9 @@ internal fun allocateAmountBdtAcrossCategoriesByWeight(
     return allocateMinorProportionally(totalAmountMinor, basis).map { BigDecimal.valueOf(it, 2) }
 }
 
-/** Scoped PO palette: the global theme preference still determines light/dark. */
+/** Inherits the global centralized [AdvanceErpTheme] tokens directly. */
 @Composable internal fun PoReferenceTheme(content: @Composable () -> Unit) {
-    val dark = LocalIsDarkTheme.current
-    val base = MaterialTheme.colorScheme
-    MaterialTheme(colorScheme = base.copy(
-        primary = if (dark) Color(0xFFD786EF) else Color(0xFF862891),
-        onPrimary = if (dark) Color(0xFF24112F) else Color.White,
-        secondary = if (dark) Color(0xFF64D8D6) else Color(0xFF087D88),
-        background = if (dark) Color(0xFF0D1425) else Color(0xFFF8F6FC),
-        surface = if (dark) Color(0xFF17243A) else Color.White,
-        surfaceVariant = if (dark) Color(0xFF202D43) else Color(0xFFF3EDF8),
-        onSurface = if (dark) Color(0xFFF5F1FA) else Color(0xFF211B2B),
-        onSurfaceVariant = if (dark) Color(0xFFBDC4D7) else Color(0xFF746D7D),
-        secondaryContainer = if(dark) Color(0xFF71308D) else Color(0xFF862891),
-        onSecondaryContainer = Color.White,
-        outline = if(dark) Color(0xFF52617A) else Color(0xFFE0D6E9),
-        outlineVariant = if (dark) Color(0xFF384961) else Color(0xFFE8DFEF)
-    ), content = content)
+    content()
 }
 
 @Composable internal fun PoTopBar(title: String, subtitle: String? = null, onBack: () -> Unit, actions: @Composable RowScope.() -> Unit = {}) {
@@ -225,15 +211,19 @@ internal fun allocateAmountBdtAcrossCategoriesByWeight(
     categoryBreakdowns:List<PoCategoryLandedBreakdown> = emptyList(),
     productBreakdowns:List<PoProductLandedBreakdown> = emptyList()
 ) {
-    val dark=LocalIsDarkTheme.current
-    Surface(shape=RoundedCornerShape(14.dp),color=if(dark) Color(0xFF343329) else Color(0xFFFFF4D8)) {
+    val highlightPair = ErpTheme.semantic.outstanding
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = highlightPair.background,
+        border = BorderStroke(1.dp, highlightPair.border)
+    ) {
         Column(Modifier.fillMaxWidth().padding(13.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                Icon(Icons.Outlined.Layers,null,Modifier.size(29.dp),tint=if(dark) Color(0xFFFFD27C) else Color(0xFF93600E))
-                Column(Modifier.weight(1f)) { Text(if(isBangla) "সর্বমোট ল্যান্ডিং কস্ট" else "Total landed cost",fontWeight=FontWeight.Bold,style=MaterialTheme.typography.labelLarge); Text(total,color=MaterialTheme.colorScheme.secondary,fontWeight=FontWeight.ExtraBold,style=MaterialTheme.typography.titleLarge) }
+                Icon(Icons.Outlined.Layers,null,Modifier.size(29.dp),tint=highlightPair.foreground)
+                Column(Modifier.weight(1f)) { Text(if(isBangla) "সর্বমোট ল্যান্ডিং কস্ট" else "Total landed cost",fontWeight=FontWeight.Bold,style=MaterialTheme.typography.labelLarge,color=MaterialTheme.colorScheme.onSurface); Text(total,color=highlightPair.foreground,fontWeight=FontWeight.ExtraBold,style=MaterialTheme.typography.titleLarge) }
             }
             if (productBreakdowns.isNotEmpty()) {
-                HorizontalDivider(color=MaterialTheme.colorScheme.secondary.copy(alpha=.15f))
+                HorizontalDivider(color=highlightPair.border)
                 Text(
                     text = if (isBangla) "পণ্য অনুযায়ী গড় প্রতি পিস ল্যান্ডিং কস্ট:" else "Product-wise average per unit landed cost:",
                     style = MaterialTheme.typography.labelMedium,
@@ -267,7 +257,7 @@ internal fun allocateAmountBdtAcrossCategoriesByWeight(
                         }
                         Text(
                             text = (if (isBangla) "গড় প্রতি পিস: " else "Avg: ") + "৳ ${prod.unitLandedBdt} / PCS",
-                            color = MaterialTheme.colorScheme.secondary,
+                            color = highlightPair.foreground,
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.ExtraBold
                         )
@@ -275,7 +265,7 @@ internal fun allocateAmountBdtAcrossCategoriesByWeight(
                 }
             }
             if (categoryBreakdowns.isNotEmpty() && (productBreakdowns.isEmpty() || categoryBreakdowns.size > 1)) {
-                HorizontalDivider(color=MaterialTheme.colorScheme.secondary.copy(alpha=.15f))
+                HorizontalDivider(color=highlightPair.border)
                 Text(
                     text = if (isBangla) "ক্যাটাগরি অনুযায়ী গড় প্রতি পিস ল্যান্ডিং কস্ট:" else "Category-wise average per unit landed cost:",
                     style = MaterialTheme.typography.labelMedium,
@@ -307,24 +297,28 @@ internal fun allocateAmountBdtAcrossCategoriesByWeight(
                         }
                         Text(
                             text = (if (isBangla) "গড় প্রতি পিস: " else "Avg: ") + "৳ ${cat.averagePerPcsBdt} / PCS",
-                            color = MaterialTheme.colorScheme.secondary,
+                            color = highlightPair.foreground,
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.ExtraBold
                         )
                     }
                 }
             }
-            unit?.let { HorizontalDivider(color=MaterialTheme.colorScheme.secondary.copy(alpha=.15f)); Text(it,color=MaterialTheme.colorScheme.secondary,style=MaterialTheme.typography.bodySmall,fontWeight=FontWeight.Bold) }
+            unit?.let { HorizontalDivider(color=highlightPair.border); Text(it,color=highlightPair.foreground,style=MaterialTheme.typography.bodySmall,fontWeight=FontWeight.Bold) }
         }
     }
 }
 
 @Composable internal fun PoListHeader(isBangla:Boolean,counts:List<Int>,onCreate:()->Unit,onPayment:()->Unit,onTools:(()->Unit)?=null) {
-    val dark=LocalIsDarkTheme.current
+    val palette = ErpTheme.palette
+    val semantic = ErpTheme.semantic
+    val design = ErpTheme.design
+    val waveStart = palette.primary.copy(alpha = .22f)
+    val waveEnd = palette.accent.copy(alpha = .48f)
     Box(Modifier.fillMaxWidth().heightIn(min=85.dp)) {
         Canvas(Modifier.matchParentSize()) {
             val wave=Path().apply {moveTo(0f,size.height*.85f);cubicTo(size.width*.4f,size.height*.35f,size.width*.58f,size.height*1.25f,size.width,size.height*.22f);lineTo(size.width,size.height*.62f);cubicTo(size.width*.55f,size.height*1.25f,size.width*.32f,size.height*.65f,0f,size.height);close()}
-            drawPath(wave,Brush.horizontalGradient(listOf(Color(0xFFCE76F1).copy(alpha=.25f),Color(0xFF13B9BD).copy(alpha=.6f))))
+            drawPath(wave,Brush.horizontalGradient(listOf(waveStart, waveEnd)))
         }
         Row(Modifier.padding(vertical=13.dp,horizontal=7.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
             Icon(Icons.Outlined.AccountBalanceWallet,null,Modifier.size(36.dp),tint=MaterialTheme.colorScheme.primary)
@@ -342,19 +336,34 @@ internal fun allocateAmountBdtAcrossCategoriesByWeight(
     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
         val labels=if(isBangla)listOf("মোট PO","চলমান","সম্পন্ন","বাতিল")else listOf("Total PO","Active","Complete","Cancelled")
         val icons=listOf(Icons.Outlined.Description,Icons.Outlined.HourglassEmpty,Icons.Outlined.CheckCircle,Icons.Outlined.Cancel)
+        val kpiTints = listOf(
+            MaterialTheme.colorScheme.primary,
+            semantic.outstanding.foreground,
+            semantic.fullyPaid.foreground,
+            semantic.overdue.foreground
+        )
         counts.forEachIndexed { i,count -> Surface(Modifier.weight(1f),shape=RoundedCornerShape(15.dp),color=MaterialTheme.colorScheme.surface,shadowElevation=1.dp,border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant)) {
             Column(Modifier.padding(horizontal=8.dp,vertical=10.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                Icon(icons[i],null,Modifier.size(25.dp),tint=listOf(MaterialTheme.colorScheme.primary,Color(0xFF9D6C1E),Color(0xFF25834F),Color(0xFFC74747))[i])
+                Icon(icons[i],null,Modifier.size(25.dp),tint=kpiTints[i])
                 Text(labels[i],style=MaterialTheme.typography.labelSmall);Text(count.toString(),style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
             }
         } }
     }
-    Button(onClick=onCreate,modifier=Modifier.fillMaxWidth().padding(top=9.dp),shape=RoundedCornerShape(12.dp)) { Icon(Icons.Outlined.Add,null,Modifier.size(19.dp));Spacer(Modifier.width(8.dp));Text(if(isBangla) "নতুন ক্রয়াদেশ (PO)" else "New purchase order (PO)") }
+    Button(onClick=onCreate,modifier=Modifier.fillMaxWidth().padding(top=9.dp).heightIn(min=design.minTouchTarget),shape=RoundedCornerShape(design.buttonCornerRadius)) { Icon(Icons.Outlined.Add,null,Modifier.size(19.dp));Spacer(Modifier.width(8.dp));Text(if(isBangla) "নতুন ক্রয়াদেশ (PO)" else "New purchase order (PO)") }
 
 }
 
 @Composable internal fun PoCompactOrderCard(order:com.pocketdev.advance_erp.data.entity.PurchaseOrder,supplierName:String,language:com.pocketdev.advance_erp.core.model.AppLanguage,onClick:()->Unit) {
     val bn=language==com.pocketdev.advance_erp.core.model.AppLanguage.BANGLA
+    val semantic = ErpTheme.semantic
+    val semanticStatus = when (order.status) {
+        "DRAFT" -> FinancialSemanticStatus.OUTSTANDING
+        "CANCELLED" -> FinancialSemanticStatus.CANCELLED
+        "PARTIALLY_PAID" -> FinancialSemanticStatus.PARTIALLY_PAID
+        "CONFIRMED" -> FinancialSemanticStatus.ADVANCE_CREDIT
+        else -> FinancialSemanticStatus.FULLY_PAID
+    }
+    val statusPair = semantic.pairFor(semanticStatus)
     Surface(onClick=onClick,shape=RoundedCornerShape(15.dp),color=MaterialTheme.colorScheme.surface,border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant),shadowElevation=1.dp) {
         Row(Modifier.fillMaxWidth().padding(horizontal=11.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
             Surface(shape=RoundedCornerShape(10.dp),color=MaterialTheme.colorScheme.primary.copy(alpha=.09f)) {Icon(Icons.Outlined.Inventory2,null,Modifier.padding(8.dp).size(23.dp),tint=MaterialTheme.colorScheme.primary)}
@@ -364,9 +373,30 @@ internal fun allocateAmountBdtAcrossCategoriesByWeight(
                 Text(com.pocketdev.advance_erp.core.util.Formatters.formatDate(order.orderDate,language),style=MaterialTheme.typography.labelSmall)
             }
             Column(horizontalAlignment=Alignment.End,verticalArrangement=Arrangement.spacedBy(7.dp)) {
-                val status=com.pocketdev.advance_erp.data.entity.PurchaseOrderStatus.entries.find {it.name==order.status}
-                val color=when(order.status){"DRAFT"->com.pocketdev.advance_erp.core.designsystem.StatusWarning;"CANCELLED"->com.pocketdev.advance_erp.core.designsystem.StatusError;"PARTIALLY_PAID"->MaterialTheme.colorScheme.primary;else->com.pocketdev.advance_erp.core.designsystem.StatusSuccess}
-                Surface(shape=RoundedCornerShape(20.dp),color=color.copy(alpha=.13f)) {Text(poCompactStatusLabel(order.status,bn),Modifier.padding(horizontal=7.dp,vertical=2.dp),style=MaterialTheme.typography.labelSmall,color=color)}
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = statusPair.background,
+                    border = BorderStroke(0.8.dp, statusPair.border)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        Icon(
+                            imageVector = semantic.iconFor(semanticStatus),
+                            contentDescription = null,
+                            tint = statusPair.foreground,
+                            modifier = Modifier.size(12.dp)
+                        )
+                        Text(
+                            text = poCompactStatusLabel(order.status, bn),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = statusPair.foreground,
+                            maxLines = 1
+                        )
+                    }
+                }
                 Text("${order.currency} ${com.pocketdev.advance_erp.core.util.Formatters.formatMinorUnit(order.totalAmountMinor)}",style=MaterialTheme.typography.labelLarge,fontWeight=FontWeight.Bold)
             }
             Icon(Icons.Outlined.ChevronRight,null,Modifier.size(17.dp))
@@ -381,9 +411,10 @@ internal fun allocateAmountBdtAcrossCategoriesByWeight(
 }
 
 @Composable internal fun PoHeroMetadata(label:String,value:String,icon:ImageVector,modifier:Modifier=Modifier) {
+    val palette = ErpTheme.palette
     Row(modifier,verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-        Surface(shape=RoundedCornerShape(9.dp),color=Color.White.copy(alpha=.13f)) {Icon(icon,null,Modifier.padding(6.dp).size(19.dp),tint=Color.White)}
-        Column(Modifier.weight(1f)) {Text(label,color=Color.White.copy(alpha=.8f),style=MaterialTheme.typography.labelSmall);Text(value,color=Color.White,style=MaterialTheme.typography.labelLarge,fontWeight=FontWeight.SemiBold)}
+        Surface(shape=RoundedCornerShape(9.dp),color=palette.onBrandGradient.copy(alpha=.13f)) {Icon(icon,null,Modifier.padding(6.dp).size(19.dp),tint=palette.onBrandGradient)}
+        Column(Modifier.weight(1f)) {Text(label,color=palette.onBrandGradientMuted,style=MaterialTheme.typography.labelSmall);Text(value,color=palette.onBrandGradient,style=MaterialTheme.typography.labelLarge,fontWeight=FontWeight.SemiBold)}
     }
 }
 

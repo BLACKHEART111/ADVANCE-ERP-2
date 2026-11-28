@@ -97,6 +97,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -112,9 +113,9 @@ import androidx.core.content.FileProvider
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.pocketdev.advance_erp.core.designsystem.FullScreenImageDialog
-import com.pocketdev.advance_erp.core.designsystem.LocalIsDarkTheme
 import com.pocketdev.advance_erp.core.designsystem.rememberImageModel
 import com.pocketdev.advance_erp.core.model.AppLanguage
+import com.pocketdev.advance_erp.core.theme.ErpTheme
 import com.pocketdev.advance_erp.data.entity.ProductCategory
 import com.pocketdev.advance_erp.data.entity.Warehouse
 import java.io.File
@@ -156,77 +157,48 @@ internal data class AddProductPalette(
 
 @Composable
 internal fun rememberAddProductPalette(): AddProductPalette {
-    val dark = LocalIsDarkTheme.current
-    return remember(dark) {
-        if (dark) {
-            AddProductPalette(
-                isDark = true,
-                pageBg = Color(0xFF0D1425),
-                cardSurface = Color(0xFF17243A),
-                inputSurface = Color(0xFF1B2A44),
-                primaryPurple = Color(0xFFD596F5),
-                primaryButtonFill = Color(0xFF832BA0),
-                primaryButtonDark = Color(0xFF641B7E),
-                premiumTeal = Color(0xFF4ADBD8),
-                tealButtonFill = Color(0xFF0A7D88),
-                lavenderTint = Color(0xFF211C3B),
-                lavenderBorder = Color(0xFF423269),
-                cyanTint = Color(0xFF122C39),
-                cyanBorder = Color(0xFF1E5466),
-                amberCardBg = Color(0xFF262018),
-                amberCardBorder = Color(0xFF524124),
-                amberAccent = Color(0xFFF5B041),
-                dashedBorder = Color(0xFF54437A),
-                dashedBg = Color(0xFF131D32),
-                fieldBorder = Color(0xFF2E3F5E),
-                textPrimary = Color(0xFFF5F2FA),
-                textSecondary = Color(0xFFAAB4CA),
-                textMuted = Color(0xFF7D8AA4),
-                footerBg = Color(0xFF121C30),
-                danger = Color(0xFFFCA5A5),
-                dangerContainer = Color(0xFF3E1E24),
-                requiredStar = Color(0xFFF87171),
-                headerGradientStart = Color(0xFF4A1864),
-                headerGradientMid = Color(0xFF332761),
-                headerGradientEnd = Color(0xFF0B5A68),
-                waveAccentStart = Color(0xFF9B4DCA),
-                waveAccentEnd = Color(0xFF24B5B9)
-            )
-        } else {
-            AddProductPalette(
-                isDark = false,
-                pageBg = Color(0xFFF8F6FC),
-                cardSurface = Color(0xFFFFFFFF),
-                inputSurface = Color(0xFFFFFFFF),
-                primaryPurple = Color(0xFF7D288C),
-                primaryButtonFill = Color(0xFF7D288C),
-                primaryButtonDark = Color(0xFF641D74),
-                premiumTeal = Color(0xFF087D88),
-                tealButtonFill = Color(0xFF087D88),
-                lavenderTint = Color(0xFFF3ECFA),
-                lavenderBorder = Color(0xFFE3D5F2),
-                cyanTint = Color(0xFFE7F6F8),
-                cyanBorder = Color(0xFFC4EAEF),
-                amberCardBg = Color(0xFFFFF5E5),
-                amberCardBorder = Color(0xFFF5DFBF),
-                amberAccent = Color(0xFFD97706),
-                dashedBorder = Color(0xFFCBB8DE),
-                dashedBg = Color(0xFFFCFAFF),
-                fieldBorder = Color(0xFFE6DFEE),
-                textPrimary = Color(0xFF211B2B),
-                textSecondary = Color(0xFF746D7D),
-                textMuted = Color(0xFF9890A3),
-                footerBg = Color(0xFFFFFFFF),
-                danger = Color(0xFFB3261E),
-                dangerContainer = Color(0xFFFCE4E1),
-                requiredStar = Color(0xFFDC2626),
-                headerGradientStart = Color(0xFF832792),
-                headerGradientMid = Color(0xFF5F308E),
-                headerGradientEnd = Color(0xFF0C838E),
-                waveAccentStart = Color(0xFFC98AE6),
-                waveAccentEnd = Color(0xFF5AD5D8)
-            )
-        }
+    val palette = ErpTheme.palette
+    val semantic = ErpTheme.semantic
+    val scheme = MaterialTheme.colorScheme
+    return remember(palette, semantic, scheme) {
+        val isDark = palette.isDark
+        AddProductPalette(
+            isDark = isDark,
+            pageBg = palette.background,
+            cardSurface = palette.cardSurface,
+            inputSurface = if (isDark) lerp(palette.surface, palette.container, 0.35f) else palette.cardSurface,
+            primaryPurple = palette.primary,
+            primaryButtonFill = if (isDark) palette.brandGradientEnd else palette.primary,
+            primaryButtonDark = if (isDark) palette.brandGradientStart else lerp(palette.primary, Color.Black, 0.18f),
+            premiumTeal = scheme.secondary,
+            tealButtonFill = if (isDark) {
+                lerp(palette.preset.dark.container, palette.preset.light.primary, 0.50f)
+            } else {
+                lerp(palette.preset.light.primary, palette.preset.light.accent, 0.35f)
+            },
+            lavenderTint = lerp(palette.cardSurface, palette.container, 0.55f),
+            lavenderBorder = lerp(palette.outline, palette.primary, 0.32f),
+            cyanTint = lerp(palette.cardSurface, palette.container, 0.42f),
+            cyanBorder = lerp(palette.outline, palette.accent, 0.35f),
+            amberCardBg = semantic.outstanding.background,
+            amberCardBorder = semantic.outstanding.border,
+            amberAccent = semantic.outstanding.foreground,
+            dashedBorder = lerp(palette.outline, palette.primary, 0.40f),
+            dashedBg = if (isDark) lerp(palette.background, palette.surface, 0.55f) else lerp(palette.cardSurface, palette.background, 0.55f),
+            fieldBorder = palette.outline,
+            textPrimary = palette.primaryText,
+            textSecondary = palette.secondaryText,
+            textMuted = palette.disabledText,
+            footerBg = palette.surface,
+            danger = semantic.overdue.foreground,
+            dangerContainer = semantic.overdue.background,
+            requiredStar = semantic.overdue.foreground,
+            headerGradientStart = palette.brandGradientStart,
+            headerGradientMid = lerp(palette.brandGradientStart, palette.brandGradientEnd, 0.5f),
+            headerGradientEnd = palette.brandGradientEnd,
+            waveAccentStart = palette.preset.dark.accent,
+            waveAccentEnd = lerp(palette.accent, Color.White, 0.25f)
+        )
     }
 }
 

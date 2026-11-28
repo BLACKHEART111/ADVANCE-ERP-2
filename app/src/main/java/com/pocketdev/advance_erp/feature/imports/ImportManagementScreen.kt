@@ -83,8 +83,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.pocketdev.advance_erp.R
 import com.pocketdev.advance_erp.core.communication.CommunicationModule
 import com.pocketdev.advance_erp.core.communication.CommunicationRequest
-import com.pocketdev.advance_erp.core.designsystem.DeepNavy
 import com.pocketdev.advance_erp.core.designsystem.ERPBackground
+import com.pocketdev.advance_erp.core.theme.ErpTheme
 import com.pocketdev.advance_erp.core.designsystem.ERPCard
 import com.pocketdev.advance_erp.core.designsystem.ERPDivider
 import com.pocketdev.advance_erp.core.designsystem.ERPLoadingState
@@ -183,24 +183,20 @@ fun ImportManagementScreen(
             com.pocketdev.advance_erp.feature.communication.CommunicationLauncher(module = com.pocketdev.advance_erp.core.communication.CommunicationModule.PURCHASE_ORDER, isBangla = isBangla)
             var showModuleNavigation by rememberSaveable {mutableStateOf(false)}
             if(selectedTab!=ImportModuleTab.PURCHASE_ORDERS || showModuleNavigation) {
-            // Module Header Banner (Premium Purple–Teal Gradient)
+            val themePalette = ErpTheme.palette
+            val themeDesign = ErpTheme.design
+            // Module Header Banner (Centralized Theme Gradient)
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(themeDesign.heroCardRadius),
                 color = Color.Transparent,
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f))
+                border = BorderStroke(1.dp, themePalette.onBrandGradient.copy(alpha = 0.18f))
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(
-                            Brush.linearGradient(
-                                listOf(
-                                    Color(0xFF8E24AA),
-                                    Color(0xFF4A148C),
-                                    Color(0xFF00796B)
-                                )
-                            )
+                            Brush.linearGradient(themePalette.brandGradientColors)
                         )
                         .padding(16.dp)
                 ) {
@@ -211,13 +207,13 @@ fun ImportManagementScreen(
                         Box(
                             modifier = Modifier
                                 .size(46.dp)
-                                .background(Color.White.copy(alpha = 0.16f), RoundedCornerShape(12.dp)),
+                                .background(themePalette.onBrandGradient.copy(alpha = 0.16f), RoundedCornerShape(12.dp)),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Outlined.Public,
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = themePalette.onBrandGradient,
                                 modifier = Modifier.size(24.dp)
                             )
                         }
@@ -229,12 +225,12 @@ fun ImportManagementScreen(
                                 text = stringResource(R.string.import_management),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White
+                                color = themePalette.onBrandGradient
                             )
                             Text(
                                 text = stringResource(R.string.import_desc),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color.White.copy(alpha = 0.85f)
+                                color = themePalette.onBrandGradientMuted
                             )
                         }
                     }
@@ -341,8 +337,11 @@ fun ImportManagementScreen(
                                     Button(
                                         onClick = { showCreatePoDialog = true },
                                         modifier = Modifier.weight(1f),
-                                        colors = ButtonDefaults.buttonColors(containerColor = PrimaryPurple),
-                                        shape = RoundedCornerShape(8.dp),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = MaterialTheme.colorScheme.primary,
+                                            contentColor = MaterialTheme.colorScheme.onPrimary
+                                        ),
+                                        shape = RoundedCornerShape(ErpTheme.design.buttonCornerRadius),
                                         contentPadding = PaddingValues(vertical = 8.dp)
                                     ) {
                                         Text(text = if (isBangla) "ক্রয়াদেশ" else "New PO", fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -354,8 +353,11 @@ fun ImportManagementScreen(
                                             showRecordPaymentDialog = true
                                         },
                                         modifier = Modifier.weight(1f),
-                                        colors = ButtonDefaults.buttonColors(containerColor = SecondaryTeal),
-                                        shape = RoundedCornerShape(8.dp),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = MaterialTheme.colorScheme.secondary,
+                                            contentColor = MaterialTheme.colorScheme.onSecondary
+                                        ),
+                                        shape = RoundedCornerShape(ErpTheme.design.buttonCornerRadius),
                                         contentPadding = PaddingValues(vertical = 8.dp)
                                     ) {
                                         Text(text = if (isBangla) "+ পেমেন্ট" else "+ Payment", fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -366,10 +368,10 @@ fun ImportManagementScreen(
                                         },
                                         modifier = Modifier.weight(1f),
                                         colors = ButtonDefaults.buttonColors(
-                                            containerColor = Color(0xFF3949AB),
-                                            contentColor = Color.White
+                                            containerColor = MaterialTheme.colorScheme.tertiary,
+                                            contentColor = MaterialTheme.colorScheme.onTertiary
                                         ),
-                                        shape = RoundedCornerShape(8.dp),
+                                        shape = RoundedCornerShape(ErpTheme.design.buttonCornerRadius),
                                         contentPadding = PaddingValues(vertical = 8.dp)
                                     ) {
                                         Text(text = if (isBangla) "কস্ট লেয়ার্স" else "Cost Layers", fontSize = 12.sp, fontWeight = FontWeight.Bold)

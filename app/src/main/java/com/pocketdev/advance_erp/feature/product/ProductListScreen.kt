@@ -75,7 +75,6 @@ import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.pocketdev.advance_erp.R
-import com.pocketdev.advance_erp.core.designsystem.DeepNavy
 import com.pocketdev.advance_erp.core.designsystem.ERPBackground
 import com.pocketdev.advance_erp.core.designsystem.ERPCard
 import com.pocketdev.advance_erp.core.designsystem.ERPDivider
@@ -89,6 +88,9 @@ import com.pocketdev.advance_erp.core.designsystem.TextPrimary
 import com.pocketdev.advance_erp.core.designsystem.TextSecondary
 import com.pocketdev.advance_erp.core.designsystem.rememberImageModel
 import com.pocketdev.advance_erp.core.model.AppLanguage
+import com.pocketdev.advance_erp.core.theme.DarkSemanticColors
+import com.pocketdev.advance_erp.core.theme.ErpTheme
+import com.pocketdev.advance_erp.core.theme.FinancialSemanticStatus
 import com.pocketdev.advance_erp.core.util.Formatters
 import com.pocketdev.advance_erp.data.entity.ProductCategory
 import kotlinx.coroutines.launch
@@ -151,19 +153,19 @@ fun ProductListScreen(
             val lowStockCount = remember(state.products) {
                 state.products.count { it.totalStock <= it.minStockAlert }
             }
+            val bannerPalette = ErpTheme.palette
+            val bannerDesign = ErpTheme.design
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(bannerDesign.cardCornerRadius),
                 color = Color.Transparent,
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f))
+                border = BorderStroke(1.dp, bannerPalette.onBrandGradient.copy(alpha = 0.16f))
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(
-                            Brush.linearGradient(
-                                listOf(Color(0xFF8E24AA), Color(0xFF4A148C), Color(0xFF00796B))
-                            )
+                            Brush.linearGradient(bannerPalette.brandGradientColors)
                         )
                         .padding(horizontal = 14.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -173,14 +175,14 @@ fun ProductListScreen(
                         Text(
                             text = if (isBangla) "মোট পণ্য" else "Products",
                             style = MaterialTheme.typography.labelSmall,
-                            color = Color.White.copy(alpha = 0.82f),
+                            color = bannerPalette.onBrandGradientMuted,
                             maxLines = 1
                         )
                         AutoShrinkSingleLineText(
                             text = Formatters.formatNumber(state.products.size.toLong(), state.language),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White
+                            color = bannerPalette.onBrandGradient
                         )
                     }
                     Column(
@@ -190,14 +192,14 @@ fun ProductListScreen(
                         Text(
                             text = if (isBangla) "ক্যাটাগরি" else "Categories",
                             style = MaterialTheme.typography.labelSmall,
-                            color = Color.White.copy(alpha = 0.82f),
+                            color = bannerPalette.onBrandGradientMuted,
                             maxLines = 1
                         )
                         AutoShrinkSingleLineText(
                             text = Formatters.formatNumber(state.categories.size.toLong(), state.language),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF80DEEA),
+                            color = bannerPalette.preset.dark.accent,
                             textAlign = TextAlign.Center
                         )
                     }
@@ -208,14 +210,14 @@ fun ProductListScreen(
                         Text(
                             text = if (isBangla) "স্বল্প মজুদ" else "Low Stock",
                             style = MaterialTheme.typography.labelSmall,
-                            color = Color.White.copy(alpha = 0.82f),
+                            color = bannerPalette.onBrandGradientMuted,
                             maxLines = 1
                         )
                         AutoShrinkSingleLineText(
                             text = Formatters.formatNumber(lowStockCount.toLong(), state.language),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = if (lowStockCount > 0) Color(0xFFFFCC80) else Color(0xFF69F0AE),
+                            color = if (lowStockCount > 0) DarkSemanticColors.lowStock.foreground else DarkSemanticColors.fullyPaid.foreground,
                             textAlign = TextAlign.End
                         )
                     }
@@ -365,11 +367,13 @@ fun ProductListScreen(
                 ) {
                     items(state.products, key = { it.id }) { product ->
                         val isLowStock = product.totalStock <= product.minStockAlert
-                        val stockColor = when {
-                            product.totalStock == 0 -> StatusError
-                            isLowStock -> StatusWarning
-                            else -> StatusSuccess
+                        val semantic = ErpTheme.semantic
+                        val stockStatus = when {
+                            product.totalStock == 0 -> FinancialSemanticStatus.OVERDUE
+                            isLowStock -> FinancialSemanticStatus.LOW_STOCK
+                            else -> FinancialSemanticStatus.FULLY_PAID
                         }
+                        val stockPair = semantic.pairFor(stockStatus)
 
                         ERPCard(
                             onClick = { viewModel.openProductDetail(product) },
@@ -424,16 +428,25 @@ fun ProductListScreen(
                                     }
 
                                     // Stock Status Pill
-                                    Box(
+                                    Row(
                                         modifier = Modifier
-                                            .background(stockColor.copy(alpha = 0.12f), RoundedCornerShape(12.dp))
-                                            .padding(horizontal = 8.dp, vertical = 3.dp)
+                                            .background(stockPair.background, RoundedCornerShape(12.dp))
+                                            .border(0.8.dp, stockPair.border, RoundedCornerShape(12.dp))
+                                            .padding(horizontal = 8.dp, vertical = 3.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
                                     ) {
+                                        Icon(
+                                            imageVector = semantic.iconFor(stockStatus),
+                                            contentDescription = null,
+                                            tint = stockPair.foreground,
+                                            modifier = Modifier.size(12.dp)
+                                        )
                                         Text(
                                             text = "${Formatters.formatNumber(product.totalStock.toLong(), state.language)} ${product.unit}",
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Bold,
-                                            color = stockColor
+                                            color = stockPair.foreground
                                         )
                                     }
                                 }

@@ -75,6 +75,7 @@ import com.pocketdev.advance_erp.core.designsystem.LocalDashboardTokens
 import com.pocketdev.advance_erp.core.model.AppLanguage
 import com.pocketdev.advance_erp.core.pdf.PdfViewerDialog
 import com.pocketdev.advance_erp.core.security.rememberBiometricCostVisibility
+import com.pocketdev.advance_erp.core.theme.ErpTheme
 import com.pocketdev.advance_erp.core.util.Formatters
 import com.pocketdev.advance_erp.feature.dashboard.components.CollapsibleBusinessOverviewCard
 import com.pocketdev.advance_erp.feature.dashboard.components.CollapsibleSectionHeader
@@ -689,7 +690,7 @@ internal fun DashboardContent(
 
             Box(
                 modifier = Modifier
-                    .size(56.dp)
+                    .size(ErpTheme.design.fabSize)
                     .shadow(
                         elevation = if (tokens.isDark) 12.dp else 8.dp,
                         shape = CircleShape,
@@ -706,7 +707,7 @@ internal fun DashboardContent(
                 Icon(
                     imageVector = Icons.Outlined.Add,
                     contentDescription = "Quick Actions",
-                    tint = Color.White,
+                    tint = ErpTheme.palette.onBrandGradient,
                     modifier = Modifier
                         .size(26.dp)
                         .rotate(fabRotation)
@@ -760,7 +761,7 @@ private fun DashboardFabActionPill(
                 Icon(
                     imageVector = action.icon,
                     contentDescription = null,
-                    tint = if (tokens.isDark) Color.White else action.iconTint,
+                    tint = action.iconTint,
                     modifier = Modifier.size(16.dp)
                 )
             }

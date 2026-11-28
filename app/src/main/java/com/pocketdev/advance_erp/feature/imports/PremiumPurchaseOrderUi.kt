@@ -43,6 +43,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -51,16 +52,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pocketdev.advance_erp.core.model.AppLanguage
+import com.pocketdev.advance_erp.core.theme.ErpTheme
 import com.pocketdev.advance_erp.core.util.Formatters
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.ui.unit.sp
-import com.pocketdev.advance_erp.core.designsystem.LocalIsDarkTheme
-
-private val PoPurpleLight = Color(0xFF7D288C)
-private val PoTealLight = Color(0xFF087D88)
-private val PoNavyDark = Color(0xFF101A2D)
-private val PoPurpleDark = Color(0xFF54216D)
-private val PoTealDark = Color(0xFF0A5361)
 
 @Composable
 internal fun PremiumPoHero(
@@ -72,31 +67,29 @@ internal fun PremiumPoHero(
     compact: Boolean = false,
     onClose: (() -> Unit)? = null
 ) {
-    val dark = LocalIsDarkTheme.current
-    val background = if (dark) {
-        Brush.linearGradient(listOf(PoNavyDark, PoPurpleDark, PoTealDark))
-    } else {
-        Brush.linearGradient(listOf(PoPurpleLight, Color(0xFF76268C), PoTealLight))
-    }
+    val palette = ErpTheme.palette
+    val design = ErpTheme.design
+    val dark = palette.isDark
+    val background = Brush.linearGradient(palette.brandGradientColors)
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(design.heroCardRadius),
         color = Color.Transparent,
-        border = BorderStroke(1.dp, if (dark) Color(0x665C9CB0) else Color(0x33FFFFFF),)
+        border = BorderStroke(1.dp, palette.onBrandGradient.copy(alpha = if (dark) 0.22f else 0.20f))
     ) {
         Box(
             Modifier
                 .background(background)
                 .padding(horizontal = if (compact) 12.dp else 15.dp, vertical = if (compact) 7.dp else 12.dp)
         ) {
-            // Quiet layered highlights echo the reference's purple/teal waves without bitmap assets.
+            // Quiet layered highlights echo the reference's soft waves without bitmap assets.
             if (!compact) {
                 Box(
                     Modifier
                         .align(Alignment.CenterEnd)
                         .size(136.dp)
                         .clip(CircleShape)
-                        .background(Color.White.copy(alpha = if (dark) 0.045f else 0.09f))
+                        .background(palette.onBrandGradient.copy(alpha = if (dark) 0.05f else 0.09f))
                 )
                 Box(
                     Modifier
@@ -104,27 +97,27 @@ internal fun PremiumPoHero(
                         .width(180.dp)
                         .height(22.dp)
                         .clip(RoundedCornerShape(topStart = 100.dp))
-                        .background(Color(0xFF2AD0CC).copy(alpha = if (dark) 0.20f else 0.28f))
+                        .background(palette.accent.copy(alpha = if (dark) 0.22f else 0.28f))
                 )
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Surface(
                     shape = RoundedCornerShape(if (compact) 13.dp else 18.dp),
-                    color = Color.White.copy(alpha = if (dark) 0.12f else 0.19f),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f))
+                    color = palette.onBrandGradient.copy(alpha = if (dark) 0.12f else 0.19f),
+                    border = BorderStroke(1.dp, palette.onBrandGradient.copy(alpha = 0.22f))
                 ) {
                     Icon(
                         imageVector = icon,
                         contentDescription = null,
-                        tint = Color.White,
-                    modifier = Modifier.padding(if (compact) 9.dp else 12.dp).size(if (compact) 20.dp else 24.dp)
+                        tint = palette.onBrandGradient,
+                        modifier = Modifier.padding(if (compact) 9.dp else 12.dp).size(if (compact) 20.dp else 24.dp)
                     )
                 }
                 Spacer(Modifier.width(if (compact) 10.dp else 14.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
                         title,
-                        color = Color.White,
+                        color = palette.onBrandGradient,
                         style = if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.ExtraBold,
                         maxLines = 2,
@@ -133,7 +126,7 @@ internal fun PremiumPoHero(
                     Spacer(Modifier.height(if (compact) 1.dp else 3.dp))
                     Text(
                         subtitle,
-                        color = Color.White.copy(alpha = 0.88f),
+                        color = palette.onBrandGradientMuted,
                         style = if (compact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodyMedium,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
@@ -145,12 +138,12 @@ internal fun PremiumPoHero(
                     Spacer(Modifier.width(8.dp))
                     Surface(
                         shape = CircleShape,
-                        color = Color(0xFF101A2D).copy(alpha = 0.35f),
-                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.2f))
+                        color = palette.preset.dark.background.copy(alpha = 0.35f),
+                        border = BorderStroke(1.dp, palette.onBrandGradient.copy(alpha = 0.2f))
                     ) {
                         Text(
                             badge,
-                            color = Color.White,
+                            color = palette.onBrandGradient,
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
@@ -158,8 +151,8 @@ internal fun PremiumPoHero(
                     }
                 }
                 if (onClose != null) {
-                    IconButton(onClick = onClose, modifier = Modifier.size(if (compact) 42.dp else 48.dp)) {
-                        Icon(Icons.Outlined.Close, contentDescription = "Close", tint = Color.White)
+                    IconButton(onClick = onClose, modifier = Modifier.size(if (compact) 42.dp else design.minTouchTarget)) {
+                        Icon(Icons.Outlined.Close, contentDescription = "Close", tint = palette.onBrandGradient)
                     }
                 }
             }
@@ -169,6 +162,11 @@ internal fun PremiumPoHero(
 
 @Composable
 private fun PurchaseCubeArtwork(modifier: Modifier = Modifier) {
+    val palette = ErpTheme.palette
+    val cube1Color = palette.preset.dark.accent
+    val cube2Color = lerp(palette.accent, Color.White, 0.30f)
+    val cube3Color = lerp(palette.primary, Color.White, 0.35f)
+    val strokeTint = palette.onBrandGradient
     Canvas(modifier) {
         fun cube(centerX: Float, centerY: Float, half: Float, color: Color) {
             val top = Path().apply {
@@ -195,13 +193,13 @@ private fun PurchaseCubeArtwork(modifier: Modifier = Modifier) {
             drawPath(left, color.copy(alpha = 0.74f))
             drawPath(right, color.copy(alpha = 0.94f))
             drawPath(top, color.copy(alpha = 0.9f))
-            drawPath(left, Color.White.copy(alpha = 0.58f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.2.dp.toPx()))
-            drawPath(right, Color.White.copy(alpha = 0.58f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.2.dp.toPx()))
-            drawPath(top, Color.White.copy(alpha = 0.72f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.2.dp.toPx()))
+            drawPath(left, strokeTint.copy(alpha = 0.58f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.2.dp.toPx()))
+            drawPath(right, strokeTint.copy(alpha = 0.58f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.2.dp.toPx()))
+            drawPath(top, strokeTint.copy(alpha = 0.72f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.2.dp.toPx()))
         }
-        cube(size.width * 0.56f, size.height * 0.36f, size.minDimension * 0.22f, Color(0xFFCF5BFF))
-        cube(size.width * 0.34f, size.height * 0.64f, size.minDimension * 0.20f, Color(0xFF28D5CF))
-        cube(size.width * 0.75f, size.height * 0.67f, size.minDimension * 0.18f, Color(0xFF8A74FF))
+        cube(size.width * 0.56f, size.height * 0.36f, size.minDimension * 0.22f, cube1Color)
+        cube(size.width * 0.34f, size.height * 0.64f, size.minDimension * 0.20f, cube2Color)
+        cube(size.width * 0.75f, size.height * 0.67f, size.minDimension * 0.18f, cube3Color)
     }
 }
 
@@ -213,7 +211,7 @@ internal fun PremiumPoStepper(
     onStepSelected: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val dark = LocalIsDarkTheme.current
+    val palette = ErpTheme.palette
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(0.dp),
@@ -225,18 +223,14 @@ internal fun PremiumPoStepper(
         ) {
             labels.forEachIndexed { index, label ->
                 val isCurrent = index == currentStep
-                val completed = index < currentStep
                 val background = when {
-                    isCurrent -> Brush.horizontalGradient(
-                        if (dark) listOf(Color(0xFF8D33A5), Color(0xFF4B2676))
-                        else listOf(Color(0xFF8A27A0), Color(0xFF692078))
-                    )
+                    isCurrent -> Brush.horizontalGradient(palette.brandGradientColors)
                     else -> Brush.horizontalGradient(listOf(Color.Transparent, Color.Transparent))
                 }
                 Surface(
                     onClick = { if (enabled) onStepSelected(index) },
                     enabled = enabled,
-                    modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp)
+                    modifier = Modifier.weight(1f).defaultMinSize(minHeight = ErpTheme.design.minTouchTarget)
                         .semantics { selected = isCurrent }
                         .testTag("po_step_$index"),
                     shape = RoundedCornerShape(10.dp),
@@ -249,7 +243,7 @@ internal fun PremiumPoStepper(
                     ) {
                         Text(
                             "${index + 1}. " + label,
-                            color = if (isCurrent) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = if (isCurrent) palette.onBrandGradient else MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
                             maxLines = 1

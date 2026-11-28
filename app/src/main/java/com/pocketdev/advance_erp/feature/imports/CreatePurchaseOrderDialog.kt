@@ -103,9 +103,9 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.pocketdev.advance_erp.core.designsystem.DeepNavy
 import com.pocketdev.advance_erp.core.designsystem.ERPDivider
 import com.pocketdev.advance_erp.core.designsystem.ERPBackground
+import com.pocketdev.advance_erp.core.theme.ErpTheme
 import com.pocketdev.advance_erp.core.designsystem.PrimaryPurple
 import com.pocketdev.advance_erp.core.designsystem.SecondaryTeal
 import com.pocketdev.advance_erp.core.designsystem.StatusError
@@ -1502,9 +1502,14 @@ fun CreatePurchaseOrderDialog(
                     }
 
                     if(products.isNotEmpty()) item {
-                        Surface(shape=RoundedCornerShape(12.dp),color=if(com.pocketdev.advance_erp.core.designsystem.LocalIsDarkTheme.current)Color(0xFF39352A) else Color(0xFFFFF4D8)) {
+                        val outstandingBannerPair = ErpTheme.semantic.outstanding
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = outstandingBannerPair.background,
+                            border = androidx.compose.foundation.BorderStroke(1.dp, outstandingBannerPair.border)
+                        ) {
                             Row(Modifier.fillMaxWidth().padding(10.dp),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically) {
-                                Icon(Icons.Outlined.Info,null,Modifier.size(19.dp),tint=StatusWarning)
+                                Icon(Icons.Outlined.Info,null,Modifier.size(19.dp),tint=outstandingBannerPair.foreground)
                                 Text(
                                     text = if (isBangla)
                                         "উপরের সার্চ পিকার দিয়ে পণ্য/ভ্যারিয়েন্ট যোগ করুন। একই পণ্যের প্রথম ভ্যারিয়েন্টে পরিমাণ ও দর দিলে বাকিগুলোতে অটো বসে যাবে; প্রয়োজনে আলাদা ভ্যারিয়েন্ট এডিট বা মিনিমাইজ করতে পারবেন।"

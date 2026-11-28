@@ -62,6 +62,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -69,12 +70,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.pocketdev.advance_erp.core.designsystem.DeepNavy
 import com.pocketdev.advance_erp.core.designsystem.ERPBackground
 import com.pocketdev.advance_erp.core.designsystem.PrimaryPurple
 import com.pocketdev.advance_erp.core.designsystem.SecondaryTeal
-import com.pocketdev.advance_erp.core.designsystem.SecondaryTealLight
 import com.pocketdev.advance_erp.core.designsystem.StatusError
+import com.pocketdev.advance_erp.core.theme.ErpTheme
 import com.pocketdev.advance_erp.core.designsystem.StatusSuccess
 import com.pocketdev.advance_erp.core.designsystem.TextMuted
 import com.pocketdev.advance_erp.core.designsystem.TextPrimary
@@ -188,37 +188,38 @@ fun ShipmentWorkspaceDialog(
                 }
 
                 // Header
+                val headerPalette = ErpTheme.palette
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(DeepNavy)
+                        .background(Brush.horizontalGradient(headerPalette.brandGradientColors))
                         .padding(horizontal = 18.dp, vertical = 14.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Outlined.FlightTakeoff, contentDescription = null, tint = SecondaryTealLight, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Outlined.FlightTakeoff, contentDescription = null, tint = headerPalette.onBrandGradient, modifier = Modifier.size(20.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = "${shipment.shipmentNumber} • ${if (isBangla) "শিপমেন্ট ও ল্যান্ডিং কস্ট ওয়ার্কস্পেস" else "Shipment & Landing Cost Workspace"}",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White
+                                color = headerPalette.onBrandGradient
                             )
                         }
                         Text(
                             text = "${shipment.origin} → ${shipment.destination} | Cartons: ${shipment.totalCartons} | Qty: ${shipment.totalQuantity} | Weight: ${shipment.totalGrossWeightKg} KG | CBM: ${shipment.totalCbm}",
                             style = MaterialTheme.typography.bodySmall,
-                            color = Color.White.copy(alpha = 0.78f)
+                            color = headerPalette.onBrandGradientMuted
                         )
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = onShareReportPdf) {
-                            Icon(Icons.Outlined.PictureAsPdf, contentDescription = "Share PDF", tint = SecondaryTeal)
+                            Icon(Icons.Outlined.PictureAsPdf, contentDescription = "Share PDF", tint = headerPalette.onBrandGradient)
                         }
                         IconButton(onClick = onDismiss) {
-                            Icon(Icons.Outlined.Close, contentDescription = "Close", tint = Color.White)
+                            Icon(Icons.Outlined.Close, contentDescription = "Close", tint = headerPalette.onBrandGradient)
                         }
                     }
                 }

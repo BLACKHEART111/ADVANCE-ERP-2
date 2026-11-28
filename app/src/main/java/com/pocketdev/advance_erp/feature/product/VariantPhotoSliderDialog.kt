@@ -1,10 +1,9 @@
 package com.pocketdev.advance_erp.feature.product
 
-import com.pocketdev.advance_erp.core.designsystem.DeepNavy
-import com.pocketdev.advance_erp.core.designsystem.StatusInfo
-import com.pocketdev.advance_erp.core.designsystem.StatusSuccessContainer
-import com.pocketdev.advance_erp.core.designsystem.StatusWarning
 import com.pocketdev.advance_erp.core.designsystem.TextPrimary
+import com.pocketdev.advance_erp.core.theme.DarkSemanticColors
+import com.pocketdev.advance_erp.core.theme.ErpTheme
+import com.pocketdev.advance_erp.core.theme.SharedThemeTokens
 import com.pocketdev.advance_erp.core.security.rememberBiometricCostVisibility
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
@@ -313,12 +312,13 @@ fun VariantPhotoSliderDialog(
                     .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 14.dp)
             ) {
                 // Info Card with Live Price & Stock
+                val sliderPalette = ErpTheme.palette
                 Surface(
                     shape = RoundedCornerShape(16.dp),
-                    color = DeepNavy.copy(alpha = 0.95f),
+                    color = sliderPalette.preset.dark.surface.copy(alpha = 0.95f),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(16.dp))
+                        .border(1.dp, SharedThemeTokens.DarkOutline.copy(alpha = 0.45f), RoundedCornerShape(16.dp))
                 ) {
                     Column(
                         modifier = Modifier.padding(14.dp)
@@ -334,14 +334,14 @@ fun VariantPhotoSliderDialog(
                                     text = currentSlide.title,
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color.White,
+                                    color = SharedThemeTokens.DarkPrimaryText,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     text = "SKU: ${currentSlide.sku}${if (!currentSlide.barcode.isNullOrBlank()) " • Barcode: ${currentSlide.barcode}" else ""}",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = Color.White.copy(alpha = 0.7f),
+                                    color = SharedThemeTokens.DarkSecondaryText,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -349,16 +349,16 @@ fun VariantPhotoSliderDialog(
 
                             // Stock Quantity Badge
                             val stock = currentSlide.stockQuantity
-                            val (stockBg, stockText) = when {
-                                stock <= 0 -> Pair(StatusError.copy(alpha = 0.2f), StatusError)
-                                stock <= 5 -> Pair(StatusWarning.copy(alpha = 0.2f), StatusWarning)
-                                else -> Pair(StatusSuccess.copy(alpha = 0.2f), StatusSuccess)
+                            val stockPair = when {
+                                stock <= 0 -> DarkSemanticColors.overdue
+                                stock <= 5 -> DarkSemanticColors.lowStock
+                                else -> DarkSemanticColors.fullyPaid
                             }
 
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
-                                color = stockBg,
-                                border = androidx.compose.foundation.BorderStroke(1.dp, stockText.copy(alpha = 0.4f)),
+                                color = stockPair.background,
+                                border = androidx.compose.foundation.BorderStroke(1.dp, stockPair.border),
                                 modifier = Modifier.padding(start = 8.dp)
                             ) {
                                 Row(
@@ -368,7 +368,7 @@ fun VariantPhotoSliderDialog(
                                     Icon(
                                         imageVector = Icons.Outlined.Inventory2,
                                         contentDescription = null,
-                                        tint = stockText,
+                                        tint = stockPair.foreground,
                                         modifier = Modifier.size(14.dp)
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
@@ -376,7 +376,7 @@ fun VariantPhotoSliderDialog(
                                         text = "${Formatters.formatNumber(stock.toLong(), language)} ${currentSlide.unit}",
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = stockText
+                                        color = stockPair.foreground
                                     )
                                 }
                             }
@@ -395,14 +395,14 @@ fun VariantPhotoSliderDialog(
                                 Text(
                                     text = if (language == AppLanguage.BANGLA) "বিক্রয় মূল্য" else "Selling Price",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = Color.White.copy(alpha = 0.6f)
+                                    color = SharedThemeTokens.DarkSecondaryText
                                 )
                                 Text(
                                     text = Formatters.formatMoney(currentSlide.priceMinor, currency, language),
                                     maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
                                     style = MaterialTheme.typography.titleLarge,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = StatusInfo // Bright Cyan
+                                    color = DarkSemanticColors.advanceCredit.foreground
                                 )
                             }
 
@@ -412,7 +412,7 @@ fun VariantPhotoSliderDialog(
                                     Text(
                                         text = if (language == AppLanguage.BANGLA) "ক্রয় / ল্যান্ডেড" else "Buy / Landed",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = Color.White.copy(alpha = 0.6f),
+                                        color = SharedThemeTokens.DarkSecondaryText,
                                         modifier = Modifier.weight(1f),
                                         textAlign = TextAlign.End
                                     )
@@ -421,7 +421,7 @@ fun VariantPhotoSliderDialog(
                                             contentDescription = if (language == AppLanguage.BANGLA) {
                                                 if (costVisible) "ক্রয় মূল্য লুকান" else "ক্রয় মূল্য দেখুন"
                                             } else if (costVisible) "Hide buy cost" else "Show buy cost",
-                                            tint = StatusSuccessContainer)
+                                            tint = DarkSemanticColors.fullyPaid.foreground)
                                     }
                                 }
                                 Text(
@@ -429,7 +429,7 @@ fun VariantPhotoSliderDialog(
                                     maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = StatusSuccessContainer
+                                    color = DarkSemanticColors.fullyPaid.foreground
                                 )
                             }
 
@@ -455,7 +455,7 @@ fun VariantPhotoSliderDialog(
                                     .background(TextPrimary)
                                     .border(
                                         width = if (isSelected) 2.5.dp else 1.dp,
-                                        color = if (isSelected) StatusInfo else Color.White.copy(alpha = 0.2f),
+                                        color = if (isSelected) sliderPalette.preset.dark.accent else Color.White.copy(alpha = 0.2f),
                                         shape = RoundedCornerShape(8.dp)
                                     )
                                     .clickable {

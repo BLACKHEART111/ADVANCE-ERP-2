@@ -102,6 +102,8 @@ import com.pocketdev.advance_erp.core.designsystem.TextSecondary
 import com.pocketdev.advance_erp.core.designsystem.rememberImageModel
 import com.pocketdev.advance_erp.core.model.AppLanguage
 import com.pocketdev.advance_erp.core.model.CurrencyCode
+import com.pocketdev.advance_erp.core.theme.ErpTheme
+import com.pocketdev.advance_erp.core.theme.FinancialSemanticStatus
 import com.pocketdev.advance_erp.core.util.Formatters
 import com.pocketdev.advance_erp.core.util.resolveVariantPhotoUris
 import com.pocketdev.advance_erp.core.util.QrCodeGenerator
@@ -567,22 +569,25 @@ fun ProductDetailDialog(
                                     Spacer(modifier = Modifier.height(4.dp))
 
                                     // Stock badge
-                                    val stockColor = when {
-                                        vStock <= 0 -> StatusError
-                                        vStock <= 5 -> StatusWarning
-                                        else -> StatusSuccess
+                                    val variantSemantic = ErpTheme.semantic
+                                    val vStatus = when {
+                                        vStock <= 0 -> FinancialSemanticStatus.OVERDUE
+                                        vStock <= 5 -> FinancialSemanticStatus.LOW_STOCK
+                                        else -> FinancialSemanticStatus.FULLY_PAID
                                     }
+                                    val vPair = variantSemantic.pairFor(vStatus)
                                     Box(
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(4.dp))
-                                            .background(stockColor.copy(alpha = 0.12f))
+                                            .background(vPair.background)
+                                            .border(0.8.dp, vPair.border, RoundedCornerShape(4.dp))
                                             .padding(horizontal = 6.dp, vertical = 2.dp)
                                     ) {
                                         Text(
                                             text = "${Formatters.formatNumber(vStock.toLong(), language)} ${product.unit}",
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Bold,
-                                            color = stockColor
+                                            color = vPair.foreground
                                         )
                                     }
                                 }
@@ -699,25 +704,28 @@ fun ProductDetailDialog(
 
                 // Stock Status
                 val isLowStock = product.totalStock <= product.minStockAlert
-                val stockColor = when {
-                    product.totalStock == 0 -> StatusError
-                    isLowStock -> StatusWarning
-                    else -> StatusSuccess
+                val semantic = ErpTheme.semantic
+                val stockStatus = when {
+                    product.totalStock == 0 -> FinancialSemanticStatus.OVERDUE
+                    isLowStock -> FinancialSemanticStatus.LOW_STOCK
+                    else -> FinancialSemanticStatus.FULLY_PAID
                 }
+                val stockPair = semantic.pairFor(stockStatus)
 
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(stockColor.copy(alpha = 0.08f), RoundedCornerShape(12.dp))
+                        .background(stockPair.background, RoundedCornerShape(12.dp))
+                        .border(1.dp, stockPair.border, RoundedCornerShape(12.dp))
                         .padding(12.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            imageVector = Icons.Outlined.Inventory2,
+                            imageVector = semantic.iconFor(stockStatus),
                             contentDescription = null,
-                            tint = stockColor,
+                            tint = stockPair.foreground,
                             modifier = Modifier.size(24.dp)
                         )
                         Spacer(modifier = Modifier.width(10.dp))
@@ -731,7 +739,7 @@ fun ProductDetailDialog(
                                 text = "${Formatters.formatNumber(product.totalStock.toLong(), language)} ${product.unit}",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = stockColor
+                                color = stockPair.foreground
                             )
                         }
                     }
@@ -741,7 +749,7 @@ fun ProductDetailDialog(
                             text = if (language == AppLanguage.BANGLA) "স্বল্প মজুদের পণ্য" else stringResource(R.string.low_stock_warning),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = StatusError
+                            color = stockPair.foreground
                         )
                     }
                 }
@@ -911,23 +919,25 @@ fun ProductDetailDialog(
                                         )
                                         if (variantStockMap[v.id] != null) {
                                             val stock = variantStockMap[v.id]!!
+                                            val rowSemantic = ErpTheme.semantic
+                                            val rowStatus = when {
+                                                stock <= 0 -> FinancialSemanticStatus.OVERDUE
+                                                stock <= 5 -> FinancialSemanticStatus.LOW_STOCK
+                                                else -> FinancialSemanticStatus.FULLY_PAID
+                                            }
+                                            val rowPair = rowSemantic.pairFor(rowStatus)
                                             Box(
                                                 modifier = Modifier
                                                     .clip(RoundedCornerShape(6.dp))
-                                                    .background(
-                                                        if (stock <= 0) StatusError.copy(alpha = 0.15f)
-                                                        else if (stock <= 5) StatusWarning.copy(alpha = 0.15f)
-                                                        else StatusSuccess.copy(alpha = 0.15f)
-                                                    )
+                                                    .background(rowPair.background)
+                                                    .border(0.8.dp, rowPair.border, RoundedCornerShape(6.dp))
                                                     .padding(horizontal = 6.dp, vertical = 2.dp)
                                             ) {
                                                 Text(
                                                     text = "$stock ${product.unit}",
                                                     style = MaterialTheme.typography.labelSmall,
                                                     fontWeight = FontWeight.Bold,
-                                                    color = if (stock <= 0) StatusError
-                                                    else if (stock <= 5) StatusWarning
-                                                    else SecondaryTeal,
+                                                    color = rowPair.foreground,
                                                     maxLines = 1,
                                                     softWrap = false
                                                 )
