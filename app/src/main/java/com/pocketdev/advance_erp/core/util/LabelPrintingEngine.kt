@@ -9,6 +9,10 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
+import com.pocketdev.advance_erp.core.theme.ActiveDocumentTheme
+import com.pocketdev.advance_erp.core.theme.DocumentThemeColors
+import com.pocketdev.advance_erp.core.theme.DocumentThemePalette
+import com.pocketdev.advance_erp.core.theme.ThemePreset
 import java.io.File
 import java.io.FileOutputStream
 import java.math.RoundingMode
@@ -45,8 +49,10 @@ object LabelPrintingEngine {
     fun generateThermalRollPdf(
         context: Context,
         labelData: ProductLabelData,
-        count: Int = 1
+        count: Int = 1,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
     ): File {
+        val docTheme = DocumentThemePalette.forPreset(themePreset)
         val document = PdfDocument()
 
         val barcodeBitmap = try {
@@ -83,7 +89,8 @@ object LabelPrintingEngine {
                 data = labelData,
                 barcodeBitmap = barcodeBitmap,
                 qrBitmap = qrBitmap,
-                isThermal = true
+                isThermal = true,
+                docTheme = docTheme
             )
 
             document.finishPage(page)
@@ -107,8 +114,10 @@ object LabelPrintingEngine {
         context: Context,
         labelData: ProductLabelData,
         format: LabelSheetFormat = LabelSheetFormat.A4_24_LABELS,
-        totalLabelsToPrint: Int = 24
+        totalLabelsToPrint: Int = 24,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
     ): File {
+        val docTheme = DocumentThemePalette.forPreset(themePreset)
         val document = PdfDocument()
         val labelsPerPage = format.cols * format.rows
         val totalPages = (totalLabelsToPrint + labelsPerPage - 1) / labelsPerPage
@@ -158,7 +167,7 @@ object LabelPrintingEngine {
                     val h = cellH - 4f
 
                     val borderPaint = Paint().apply {
-                        color = Color.parseColor("#E2E8F0")
+                        color = docTheme.sectionBoxBorder
                         style = Paint.Style.STROKE
                         strokeWidth = 0.5f
                     }
@@ -173,7 +182,8 @@ object LabelPrintingEngine {
                         data = labelData,
                         barcodeBitmap = barcodeBitmap,
                         qrBitmap = qrBitmap,
-                        isThermal = false
+                        isThermal = false,
+                        docTheme = docTheme
                     )
 
                     labelsDrawn++
@@ -200,8 +210,10 @@ object LabelPrintingEngine {
      */
     fun generatePoCartonLabelsPdf(
         context: Context,
-        exportData: ValidatedSupplierPoExport
+        exportData: ValidatedSupplierPoExport,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
     ): File {
+        val docTheme = DocumentThemePalette.forPreset(themePreset)
         val document = PdfDocument()
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         val marginX = 32f
@@ -213,7 +225,7 @@ object LabelPrintingEngine {
             val pageInfo = PdfDocument.PageInfo.Builder(A4_WIDTH, A4_HEIGHT, 1).create()
             val page = document.startPage(pageInfo)
             val canvas = page.canvas
-            paint.color = Color.parseColor("#1B2A4A")
+            paint.color = docTheme.brandDeep
             paint.textSize = 14f
             paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             canvas.drawText("NO CARTONS AVAILABLE FOR ${exportData.poNumber}", marginX, marginY + 30f, paint)
@@ -244,12 +256,12 @@ object LabelPrintingEngine {
                 canvas.drawRoundRect(RectF(marginX, cursorY, marginX + cardW, cursorY + cardH), 10f, 10f, paint)
                 paint.style = Paint.Style.STROKE
                 paint.strokeWidth = 1.2f
-                paint.color = Color.parseColor("#CBD5E1")
+                paint.color = docTheme.sectionBoxBorder
                 canvas.drawRoundRect(RectF(marginX, cursorY, marginX + cardW, cursorY + cardH), 10f, 10f, paint)
                 paint.style = Paint.Style.FILL
 
-                // Navy Header Strip
-                paint.color = Color.parseColor("#1B2A4A")
+                // Themed Header Strip
+                paint.color = docTheme.brandDeep
                 canvas.drawRoundRect(RectF(marginX, cursorY, marginX + cardW, cursorY + 46f), 10f, 10f, paint)
                 canvas.drawRect(marginX, cursorY + 32f, marginX + cardW, cursorY + 46f, paint)
 
@@ -260,7 +272,7 @@ object LabelPrintingEngine {
                 canvas.drawText(ctn.cartonNumber, marginX + 14f, cursorY + 29f, paint)
 
                 paint.textSize = 9.5f
-                paint.color = Color.parseColor("#67E8F9")
+                paint.color = docTheme.accentBright
                 val typeBadge = if (ctn.isMixed) "MIXED CARTON (${ctn.lines.size} VARIANTS)" else "SINGLE VARIANT"
                 canvas.drawText("CTN ${ctn.sequence} OF ${exportData.allCartons.size} • $typeBadge", marginX + 112f, cursorY + 28f, paint)
 
@@ -270,15 +282,15 @@ object LabelPrintingEngine {
                 canvas.drawText("PO #: ${exportData.poNumber}", marginX + cardW - 14f, cursorY + 20f, paint)
                 paint.textSize = 8.2f
                 paint.typeface = Typeface.DEFAULT
-                paint.color = Color.parseColor("#CBD5E1")
+                paint.color = DocumentThemePalette.withAlpha(Color.WHITE, 210)
                 canvas.drawText(exportData.orderDateFormatted, marginX + cardW - 14f, cursorY + 35f, paint)
                 paint.textAlign = Paint.Align.LEFT
 
                 // Contents Table Header
                 var y = cursorY + 56f
-                paint.color = Color.parseColor("#F1F5F9")
+                paint.color = docTheme.sectionBoxAltBg
                 canvas.drawRect(marginX + 10f, y, marginX + cardW - 10f, y + 19f, paint)
-                paint.color = Color.parseColor("#1E293B")
+                paint.color = docTheme.brandDeep
                 paint.textSize = 8f
                 paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
                 canvas.drawText("PRODUCT NAME / SKU", marginX + 16f, y + 13f, paint)
@@ -291,22 +303,22 @@ object LabelPrintingEngine {
 
                 ctn.lines.forEachIndexed { idx, line ->
                     if (idx % 2 == 1) {
-                        paint.color = Color.parseColor("#F8FAFC")
+                        paint.color = docTheme.tableRowAltBg
                         canvas.drawRect(marginX + 10f, y, marginX + cardW - 10f, y + 20f, paint)
                     }
                     paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-                    paint.color = Color.parseColor("#0F172A")
+                    paint.color = docTheme.textPrimary
                     paint.textSize = 8.4f
                     val prodText = "${line.productName} (${line.sku})".take(48)
                     canvas.drawText(prodText, marginX + 16f, y + 13f, paint)
 
                     paint.typeface = Typeface.DEFAULT
-                    paint.color = Color.parseColor("#334155")
+                    paint.color = docTheme.textSecondary
                     canvas.drawText(line.color.take(14), marginX + 278f, y + 13f, paint)
                     canvas.drawText(line.size.take(12), marginX + 356f, y + 13f, paint)
 
                     paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-                    paint.color = Color.parseColor("#792B87")
+                    paint.color = docTheme.brandPrimary
                     paint.textAlign = Paint.Align.RIGHT
                     canvas.drawText("${line.quantity}", marginX + cardW - 16f, y + 13f, paint)
                     paint.textAlign = Paint.Align.LEFT
@@ -386,18 +398,19 @@ object LabelPrintingEngine {
         data: ProductLabelData,
         barcodeBitmap: Bitmap?,
         qrBitmap: Bitmap?,
-        isThermal: Boolean
+        isThermal: Boolean,
+        docTheme: DocumentThemeColors
     ) {
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
 
         // Company Banner
-        paint.color = Color.parseColor("#263849")
+        paint.color = docTheme.brandDeep
         paint.textSize = if (isThermal) 6.5f else 7.5f
         paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         canvas.drawText(data.companyName.take(22), x, y + 8f, paint)
 
         // Price Badge on right
-        paint.color = Color.parseColor("#792B87")
+        paint.color = docTheme.brandPrimary
         paint.textSize = if (isThermal) 7.5f else 8.5f
         paint.textAlign = Paint.Align.RIGHT
         val priceText = "MRP: ৳" + Formatters.formatMinorUnit(data.priceMinor)

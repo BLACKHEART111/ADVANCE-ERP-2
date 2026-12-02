@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -37,6 +38,14 @@ class ThemeManager internal constructor(
             initialValue = ThemePreferences.DEFAULT
         )
 
+    init {
+        scope.launch {
+            savedPreferences.collect { prefs ->
+                ActiveDocumentTheme.updatePreset(prefs.preset)
+            }
+        }
+    }
+
     /** Ephemeral preview override inside Theme Studio before pressing Apply. */
     val previewPreferences: StateFlow<ThemePreferences?> = _previewPreferences.asStateFlow()
 
@@ -59,6 +68,7 @@ class ThemeManager internal constructor(
     }
 
     suspend fun applyTheme(preset: ThemePreset, appearanceMode: AppearanceMode) {
+        ActiveDocumentTheme.updatePreset(preset)
         repository.applyTheme(preset, appearanceMode)
         _previewPreferences.value = null
     }
@@ -68,6 +78,7 @@ class ThemeManager internal constructor(
     }
 
     suspend fun resetToDefault() {
+        ActiveDocumentTheme.updatePreset(ThemePreset.DEFAULT)
         repository.resetToDefault()
         _previewPreferences.value = null
     }

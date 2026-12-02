@@ -17,6 +17,10 @@ import android.graphics.pdf.PdfDocument
 import android.net.Uri
 import androidx.core.content.FileProvider
 import com.pocketdev.advance_erp.R
+import com.pocketdev.advance_erp.core.theme.ActiveDocumentTheme
+import com.pocketdev.advance_erp.core.theme.DocumentThemeColors
+import com.pocketdev.advance_erp.core.theme.DocumentThemePalette
+import com.pocketdev.advance_erp.core.theme.ThemePreset
 import com.pocketdev.advance_erp.data.entity.BusinessProfile
 import com.pocketdev.advance_erp.data.entity.ImportCostItem
 import com.pocketdev.advance_erp.data.entity.ImportShipment
@@ -206,16 +210,17 @@ object ImportPdfGenerator {
         businessProfile: BusinessProfile?,
         documentTitle: String,
         documentNumber: String,
-        dateFormatted: String
+        dateFormatted: String,
+        docTheme: DocumentThemeColors = DocumentThemePalette.forPreset()
     ) {
-        // Deep Navy Header Banner
-        paint.color = Color.parseColor("#263849")
+        // Deep Header Banner
+        paint.color = docTheme.brandDeep
         canvas.drawRect(0f, 0f, PAGE_WIDTH.toFloat(), 110f, paint)
 
-        // Accent Stripes: Royal Purple & Secondary Teal
-        paint.color = Color.parseColor("#792B87")
+        // Accent Stripes: Brand Primary & Secondary Accent
+        paint.color = docTheme.brandPrimary
         canvas.drawRect(0f, 110f, PAGE_WIDTH.toFloat() * 0.5f, 115f, paint)
-        paint.color = Color.parseColor("#299DB2")
+        paint.color = docTheme.accentPrimary
         canvas.drawRect(PAGE_WIDTH.toFloat() * 0.5f, 110f, PAGE_WIDTH.toFloat(), 115f, paint)
 
         // Uploaded Company Logo (downsampled & recycled)
@@ -247,7 +252,7 @@ object ImportPdfGenerator {
 
         paint.textSize = 8.2f
         paint.typeface = Typeface.DEFAULT
-        paint.color = Color.parseColor("#E2E8F0")
+        paint.color = DocumentThemePalette.withAlpha(Color.WHITE, 215)
         val address = businessProfile?.address ?: "Motijheel C/A, Dhaka-1000, Bangladesh"
         val contact = "Phone: ${businessProfile?.phone ?: "+880 1711-000000"}  |  BIN/Tax: ${businessProfile?.taxNumber ?: "BIN-99281726-01"}"
         val infoLines = wrapText("$address  |  $contact", paint, leftMaxWidth, maxLines = 2)
@@ -259,7 +264,7 @@ object ImportPdfGenerator {
         val rightEdge = PAGE_WIDTH - 36f
         val rightMaxWidth = 205f
         paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-        paint.color = Color.parseColor("#299DB2") // Teal
+        paint.color = docTheme.accentBright
 
         var titleSize = 14f
         paint.textSize = titleSize
@@ -320,8 +325,10 @@ object ImportPdfGenerator {
         productsMap: Map<String, Product>,
         supplier: Supplier?,
         businessProfile: BusinessProfile?,
-        isBangla: Boolean = false
+        isBangla: Boolean = false,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
     ): File {
+        val docTheme = DocumentThemePalette.forPreset(themePreset)
         val document = PdfDocument()
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         val dateFormat = SimpleDateFormat("dd MMM yyyy", Locale.US)
@@ -332,9 +339,9 @@ object ImportPdfGenerator {
         val docTitle = if (isBangla) "অভ্যন্তরীণ ক্রয়াদেশ অডিট / INTERNAL PO AUDIT" else "COMPANY INTERNAL PURCHASE ORDER AUDIT"
 
         fun drawInternalTableHeader(canvas: Canvas, tableY: Float): Float {
-            paint.color = Color.parseColor("#EDF2F7")
+            paint.color = docTheme.sectionBoxAltBg
             canvas.drawRect(marginX, tableY, contentRight, tableY + 24f, paint)
-            paint.color = Color.parseColor("#2D3748")
+            paint.color = docTheme.brandDeep
             paint.textSize = 8.5f
             paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             canvas.drawText("#", 40f, tableY + 15f, paint)
@@ -353,7 +360,7 @@ object ImportPdfGenerator {
 
         drawBrandHeader(
             context, canvas, paint, businessProfile,
-            docTitle, order.poNumber, dateFormat.format(Date(order.orderDate))
+            docTitle, order.poNumber, dateFormat.format(Date(order.orderDate)), docTheme
         )
 
         // Supplier & Order Meta Card with non-overlapping left/right columns and dynamic height
@@ -386,15 +393,15 @@ object ImportPdfGenerator {
         val rightCardHeight = 46f + rightFxLines.size * 12f + 10f
         val metaBoxHeight = maxOf(leftCardHeight, rightCardHeight, 84f)
 
-        paint.color = Color.parseColor("#F8FAFC")
+        paint.color = docTheme.sectionBoxBg
         canvas.drawRoundRect(RectF(marginX, boxY, contentRight, boxY + metaBoxHeight), 8f, 8f, paint)
         paint.style = Paint.Style.STROKE
-        paint.color = Color.parseColor("#E2E8F0")
+        paint.color = docTheme.sectionBoxBorder
         canvas.drawRoundRect(RectF(marginX, boxY, contentRight, boxY + metaBoxHeight), 8f, 8f, paint)
         paint.style = Paint.Style.FILL
 
         var ly = boxY + 17f
-        paint.color = Color.parseColor("#263849")
+        paint.color = docTheme.brandDeep
         paint.textSize = 9.5f
         paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         canvas.drawText("SUPPLIER / VENDOR:", supLeftX, ly, paint)
@@ -421,11 +428,11 @@ object ImportPdfGenerator {
 
         var ry = boxY + 17f
         paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-        paint.color = Color.parseColor("#792B87")
+        paint.color = docTheme.brandPrimary
         paint.textSize = 9.5f
         canvas.drawText(fitSingleLineText("STATUS: ${order.status}", paint, supRightMaxW), supRightX, ry, paint)
         ry += 16f
-        paint.color = Color.parseColor("#2D3748")
+        paint.color = docTheme.textPrimary
         paint.textSize = 9f
         paint.typeface = Typeface.DEFAULT
         canvas.drawText(fitSingleLineText("Currency: ${order.currency}", paint, supRightMaxW), supRightX, ry, paint)
@@ -452,35 +459,35 @@ object ImportPdfGenerator {
                 canvas = page.canvas
                 drawBrandHeader(
                     context, canvas, paint, businessProfile,
-                    docTitle, "${order.poNumber} (P.$pageNumber)", dateFormat.format(Date(order.orderDate))
+                    docTitle, "${order.poNumber} (P.$pageNumber)", dateFormat.format(Date(order.orderDate)), docTheme
                 )
                 currentY = drawInternalTableHeader(canvas, 128f)
             }
 
             if (index % 2 == 0) {
-                paint.color = Color.parseColor("#FAFAFA")
+                paint.color = docTheme.tableRowAltBg
                 canvas.drawRect(marginX, currentY, contentRight, currentY + rowHeight, paint)
             }
 
             paint.textSize = 8.5f
             paint.typeface = Typeface.DEFAULT
-            paint.color = Color.parseColor("#4A5568")
+            paint.color = docTheme.textSecondary
             canvas.drawText("${index + 1}", 40f, currentY + 14f, paint)
 
-            paint.color = Color.parseColor("#1A202C")
+            paint.color = docTheme.textPrimary
             descLines.forEachIndexed { lineIdx, line ->
                 canvas.drawText(line, 60f, currentY + 13f + lineIdx * 11f, paint)
             }
 
-            paint.color = Color.parseColor("#718096")
+            paint.color = docTheme.textMuted
             canvas.drawText(fitSingleLineText(product?.baseSku ?: "SKU", paint, 62f), 240f, currentY + 14f, paint)
 
-            paint.color = Color.parseColor("#1A202C")
+            paint.color = docTheme.textPrimary
             drawRightAlignedText(canvas, "${item.quantity}", 342f, currentY + 14f, paint, 36f)
             drawRightAlignedText(canvas, Formatters.formatMinorUnit(item.unitPriceMinor), 406f, currentY + 14f, paint, 58f)
             drawRightAlignedText(canvas, Formatters.formatMinorUnit(item.totalAmountMinor), 478f, currentY + 14f, paint, 66f)
 
-            paint.color = Color.parseColor("#792B87")
+            paint.color = docTheme.brandPrimary
             paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             drawRightAlignedText(canvas, "৳" + Formatters.formatMinorUnit(item.totalBdtAmountMinor), 553f, currentY + 14f, paint, 69f)
 
@@ -507,7 +514,7 @@ object ImportPdfGenerator {
             canvas = page.canvas
             drawBrandHeader(
                 context, canvas, paint, businessProfile,
-                docTitle, "${order.poNumber} (P.$pageNumber)", dateFormat.format(Date(order.orderDate))
+                docTitle, "${order.poNumber} (P.$pageNumber)", dateFormat.format(Date(order.orderDate)), docTheme
             )
             totalBoxY = 132f
         }
@@ -541,7 +548,7 @@ object ImportPdfGenerator {
         drawRightAlignedText(canvas, origTotalStr, contentRight - 12f, totalBoxY + 38f, paint, 115f)
 
         paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-        paint.color = Color.parseColor("#263849")
+        paint.color = docTheme.brandDeep
         canvas.drawText("Total Equivalent (BDT):", 314f, totalBoxY + 56f, paint)
         val bdtTotalStr = "৳" + Formatters.formatMinorUnit(order.totalBdtAmountMinor)
         drawRightAlignedText(canvas, bdtTotalStr, contentRight - 12f, totalBoxY + 56f, paint, 110f)
@@ -566,7 +573,7 @@ object ImportPdfGenerator {
         return file
     }
 
-    // Supplier Commercial Copy (Approved Reference Design: Deep Navy + Purple/Teal, Actual CTN Mapping, Structured Carton Table)
+    // Supplier Commercial Copy (Theme-aware Deep Brand + Primary/Accent, Actual CTN Mapping, Structured Carton Table)
     fun generateSupplierCommercialOrderPdf(
         context: Context,
         order: PurchaseOrder,
@@ -577,8 +584,10 @@ object ImportPdfGenerator {
         variantsMap: Map<String, ProductVariant> = emptyMap(),
         itemImagePaths: Map<String, String> = emptyMap(),
         cartons: List<ShipmentCarton> = emptyList(),
-        selectedCartonNumbers: Set<String>? = null
+        selectedCartonNumbers: Set<String>? = null,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
     ): File {
+        val docTheme = DocumentThemePalette.forPreset(themePreset)
         val exportData = PoExportDataBuilder.build(
             order = order,
             items = items,
@@ -597,9 +606,9 @@ object ImportPdfGenerator {
         val contentRight = PAGE_WIDTH - 30f
         val contentW = contentRight - marginX
         val maxContentBottom = PAGE_HEIGHT - 84f
-        val navyDark = Color.parseColor("#1B2A4A")
-        val purpleAccent = Color.parseColor("#792B87")
-        val tealAccent = Color.parseColor("#0D9488")
+        val navyDark = docTheme.brandDeep
+        val purpleAccent = docTheme.brandPrimary
+        val tealAccent = docTheme.accentPrimary
         val docTitle = if (exportData.isLocalOrder) {
             if (exportData.isPartialCartonExport) "SUPPLIER PO (PARTIAL CARTONS)" else "SUPPLIER PURCHASE ORDER"
         } else {
@@ -613,7 +622,7 @@ object ImportPdfGenerator {
             // Gradient-style dual accent bar
             paint.color = purpleAccent
             canvas.drawRect(0f, 106f, PAGE_WIDTH * 0.52f, 111f, paint)
-            paint.color = Color.parseColor("#299DB2")
+            paint.color = docTheme.accentPrimary
             canvas.drawRect(PAGE_WIDTH * 0.52f, 106f, PAGE_WIDTH.toFloat(), 111f, paint)
 
             val logoBitmap = CompanyBrandingHelper.loadCompanyLogoBitmap(
@@ -658,7 +667,7 @@ object ImportPdfGenerator {
             // Right PO title + Pill Badge
             val rightMaxW = 210f
             paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            paint.color = Color.parseColor("#67E8F9")
+            paint.color = docTheme.accentBright
             paint.textSize = 12.5f
             val titleLines = wrapText(docTitle, paint, rightMaxW, maxLines = 2)
             titleLines.forEachIndexed { idx, line ->
@@ -669,14 +678,14 @@ object ImportPdfGenerator {
             paint.textSize = 9.2f
             val badgeW = (paint.measureText(poBadgeText) + 18f).coerceAtMost(rightMaxW)
             val badgeRect = RectF(contentRight - badgeW, 56f, contentRight, 75f)
-            paint.color = Color.parseColor("#0F172A")
+            paint.color = docTheme.brandPrimary
             canvas.drawRoundRect(badgeRect, 9f, 9f, paint)
             paint.color = Color.WHITE
             drawRightAlignedText(canvas, poBadgeText, contentRight - 9f, 69f, paint, badgeW - 14f)
 
             paint.textSize = 8.4f
             paint.typeface = Typeface.DEFAULT
-            paint.color = Color.parseColor("#CBD5E1")
+            paint.color = DocumentThemePalette.withAlpha(Color.WHITE, 210)
             drawRightAlignedText(canvas, "Date: ${exportData.orderDateFormatted}", contentRight, 91f, paint, rightMaxW)
         }
 
@@ -684,7 +693,7 @@ object ImportPdfGenerator {
         // Cols: #(30..50) Product(50..186) Photo(188..218) Color(220..268) Size(270..312) CTN(314..382) Qty(384..432) Unit(434..495) Total(497..565)
         fun drawProductTableHeader(canvas: Canvas, y: Float, isPartialLabel: Boolean = false): Float {
             var curY = y
-            // Navy section banner
+            // Section banner
             paint.color = navyDark
             canvas.drawRoundRect(RectF(marginX, curY, contentRight, curY + 20f), 4f, 4f, paint)
             paint.color = Color.WHITE
@@ -698,9 +707,9 @@ object ImportPdfGenerator {
             canvas.drawText(secTitle, marginX + 8f, curY + 13.5f, paint)
             curY += 23f
 
-            paint.color = Color.parseColor("#EDF2F7")
+            paint.color = docTheme.sectionBoxAltBg
             canvas.drawRect(marginX, curY, contentRight, curY + 21f, paint)
-            paint.color = Color.parseColor("#1E293B")
+            paint.color = docTheme.brandDeep
             paint.textSize = 7.4f
             paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             canvas.drawText("#", marginX + 5f, curY + 13.5f, paint)
@@ -732,9 +741,9 @@ object ImportPdfGenerator {
             canvas.drawText(title, marginX + 8f, curY + 13.5f, paint)
             curY += 23f
 
-            paint.color = Color.parseColor("#EDF2F7")
+            paint.color = docTheme.sectionBoxAltBg
             canvas.drawRect(marginX, curY, contentRight, curY + 20f, paint)
-            paint.color = Color.parseColor("#1E293B")
+            paint.color = docTheme.brandDeep
             paint.textSize = 7.4f
             canvas.drawText("CTN No.", marginX + 6f, curY + 13f, paint)
             canvas.drawText("Packing Details (Product / Color / Size × Qty)", 94f, curY + 13f, paint)
@@ -773,11 +782,11 @@ object ImportPdfGenerator {
         val cardsH = maxOf(leftBoxH, rightBoxH, 102f)
 
         // Left Card: Supplier
-        paint.color = Color.parseColor("#F8FAFC")
+        paint.color = docTheme.sectionBoxBg
         canvas.drawRoundRect(RectF(marginX, boxY, leftRight, boxY + cardsH), 8f, 8f, paint)
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = 0.9f
-        paint.color = Color.parseColor("#CBD5E1")
+        paint.color = docTheme.sectionBoxBorder
         canvas.drawRoundRect(RectF(marginX, boxY, leftRight, boxY + cardsH), 8f, 8f, paint)
         paint.style = Paint.Style.FILL
 
@@ -807,10 +816,10 @@ object ImportPdfGenerator {
         }
 
         // Right Card: Order Summary
-        paint.color = Color.parseColor("#F8FAFC")
+        paint.color = docTheme.sectionBoxBg
         canvas.drawRoundRect(RectF(rightStart, boxY, contentRight, boxY + cardsH), 8f, 8f, paint)
         paint.style = Paint.Style.STROKE
-        paint.color = Color.parseColor("#CBD5E1")
+        paint.color = docTheme.sectionBoxBorder
         canvas.drawRoundRect(RectF(rightStart, boxY, contentRight, boxY + cardsH), 8f, 8f, paint)
         paint.style = Paint.Style.FILL
 
@@ -1012,9 +1021,9 @@ object ImportPdfGenerator {
             drawRightAlignedText(canvas, "+ ${exportData.currency} ${Formatters.formatMinorUnit(exportData.supplierChinaDeliveryMinor)}", contentRight - 6f, currentY + 13f, paint, 120f)
             currentY += 19f
 
-            paint.color = Color.parseColor("#EDE9FE")
+            paint.color = docTheme.sectionBoxAltBg
             canvas.drawRect(marginX, currentY, contentRight, currentY + 22f, paint)
-            paint.color = Color.parseColor("#0F172A")
+            paint.color = docTheme.brandDeep
             paint.textSize = 8.4f
             paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             canvas.drawText("GRAND TOTAL (SUPPLIER PAYABLE)", marginX + 8f, currentY + 14.5f, paint)
@@ -1165,7 +1174,7 @@ object ImportPdfGenerator {
         }
 
         // DELIVERY INFO card
-        paint.color = Color.parseColor("#F1F5F9")
+        paint.color = docTheme.sectionBoxBg
         canvas.drawRoundRect(RectF(marginX, currentY, leftRight, currentY + delPayH), 7f, 7f, paint)
         paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         paint.color = navyDark
@@ -1179,7 +1188,7 @@ object ImportPdfGenerator {
         markLines.forEach { line -> canvas.drawText(line, marginX + 10f, dy, paint); dy += 10.5f }
 
         // PAYMENT TERMS card
-        paint.color = Color.parseColor("#F1F5F9")
+        paint.color = docTheme.sectionBoxBg
         canvas.drawRoundRect(RectF(rightStart, currentY, contentRight, currentY + delPayH), 7f, 7f, paint)
         paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         paint.color = navyDark
@@ -1238,8 +1247,10 @@ object ImportPdfGenerator {
         variantsMap: Map<String, ProductVariant> = emptyMap(),
         itemImagePaths: Map<String, String> = emptyMap(),
         cartons: List<ShipmentCarton> = emptyList(),
-        selectedCartonNumbers: Set<String>? = null
+        selectedCartonNumbers: Set<String>? = null,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
     ): File {
+        val docTheme = DocumentThemePalette.forPreset(themePreset)
         val exportData = PoExportDataBuilder.build(
             order = order,
             items = items,
@@ -1258,9 +1269,9 @@ object ImportPdfGenerator {
         val contentRight = PAGE_WIDTH - marginX
         val contentW = contentRight - marginX
         val maxContentBottom = PAGE_HEIGHT - 86f
-        val navyDark = Color.parseColor("#1B2A4A")
-        val tealAccent = Color.parseColor("#0D9488")
-        val purpleAccent = Color.parseColor("#6D28D9")
+        val navyDark = docTheme.brandDeep
+        val tealAccent = docTheme.accentPrimary
+        val purpleAccent = docTheme.brandPrimary
 
         fun drawBanner(canvas: Canvas, pageLabel: String) {
             paint.style = Paint.Style.FILL
@@ -1296,7 +1307,7 @@ object ImportPdfGenerator {
 
             paint.textSize = 7.8f
             paint.typeface = Typeface.DEFAULT
-            paint.color = Color.parseColor("#E2E8F0")
+            paint.color = DocumentThemePalette.withAlpha(Color.WHITE, 215)
             val contactLine = listOfNotNull(
                 exportData.companyAddress.takeIf { it.isNotBlank() },
                 exportData.companyPhone.takeIf { it.isNotBlank() }?.let { "Tel: $it" }
@@ -1307,7 +1318,7 @@ object ImportPdfGenerator {
                 }
             }
 
-            paint.color = Color.parseColor("#5EEAD4")
+            paint.color = docTheme.accentBright
             paint.textSize = 12.2f
             paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             drawRightAlignedText(canvas, "FREIGHT FORWARDER PACKING LIST", contentRight, 34f, paint, 215f)
@@ -1315,14 +1326,14 @@ object ImportPdfGenerator {
             val badgeText = if (pageLabel.isBlank()) "REF #: ${exportData.poNumber}" else "REF #: ${exportData.poNumber} ($pageLabel)"
             paint.textSize = 9.0f
             val badgeW = (paint.measureText(badgeText) + 18f).coerceAtMost(215f)
-            paint.color = Color.parseColor("#0F172A")
+            paint.color = docTheme.brandPrimary
             canvas.drawRoundRect(RectF(contentRight - badgeW, 48f, contentRight, 67f), 9f, 9f, paint)
             paint.color = Color.WHITE
             drawRightAlignedText(canvas, badgeText, contentRight - 9f, 61f, paint, badgeW - 14f)
 
             paint.textSize = 8.4f
             paint.typeface = Typeface.DEFAULT
-            paint.color = Color.parseColor("#CBD5E1")
+            paint.color = DocumentThemePalette.withAlpha(Color.WHITE, 210)
             drawRightAlignedText(canvas, "Date: ${exportData.orderDateFormatted}", contentRight, 84f, paint, 215f)
         }
 
@@ -1343,9 +1354,9 @@ object ImportPdfGenerator {
             canvas.drawText(secTitle, marginX + 8f, curY + 13.5f, paint)
             curY += 23f
 
-            paint.color = Color.parseColor("#EDF2F7")
+            paint.color = docTheme.sectionBoxAltBg
             canvas.drawRect(marginX, curY, contentRight, curY + 21f, paint)
-            paint.color = Color.parseColor("#1E293B")
+            paint.color = docTheme.brandDeep
             paint.textSize = 7.3f
             paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             canvas.drawText("CTN #", marginX + 4f, curY + 13.5f, paint)
@@ -1372,11 +1383,11 @@ object ImportPdfGenerator {
         val cardsH = 102f
 
         // Left Card: Pickup / Forwarder Warehouse & Shipper
-        paint.color = Color.parseColor("#F8FAFC")
+        paint.color = docTheme.sectionBoxBg
         canvas.drawRoundRect(RectF(marginX, boxY, leftRight, boxY + cardsH), 8f, 8f, paint)
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = 0.9f
-        paint.color = Color.parseColor("#CBD5E1")
+        paint.color = docTheme.sectionBoxBorder
         canvas.drawRoundRect(RectF(marginX, boxY, leftRight, boxY + cardsH), 8f, 8f, paint)
         paint.style = Paint.Style.FILL
 
@@ -1396,10 +1407,10 @@ object ImportPdfGenerator {
         canvas.drawText(fitSingleLineText("Shipper: ${exportData.supplierName} (${exportData.supplierPhone})", paint, halfW - 20f), marginX + 10f, ly, paint)
 
         // Right Card: Cargo Measurement Totals (No Money)
-        paint.color = Color.parseColor("#F8FAFC")
+        paint.color = docTheme.sectionBoxBg
         canvas.drawRoundRect(RectF(rightStart, boxY, contentRight, boxY + cardsH), 8f, 8f, paint)
         paint.style = Paint.Style.STROKE
-        paint.color = Color.parseColor("#CBD5E1")
+        paint.color = docTheme.sectionBoxBorder
         canvas.drawRoundRect(RectF(rightStart, boxY, contentRight, boxY + cardsH), 8f, 8f, paint)
         paint.style = Paint.Style.FILL
 
@@ -1598,8 +1609,9 @@ object ImportPdfGenerator {
         productsMap: Map<String, Product>,
         supplier: Supplier?,
         businessProfile: BusinessProfile?,
-        isBangla: Boolean = false
-    ): File = generateCompanyInternalOrderPdf(context, order, items, productsMap, supplier, businessProfile, isBangla)
+        isBangla: Boolean = false,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
+    ): File = generateCompanyInternalOrderPdf(context, order, items, productsMap, supplier, businessProfile, isBangla, themePreset)
 
     // 2. SUPPLIER PAYMENT RECEIPT VOUCHER PDF
     fun generateSupplierPaymentReceiptPdf(
@@ -1608,8 +1620,10 @@ object ImportPdfGenerator {
         order: PurchaseOrder?,
         supplier: Supplier?,
         businessProfile: BusinessProfile?,
-        isBangla: Boolean = false
+        isBangla: Boolean = false,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
     ): File {
+        val docTheme = DocumentThemePalette.forPreset(themePreset)
         val document = PdfDocument()
         val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, 1).create()
         val page = document.startPage(pageInfo)
@@ -1620,7 +1634,7 @@ object ImportPdfGenerator {
         val docTitle = if (isBangla) "বৈদেশিক পেমেন্ট ভাউচার / PAYMENT RECEIPT" else "SUPPLIER PAYMENT VOUCHER"
         drawBrandHeader(
             context, canvas, paint, businessProfile,
-            docTitle, payment.paymentNumber, dateFormat.format(Date(payment.paymentDate))
+            docTitle, payment.paymentNumber, dateFormat.format(Date(payment.paymentDate)), docTheme
         )
 
         var y = 145f
@@ -1654,10 +1668,10 @@ object ImportPdfGenerator {
 
         // Summary Breakdown Box
         y += 35f
-        paint.color = Color.parseColor("#EDF2F7")
+        paint.color = docTheme.sectionBoxAltBg
         canvas.drawRect(36f, y, PAGE_WIDTH - 36f, y + 24f, paint)
 
-        paint.color = Color.parseColor("#2D3748")
+        paint.color = docTheme.brandDeep
         paint.textSize = 9.5f
         paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         canvas.drawText("FINANCIAL RECONCILIATION SUMMARY", 48f, y + 16f, paint)
@@ -1708,8 +1722,10 @@ object ImportPdfGenerator {
         productsMap: Map<String, Product>,
         supplier: Supplier?,
         businessProfile: BusinessProfile?,
-        isBangla: Boolean = false
+        isBangla: Boolean = false,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
     ): File {
+        val docTheme = DocumentThemePalette.forPreset(themePreset)
         val document = PdfDocument()
         val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, 1).create()
         val page = document.startPage(pageInfo)
@@ -1720,19 +1736,19 @@ object ImportPdfGenerator {
         val docTitle = if (isBangla) "প্যাকিং লিস্ট ও কার্টন রিপোর্ট / PACKING LIST" else "CARGO PACKING LIST & CBM"
         drawBrandHeader(
             context, canvas, paint, businessProfile,
-            docTitle, shipment.shipmentNumber, dateFormat.format(Date(shipment.shippingDate))
+            docTitle, shipment.shipmentNumber, dateFormat.format(Date(shipment.shippingDate)), docTheme
         )
 
         val boxY = 135f
-        paint.color = Color.parseColor("#F8FAFC")
+        paint.color = docTheme.sectionBoxBg
         canvas.drawRoundRect(RectF(36f, boxY, PAGE_WIDTH - 36f, boxY + 70f), 8f, 8f, paint)
 
-        paint.color = Color.parseColor("#263849")
+        paint.color = docTheme.brandDeep
         paint.textSize = 10f
         paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         canvas.drawText("CONSIGNMENT DETAILS:", 48f, boxY + 18f, paint)
 
-        paint.color = Color.parseColor("#4A5568")
+        paint.color = docTheme.textSecondary
         paint.textSize = 9.5f
         paint.typeface = Typeface.DEFAULT
         canvas.drawText("Origin: ${shipment.origin}  →  Destination: ${shipment.destination}", 48f, boxY + 34f, paint)
@@ -1740,18 +1756,18 @@ object ImportPdfGenerator {
         canvas.drawText("Supplier: ${supplier?.companyName ?: "China Supplier"}  |  Method: ${shipment.shippingMethod}", 48f, boxY + 62f, paint)
 
         // Summary Bar on Right
-        paint.color = Color.parseColor("#792B87")
+        paint.color = docTheme.brandPrimary
         paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         canvas.drawText("Total Cartons: ${shipment.totalCartons} | Total Qty: ${shipment.totalQuantity} pcs", 330f, boxY + 34f, paint)
-        paint.color = Color.parseColor("#299DB2")
+        paint.color = docTheme.accentPrimary
         canvas.drawText("Volume: ${shipment.totalCbm} m³ | Weight: ${shipment.totalGrossWeightKg} kg", 330f, boxY + 48f, paint)
 
         // Table Header
         val tableY = 220f
-        paint.color = Color.parseColor("#EDF2F7")
+        paint.color = docTheme.sectionBoxAltBg
         canvas.drawRect(36f, tableY, PAGE_WIDTH - 36f, tableY + 24f, paint)
 
-        paint.color = Color.parseColor("#2D3748")
+        paint.color = docTheme.brandDeep
         paint.textSize = 9f
         paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
 
@@ -1768,11 +1784,11 @@ object ImportPdfGenerator {
 
         cartons.forEachIndexed { index, carton ->
             if (index % 2 == 0) {
-                paint.color = Color.parseColor("#FAFAFA")
+                paint.color = docTheme.tableRowAltBg
                 canvas.drawRect(36f, currentY, PAGE_WIDTH - 36f, currentY + 22f, paint)
             }
 
-            paint.color = Color.parseColor("#1A202C")
+            paint.color = docTheme.textPrimary
             canvas.drawText(carton.cartonNumber, 44f, currentY + 15f, paint)
 
             val product = productsMap[carton.productId]
@@ -1783,7 +1799,7 @@ object ImportPdfGenerator {
             canvas.drawText("${carton.quantity}", 338f, currentY + 15f, paint)
             canvas.drawText("${carton.lengthCm}×${carton.widthCm}×${carton.heightCm}", 380f, currentY + 15f, paint)
             canvas.drawText("${carton.grossWeightKg} kg", 465f, currentY + 15f, paint)
-            paint.color = Color.parseColor("#299DB2")
+            paint.color = docTheme.accentPrimary
             canvas.drawText("${carton.cbm} m³", 525f, currentY + 15f, paint)
 
             currentY += 22f
@@ -1810,8 +1826,10 @@ object ImportPdfGenerator {
         snapshots: List<LandedCostSnapshot>,
         costItems: List<ImportCostItem>,
         businessProfile: BusinessProfile?,
-        isBangla: Boolean = false
+        isBangla: Boolean = false,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
     ): File {
+        val docTheme = DocumentThemePalette.forPreset(themePreset)
         val document = PdfDocument()
         val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, 1).create()
         val page = document.startPage(pageInfo)
@@ -1822,19 +1840,19 @@ object ImportPdfGenerator {
         val docTitle = if (isBangla) "ল্যান্ডেড কস্ট রিপোর্ট / LANDED COST ENGINE" else "TRUE LANDED COST REPORT"
         drawBrandHeader(
             context, canvas, paint, businessProfile,
-            docTitle, shipment.shipmentNumber, dateFormat.format(Date(System.currentTimeMillis()))
+            docTitle, shipment.shipmentNumber, dateFormat.format(Date(System.currentTimeMillis())), docTheme
         )
 
         var y = 135f
-        paint.color = Color.parseColor("#263849")
+        paint.color = docTheme.brandDeep
         paint.textSize = 11f
         paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         canvas.drawText("IMPORT EXPENSES BREAKDOWN (ACTUAL DISBURSED):", 36f, y, paint)
 
         y += 18f
-        paint.color = Color.parseColor("#F1F5F9")
+        paint.color = docTheme.sectionBoxAltBg
         canvas.drawRect(36f, y, PAGE_WIDTH - 36f, y + 20f, paint)
-        paint.color = Color.parseColor("#4A5568")
+        paint.color = docTheme.brandDeep
         paint.textSize = 9f
         canvas.drawText("CATEGORY", 44f, y + 14f, paint)
         canvas.drawText("DESCRIPTION", 180f, y + 14f, paint)
@@ -1847,7 +1865,7 @@ object ImportPdfGenerator {
 
         costItems.forEach { cost ->
             totalExpensesBdt += cost.bdtAmountMinor
-            paint.color = Color.parseColor("#1A202C")
+            paint.color = docTheme.textPrimary
             canvas.drawText(cost.costCategory, 44f, y + 14f, paint)
             canvas.drawText(cost.description.take(24), 180f, y + 14f, paint)
             canvas.drawText(cost.allocationMethod, 360f, y + 14f, paint)
@@ -1856,20 +1874,20 @@ object ImportPdfGenerator {
         }
 
         y += 10f
-        paint.color = Color.parseColor("#792B87")
+        paint.color = docTheme.brandPrimary
         paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         val expSummary = "Total Import Expenses: ৳${Formatters.formatMinorUnit(totalExpensesBdt)} BDT"
         canvas.drawText(expSummary, PAGE_WIDTH - 36f - paint.measureText(expSummary), y, paint)
 
         y += 24f
-        paint.color = Color.parseColor("#263849")
+        paint.color = docTheme.brandDeep
         paint.textSize = 11f
         canvas.drawText("FINAL PRODUCT LANDED COST ALLOCATION SNAPSHOT:", 36f, y, paint)
 
         y += 16f
-        paint.color = Color.parseColor("#EDF2F7")
+        paint.color = docTheme.sectionBoxAltBg
         canvas.drawRect(36f, y, PAGE_WIDTH - 36f, y + 22f, paint)
-        paint.color = Color.parseColor("#2D3748")
+        paint.color = docTheme.brandDeep
         paint.textSize = 8.5f
         canvas.drawText("PRODUCT / SKU", 44f, y + 15f, paint)
         canvas.drawText("QTY", 210f, y + 15f, paint)
@@ -1884,18 +1902,18 @@ object ImportPdfGenerator {
 
         snapshots.forEachIndexed { idx, s ->
             if (idx % 2 == 0) {
-                paint.color = Color.parseColor("#FAFAFA")
+                paint.color = docTheme.tableRowAltBg
                 canvas.drawRect(36f, y, PAGE_WIDTH - 36f, y + 20f, paint)
             }
-            paint.color = Color.parseColor("#1A202C")
+            paint.color = docTheme.textPrimary
             canvas.drawText(s.productNameEn.take(24), 44f, y + 14f, paint)
             canvas.drawText("${s.totalReceivedQuantity}", 210f, y + 14f, paint)
             canvas.drawText("৳" + Formatters.formatMinorUnit(s.totalPurchaseCostBdtMinor), 260f, y + 14f, paint)
-            paint.color = Color.parseColor("#299DB2")
+            paint.color = docTheme.accentPrimary
             canvas.drawText("৳" + Formatters.formatMinorUnit(s.totalAllocatedCostsBdtMinor), 360f, y + 14f, paint)
-            paint.color = Color.parseColor("#1A202C")
+            paint.color = docTheme.textPrimary
             canvas.drawText("৳" + Formatters.formatMinorUnit(s.totalLandedCostBdtMinor), 460f, y + 14f, paint)
-            paint.color = Color.parseColor("#792B87")
+            paint.color = docTheme.brandPrimary
             paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             canvas.drawText("৳" + Formatters.formatMinorUnit(s.unitLandedCostBdtMinor), 530f, y + 14f, paint)
             paint.typeface = Typeface.DEFAULT
@@ -1923,8 +1941,10 @@ object ImportPdfGenerator {
         items: List<WarehouseReceiptItem>,
         productsMap: Map<String, Product>,
         businessProfile: BusinessProfile?,
-        isBangla: Boolean = false
+        isBangla: Boolean = false,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
     ): File {
+        val docTheme = DocumentThemePalette.forPreset(themePreset)
         val document = PdfDocument()
         val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, 1).create()
         val page = document.startPage(pageInfo)
@@ -1935,28 +1955,28 @@ object ImportPdfGenerator {
         val docTitle = if (isBangla) "ওয়্যারহাউস গ্রহণ রিপোর্ট / RECEIVING REPORT" else "WAREHOUSE RECEIVING REPORT"
         drawBrandHeader(
             context, canvas, paint, businessProfile,
-            docTitle, receipt.receiptNumber, dateFormat.format(Date(receipt.receiptDate))
+            docTitle, receipt.receiptNumber, dateFormat.format(Date(receipt.receiptDate)), docTheme
         )
 
         var y = 145f
-        paint.color = Color.parseColor("#1A202C")
+        paint.color = docTheme.textPrimary
         paint.textSize = 12f
         paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         canvas.drawText("Facility: Central Warehouse (${receipt.warehouseId})  |  Inspector: ${receipt.receivedBy}", 36f, y, paint)
 
         y += 18f
         paint.textSize = 10f
-        paint.color = Color.parseColor("#4A5568")
+        paint.color = docTheme.textSecondary
         paint.typeface = Typeface.DEFAULT
         val disStr = if (receipt.hasDiscrepancies) "Status: Discrepancies Noted (Inspection Pending Approval)" else "Status: Clean Inspection • Posted to Stock"
         canvas.drawText("$disStr  |  Remarks: ${receipt.notes ?: "Check-in complete"}", 36f, y, paint)
 
         // Table
         y += 30f
-        paint.color = Color.parseColor("#EDF2F7")
+        paint.color = docTheme.sectionBoxAltBg
         canvas.drawRect(36f, y, PAGE_WIDTH - 36f, y + 24f, paint)
 
-        paint.color = Color.parseColor("#2D3748")
+        paint.color = docTheme.brandDeep
         paint.textSize = 9f
         paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         canvas.drawText("PRODUCT / DESCRIPTION", 44f, y + 16f, paint)
@@ -1972,20 +1992,20 @@ object ImportPdfGenerator {
 
         items.forEachIndexed { index, item ->
             if (index % 2 == 0) {
-                paint.color = Color.parseColor("#FAFAFA")
+                paint.color = docTheme.tableRowAltBg
                 canvas.drawRect(36f, y, PAGE_WIDTH - 36f, y + 22f, paint)
             }
             val product = productsMap[item.productId]
-            paint.color = Color.parseColor("#1A202C")
+            paint.color = docTheme.textPrimary
             canvas.drawText(product?.nameEn ?: item.productId, 44f, y + 15f, paint)
             canvas.drawText("${item.expectedQuantity}", 220f, y + 15f, paint)
             paint.color = Color.parseColor("#276749")
             canvas.drawText("${item.receivedQuantity}", 290f, y + 15f, paint)
-            paint.color = if (item.damagedQuantity > 0) Color.parseColor("#C53030") else Color.parseColor("#718096")
+            paint.color = if (item.damagedQuantity > 0) Color.parseColor("#C53030") else docTheme.textMuted
             canvas.drawText("${item.damagedQuantity}", 380f, y + 15f, paint)
-            paint.color = if (item.missingQuantity > 0) Color.parseColor("#C53030") else Color.parseColor("#718096")
+            paint.color = if (item.missingQuantity > 0) Color.parseColor("#C53030") else docTheme.textMuted
             canvas.drawText("${item.missingQuantity}", 440f, y + 15f, paint)
-            paint.color = Color.parseColor("#792B87")
+            paint.color = docTheme.brandPrimary
             canvas.drawText("৳" + Formatters.formatMinorUnit(item.unitLandedCostMinor), 500f, y + 15f, paint)
 
             y += 22f
@@ -2012,8 +2032,10 @@ object ImportPdfGenerator {
         oldTotalExpenseBdtMinor: Long,
         newTotalExpenseBdtMinor: Long,
         reason: String,
-        businessProfile: BusinessProfile?
+        businessProfile: BusinessProfile?,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
     ): File {
+        val docTheme = DocumentThemePalette.forPreset(themePreset)
         val document = PdfDocument()
         val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, 1).create()
         val page = document.startPage(pageInfo)
@@ -2027,11 +2049,12 @@ object ImportPdfGenerator {
             businessProfile = businessProfile,
             documentTitle = "COST VARIANCE REPORT",
             documentNumber = "VAR-${shipment.shipmentNumber}",
-            dateFormatted = SimpleDateFormat("dd/MM/yyyy", Locale.US).format(Date())
+            dateFormatted = SimpleDateFormat("dd/MM/yyyy", Locale.US).format(Date()),
+            docTheme = docTheme
         )
 
         var y = 140f
-        paint.color = Color.parseColor("#1A202C")
+        paint.color = docTheme.textPrimary
         paint.textSize = 10f
         paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         canvas.drawText("SHIPMENT REFERENCE: ${shipment.shipmentNumber}", 36f, y, paint)
@@ -2040,10 +2063,10 @@ object ImportPdfGenerator {
 
         y += 60f
         // Summary Table
-        paint.color = Color.parseColor("#EDF2F7")
+        paint.color = docTheme.sectionBoxAltBg
         canvas.drawRect(36f, y, PAGE_WIDTH - 36f, y + 26f, paint)
 
-        paint.color = Color.parseColor("#2D3748")
+        paint.color = docTheme.brandDeep
         paint.textSize = 9.5f
         paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         canvas.drawText("COST METRIC", 44f, y + 17f, paint)
@@ -2058,15 +2081,15 @@ object ImportPdfGenerator {
 
         metrics.forEachIndexed { index, (label, amount) ->
             if (index % 2 == 0) {
-                paint.color = Color.parseColor("#FAFAFA")
+                paint.color = docTheme.tableRowAltBg
                 canvas.drawRect(36f, y, PAGE_WIDTH - 36f, y + 24f, paint)
             }
             paint.typeface = Typeface.DEFAULT
-            paint.color = Color.parseColor("#2D3748")
+            paint.color = docTheme.textSecondary
             canvas.drawText(label, 44f, y + 16f, paint)
 
             paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            paint.color = if (label.contains("Variance")) Color.parseColor("#792B87") else Color.parseColor("#1A202C")
+            paint.color = if (label.contains("Variance")) docTheme.brandPrimary else docTheme.textPrimary
             val amountStr = "৳ " + Formatters.formatMinorUnit(amount)
             canvas.drawText(amountStr, PAGE_WIDTH - 150f, y + 16f, paint)
             y += 24f
@@ -2091,8 +2114,10 @@ object ImportPdfGenerator {
         shipment: ImportShipment,
         items: List<WarehouseReceiptItem>,
         productsMap: Map<String, Product>,
-        businessProfile: BusinessProfile?
+        businessProfile: BusinessProfile?,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
     ): File {
+        val docTheme = DocumentThemePalette.forPreset(themePreset)
         val document = PdfDocument()
         val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, 1).create()
         val page = document.startPage(pageInfo)
@@ -2106,11 +2131,12 @@ object ImportPdfGenerator {
             businessProfile = businessProfile,
             documentTitle = "DAMAGE & LOSS REPORT",
             documentNumber = "DMR-${receipt.receiptNumber}",
-            dateFormatted = SimpleDateFormat("dd/MM/yyyy", Locale.US).format(Date(receipt.receiptDate))
+            dateFormatted = SimpleDateFormat("dd/MM/yyyy", Locale.US).format(Date(receipt.receiptDate)),
+            docTheme = docTheme
         )
 
         var y = 140f
-        paint.color = Color.parseColor("#1A202C")
+        paint.color = docTheme.textPrimary
         paint.textSize = 10f
         paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         canvas.drawText("RECEIPT REF: ${receipt.receiptNumber}  |  SHIPMENT: ${shipment.shipmentNumber}", 36f, y, paint)
@@ -2132,18 +2158,18 @@ object ImportPdfGenerator {
         y += 24f
         items.filter { it.damagedQuantity > 0 || it.missingQuantity > 0 }.forEachIndexed { index, item ->
             if (index % 2 == 0) {
-                paint.color = Color.parseColor("#FAFAFA")
+                paint.color = docTheme.tableRowAltBg
                 canvas.drawRect(36f, y, PAGE_WIDTH - 36f, y + 22f, paint)
             }
             val product = productsMap[item.productId]
-            paint.color = Color.parseColor("#1A202C")
+            paint.color = docTheme.textPrimary
             paint.typeface = Typeface.DEFAULT
             canvas.drawText(product?.nameEn ?: item.productId, 44f, y + 15f, paint)
             canvas.drawText("${item.expectedQuantity} pcs", 240f, y + 15f, paint)
             paint.color = Color.parseColor("#C53030")
             canvas.drawText("${item.damagedQuantity} pcs", 320f, y + 15f, paint)
             canvas.drawText("${item.missingQuantity} pcs", 400f, y + 15f, paint)
-            paint.color = Color.parseColor("#792B87")
+            paint.color = docTheme.brandPrimary
             canvas.drawText("Supplier Claim Pending", 470f, y + 15f, paint)
             y += 22f
         }
@@ -2165,8 +2191,10 @@ object ImportPdfGenerator {
         context: Context,
         layers: List<InventoryCostLayer>,
         productsMap: Map<String, Product>,
-        businessProfile: BusinessProfile?
+        businessProfile: BusinessProfile?,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
     ): File {
+        val docTheme = DocumentThemePalette.forPreset(themePreset)
         val document = PdfDocument()
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         val marginX = 36f
@@ -2176,9 +2204,9 @@ object ImportPdfGenerator {
         val dateStr = SimpleDateFormat("dd/MM/yyyy", Locale.US).format(Date())
 
         fun drawLayerTableHeader(canvas: Canvas, headerY: Float): Float {
-            paint.color = Color.parseColor("#EDF2F7")
+            paint.color = docTheme.sectionBoxAltBg
             canvas.drawRect(marginX, headerY, contentRight, headerY + 24f, paint)
-            paint.color = Color.parseColor("#2D3748")
+            paint.color = docTheme.brandDeep
             paint.textSize = 8.5f
             paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             canvas.drawText("PRODUCT", 40f, headerY + 15f, paint)
@@ -2201,7 +2229,8 @@ object ImportPdfGenerator {
             businessProfile = businessProfile,
             documentTitle = "FIFO COST LAYER VALUATION",
             documentNumber = docNo,
-            dateFormatted = dateStr
+            dateFormatted = dateStr,
+            docTheme = docTheme
         )
 
         var y = drawLayerTableHeader(canvas, 134f)
@@ -2227,13 +2256,14 @@ object ImportPdfGenerator {
                     businessProfile = businessProfile,
                     documentTitle = "FIFO COST LAYER VALUATION",
                     documentNumber = "$docNo (P.$pageNumber)",
-                    dateFormatted = dateStr
+                    dateFormatted = dateStr,
+                    docTheme = docTheme
                 )
                 y = drawLayerTableHeader(canvas, 134f)
             }
 
             if (index % 2 == 0) {
-                paint.color = Color.parseColor("#FAFAFA")
+                paint.color = docTheme.tableRowAltBg
                 canvas.drawRect(marginX, y, contentRight, y + rowHeight, paint)
             }
 
@@ -2242,22 +2272,22 @@ object ImportPdfGenerator {
 
             paint.textSize = 8.5f
             paint.typeface = Typeface.DEFAULT
-            paint.color = Color.parseColor("#1A202C")
+            paint.color = docTheme.textPrimary
             prodLines.forEachIndexed { lineIdx, line ->
                 canvas.drawText(line, 40f, y + 13f + lineIdx * 11f, paint)
             }
 
-            paint.color = Color.parseColor("#4A5568")
+            paint.color = docTheme.textSecondary
             canvas.drawText(fitSingleLineText(layer.receiptNumber, paint, 76f), 182f, y + 14f, paint)
             drawRightAlignedText(canvas, "${layer.initialQuantity}", 302f, y + 14f, paint, 38f)
 
-            paint.color = if (layer.remainingQuantity > 0) Color.parseColor("#276749") else Color.parseColor("#718096")
+            paint.color = if (layer.remainingQuantity > 0) Color.parseColor("#276749") else docTheme.textMuted
             drawRightAlignedText(canvas, "${layer.remainingQuantity}", 352f, y + 14f, paint, 42f)
 
-            paint.color = Color.parseColor("#1A202C")
+            paint.color = docTheme.textPrimary
             drawRightAlignedText(canvas, "৳ " + Formatters.formatMinorUnit(layer.unitLandedCostBdtMinor), 448f, y + 14f, paint, 88f)
 
-            paint.color = Color.parseColor("#792B87")
+            paint.color = docTheme.brandPrimary
             paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             drawRightAlignedText(canvas, "৳ " + Formatters.formatMinorUnit(layerValue), 553f, y + 14f, paint, 96f)
             y += rowHeight
@@ -2275,14 +2305,15 @@ object ImportPdfGenerator {
                 businessProfile = businessProfile,
                 documentTitle = "FIFO COST LAYER VALUATION",
                 documentNumber = "$docNo (P.$pageNumber)",
-                dateFormatted = dateStr
+                dateFormatted = dateStr,
+                docTheme = docTheme
             )
             y = 136f
         } else {
             y += 12f
         }
 
-        paint.color = Color.parseColor("#263849")
+        paint.color = docTheme.brandDeep
         paint.textSize = 11f
         paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         canvas.drawText(
@@ -2308,8 +2339,10 @@ object ImportPdfGenerator {
         shipment: ImportShipment,
         cartons: List<ShipmentCarton>,
         productsMap: Map<String, Product>,
-        businessProfile: BusinessProfile?
+        businessProfile: BusinessProfile?,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
     ): File {
+        val docTheme = DocumentThemePalette.forPreset(themePreset)
         val document = PdfDocument()
         val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, 1).create()
         val page = document.startPage(pageInfo)
@@ -2323,21 +2356,22 @@ object ImportPdfGenerator {
             businessProfile = businessProfile,
             documentTitle = "CBM & PACKING REPORT",
             documentNumber = "CBM-${shipment.shipmentNumber}",
-            dateFormatted = SimpleDateFormat("dd/MM/yyyy", Locale.US).format(Date(shipment.shippingDate))
+            dateFormatted = SimpleDateFormat("dd/MM/yyyy", Locale.US).format(Date(shipment.shippingDate)),
+            docTheme = docTheme
         )
 
         var y = 140f
-        paint.color = Color.parseColor("#1A202C")
+        paint.color = docTheme.textPrimary
         paint.textSize = 10f
         paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         canvas.drawText("SHIPMENT: ${shipment.shipmentNumber}  |  METHOD: ${shipment.shippingMethod}", 36f, y, paint)
         canvas.drawText("TOTAL CARTONS: ${shipment.totalCartons}  |  TOTAL CBM: ${shipment.totalCbm} m³  |  GROSS WEIGHT: ${shipment.totalGrossWeightKg} kg", 36f, y + 16f, paint)
 
         y += 45f
-        paint.color = Color.parseColor("#EDF2F7")
+        paint.color = docTheme.sectionBoxAltBg
         canvas.drawRect(36f, y, PAGE_WIDTH - 36f, y + 24f, paint)
 
-        paint.color = Color.parseColor("#2D3748")
+        paint.color = docTheme.brandDeep
         paint.textSize = 9f
         paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         canvas.drawText("CARTON #", 44f, y + 16f, paint)
@@ -2350,18 +2384,18 @@ object ImportPdfGenerator {
         y += 24f
         cartons.forEachIndexed { index, ctn ->
             if (index % 2 == 0) {
-                paint.color = Color.parseColor("#FAFAFA")
+                paint.color = docTheme.tableRowAltBg
                 canvas.drawRect(36f, y, PAGE_WIDTH - 36f, y + 22f, paint)
             }
             val product = productsMap[ctn.productId]
-            paint.color = Color.parseColor("#1A202C")
+            paint.color = docTheme.textPrimary
             paint.typeface = Typeface.DEFAULT
             canvas.drawText(ctn.cartonNumber, 44f, y + 15f, paint)
             canvas.drawText(product?.nameEn ?: ctn.productId, 120f, y + 15f, paint)
             canvas.drawText("${ctn.quantity} pcs", 250f, y + 15f, paint)
             canvas.drawText("${ctn.lengthCm}×${ctn.widthCm}×${ctn.heightCm}", 300f, y + 15f, paint)
             canvas.drawText("${ctn.grossWeightKg} / ${ctn.netWeightKg}", 420f, y + 15f, paint)
-            paint.color = Color.parseColor("#299DB2")
+            paint.color = docTheme.accentPrimary
             paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             canvas.drawText(ctn.cbm, 500f, y + 15f, paint)
             y += 22f

@@ -13,6 +13,7 @@ import android.graphics.RectF
 import android.graphics.Shader
 import android.text.Layout
 import com.pocketdev.advance_erp.core.communication.CompanyBrandInfo
+import com.pocketdev.advance_erp.core.theme.DocumentThemePalette
 import com.pocketdev.advance_erp.core.util.CompanyBrandingHelper
 import com.pocketdev.advance_erp.data.entity.BusinessProfile
 import java.io.File
@@ -390,7 +391,7 @@ object BrandedCanvasComponents {
             close()
         }
         val wave1Paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.argb(46, 209, 179, 255)
+            color = DocumentThemePalette.withAlpha(BrandedDocumentPalette.BrandLavenderWave, 48)
         }
         canvas.drawPath(wave1, wave1Paint)
 
@@ -405,7 +406,7 @@ object BrandedCanvasComponents {
             close()
         }
         val wave2Paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.argb(72, 41, 157, 178)
+            color = DocumentThemePalette.withAlpha(BrandedDocumentPalette.BrandTealAccent, 76)
         }
         canvas.drawPath(wave2, wave2Paint)
 
@@ -482,7 +483,7 @@ object BrandedCanvasComponents {
             val tagPaint = BrandedTypefaceProvider.textPaint(
                 context = context,
                 sizePx = 8.5f * scale,
-                color = Color.argb(228, 240, 232, 255),
+                color = Color.argb(230, 255, 255, 255),
                 weight = DocumentFontWeight.REGULAR
             )
             BrandedTextLayout.drawFittedSingleLine(
@@ -542,7 +543,7 @@ object BrandedCanvasComponents {
                 val rtSubPaint = BrandedTypefaceProvider.textPaint(
                     context = context,
                     sizePx = 9.5f * scale,
-                    color = Color.argb(230, 232, 245, 255),
+                    color = Color.argb(232, 255, 255, 255),
                     weight = DocumentFontWeight.MEDIUM
                 )
                 BrandedTextLayout.drawFittedSingleLine(
@@ -743,7 +744,7 @@ object BrandedCanvasComponents {
         val rightPaint = BrandedTypefaceProvider.textPaint(
             context = context,
             sizePx = 7.5f,
-            color = Color.argb(232, 238, 232, 255),
+            color = Color.argb(232, 255, 255, 255),
             weight = DocumentFontWeight.REGULAR
         )
         val pageLabel = "Page $pageNumber of $totalPages"

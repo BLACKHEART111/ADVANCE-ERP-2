@@ -115,19 +115,15 @@ class ThemeMigrationPhase4Test {
 
     @Test
     fun businessDocumentAndBrandFiles_remainDecoupledFromDynamicThemeStudio() {
-        val protectedFiles = listOf(
-            "src/main/java/com/pocketdev/advance_erp/core/communication/pdf/BrandedCommunicationPdfGenerator.kt",
+        val strictlyProtectedFiles = listOf(
             "src/main/java/com/pocketdev/advance_erp/core/communication/pdf/BrandedPdfSpecBuilder.kt",
-            "src/main/java/com/pocketdev/advance_erp/core/communication/image/BrandedImageCardGenerator.kt",
             "src/main/java/com/pocketdev/advance_erp/core/communication/image/BrandedImageCardSpecBuilder.kt",
             "src/main/java/com/pocketdev/advance_erp/core/util/InvoicePdfGenerator.kt",
-            "src/main/java/com/pocketdev/advance_erp/core/util/LabelPrintingEngine.kt",
             "src/main/java/com/pocketdev/advance_erp/core/pdf/CentralizedPdfReportRegistry.kt",
-            "src/main/java/com/pocketdev/advance_erp/core/util/ControlCenterPdfGenerator.kt",
             "src/main/java/com/pocketdev/advance_erp/core/designsystem/BrandConfig.kt"
         )
 
-        protectedFiles.forEach { path ->
+        strictlyProtectedFiles.forEach { path ->
             val file = File(path)
             assertTrue("Expected protected file to exist: ${file.absolutePath}", file.exists())
             val content = file.readText(Charsets.UTF_8)
@@ -142,6 +138,37 @@ class ThemeMigrationPhase4Test {
             assertFalse(
                 "${file.path} must remain independent from ThemePreset",
                 content.contains("ThemePreset")
+            )
+        }
+
+        val printSafeThemedDocumentFiles = listOf(
+            "src/main/java/com/pocketdev/advance_erp/core/communication/pdf/BrandedCommunicationPdfGenerator.kt",
+            "src/main/java/com/pocketdev/advance_erp/core/communication/image/BrandedImageCardGenerator.kt",
+            "src/main/java/com/pocketdev/advance_erp/core/util/LabelPrintingEngine.kt",
+            "src/main/java/com/pocketdev/advance_erp/core/util/ControlCenterPdfGenerator.kt",
+            "src/main/java/com/pocketdev/advance_erp/core/pdf/CentralizedPdfEngine.kt",
+            "src/main/java/com/pocketdev/advance_erp/core/util/InventoryPdfGenerator.kt",
+            "src/main/java/com/pocketdev/advance_erp/core/util/FinancialPdfGenerator.kt",
+            "src/main/java/com/pocketdev/advance_erp/core/util/LedgerStatementExporter.kt",
+            "src/main/java/com/pocketdev/advance_erp/core/util/ImportPdfGenerator.kt",
+            "src/main/java/com/pocketdev/advance_erp/core/util/ImportExcelGenerator.kt"
+        )
+
+        printSafeThemedDocumentFiles.forEach { path ->
+            val file = File(path)
+            assertTrue("Expected themed document file to exist: ${file.absolutePath}", file.exists())
+            val content = file.readText(Charsets.UTF_8)
+            assertFalse(
+                "${file.path} must not use Compose UI ErpTheme directly (must stay print-safe)",
+                content.contains("ErpTheme")
+            )
+            assertFalse(
+                "${file.path} must not inject Compose ThemeManager directly",
+                content.contains("ThemeManager")
+            )
+            assertTrue(
+                "${file.path} must use print-safe DocumentThemePalette or BrandedDocumentPalette",
+                content.contains("DocumentThemePalette") || content.contains("BrandedDocumentPalette")
             )
         }
     }

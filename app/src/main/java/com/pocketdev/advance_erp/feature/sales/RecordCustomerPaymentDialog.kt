@@ -130,7 +130,7 @@ fun RecordCustomerPaymentDialog(
     }
 
     var selectedCustomerId by remember {
-        mutableStateOf(preselectedInvoice?.customerId ?: preselectedCustomerId ?: customers.firstOrNull()?.id ?: "")
+        mutableStateOf(preselectedInvoice?.customerId ?: preselectedCustomerId ?: "")
     }
     var customerSearchQuery by rememberSaveable { mutableStateOf("") }
     var customerExpanded by rememberSaveable { mutableStateOf(false) }
@@ -165,12 +165,13 @@ fun RecordCustomerPaymentDialog(
 
     var amountStr by remember {
         mutableStateOf(
-            if (preselectedInvoice != null) {
-                (preselectedInvoice.dueAmountMinor / 100.0).toString()
-            } else {
-                val cid = preselectedCustomerId ?: customers.firstOrNull()?.id
-                val due = customers.find { it.id == cid }?.outstandingBalanceMinor ?: 0L
-                if (due > 0L) (due / 100.0).toString() else "0.00"
+            when {
+                preselectedInvoice != null -> (preselectedInvoice.dueAmountMinor / 100.0).toString()
+                !preselectedCustomerId.isNullOrBlank() -> {
+                    val due = customers.find { it.id == preselectedCustomerId }?.outstandingBalanceMinor ?: 0L
+                    if (due > 0L) (due / 100.0).toString() else ""
+                }
+                else -> ""
             }
         )
     }
@@ -321,7 +322,7 @@ fun RecordCustomerPaymentDialog(
                             color = TextSecondary
                         )
                         Spacer(modifier = Modifier.height(4.dp))
-                        if (customers.size > 1) {
+                        if (customers.isNotEmpty()) {
                             OutlinedTextField(
                                 value = customerSearchQuery,
                                 onValueChange = { customerSearchQuery = it },
@@ -345,9 +346,11 @@ fun RecordCustomerPaymentDialog(
                             onExpandedChange = { customerExpanded = it }
                         ) {
                             OutlinedTextField(
-                                value = selectedCustomer?.let { "${it.name} (${it.phone})" } ?: if (isBangla) "গ্রাহক নির্বাচন করুন" else "Select Customer",
+                                value = selectedCustomer?.let { "${it.name} (${it.phone})" }
+                                    ?: if (isBangla) "গ্রাহক নির্বাচন করুন *" else "Select Customer *",
                                 onValueChange = {},
                                 readOnly = true,
+                                isError = selectedCustomer == null && errorMessage != null,
                                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = customerExpanded) },
                                 modifier = Modifier
                                     .menuAnchor()
@@ -757,13 +760,13 @@ fun RecordCustomerPaymentDialog(
                     Button(
                         enabled = !isSaving,
                         onClick = {
+                            if (selectedCustomerId.isBlank()) {
+                                errorMessage = if (isBangla) "একজন গ্রাহক নির্বাচন করুন" else "Please select a customer"
+                                return@Button
+                            }
                             val amount = runCatching { Money.parseFromString(amountStr).minorUnits }.getOrDefault(0L)
                             if (amount <= 0) {
                                 errorMessage = if (isBangla) "সঠিক টাকার পরিমাণ (> ০) দিন" else "Please enter a valid amount > 0"
-                                return@Button
-                            }
-                            if (selectedCustomerId.isBlank()) {
-                                errorMessage = if (isBangla) "একজন গ্রাহক নির্বাচন করুন" else "Please select a customer"
                                 return@Button
                             }
 

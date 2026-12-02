@@ -1,0 +1,6 @@
+{
+  "name": "Advance ERP Pro (v2)",
+  "build": "export PATH=\"/data/user/0/ai.antigem/files/usr/bin:$PATH\" && adev 'GRADLE_OPTS=\"-Xmx2g -XX:MaxMetaspaceSize=768m\" /data/user/0/ai.antigem/files/home/.cache/advance-erp-tools/gradle-8.13/bin/gradle --no-daemon --max-workers=2 :app:assembleV2 --console=plain'",
+  "install": "export PATH=\"/data/user/0/ai.antigem/files/usr/bin:$PATH\" && adb install -r app/build/outputs/apk/v2/app-v2.apk",
+  "launch": "export PATH=\"/data/user/0/ai.antigem/files/usr/bin:$PATH\" && adb shell am start -n com.pocketdev.advance_erp2.v2/com.pocketdev.advance_erp.MainActivity"
+}

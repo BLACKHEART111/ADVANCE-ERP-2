@@ -594,9 +594,7 @@ fun CustomerLookupDialog(
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 items(filteredCustomers, key = { it.id }) { customer ->
-                                    val isSelected = (selectedCustomerId.isNotBlank() && customer.id == selectedCustomerId) ||
-                                        (selectedCustomerId.isBlank() && pendingNewCustomer == null &&
-                                            filteredCustomers.size == 1 && customers.firstOrNull()?.id == customer.id)
+                                    val isSelected = selectedCustomerId.isNotBlank() && customer.id == selectedCustomerId
                                     val photoFileValid = remember(customer.profileImagePath) {
                                         customer.profileImagePath?.takeIf { it.isNotBlank() && File(it).exists() }
                                     }

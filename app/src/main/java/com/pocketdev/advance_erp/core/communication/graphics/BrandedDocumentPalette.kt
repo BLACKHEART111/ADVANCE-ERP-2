@@ -1,30 +1,52 @@
 package com.pocketdev.advance_erp.core.communication.graphics
 
 import com.pocketdev.advance_erp.core.communication.CommunicationStatus
+import com.pocketdev.advance_erp.core.theme.ActiveDocumentTheme
+import com.pocketdev.advance_erp.core.theme.DocumentThemeColors
+import com.pocketdev.advance_erp.core.theme.DocumentThemePalette
+import com.pocketdev.advance_erp.core.theme.ThemePreset
 
 /**
- * Shared light-branded document export color palette and semantic financial tokens.
- * Used identically across A4 PDF documents and HD PNG Image Cards.
+ * Shared print-safe document export color palette and semantic financial tokens.
+ * Resolves brand/surface colors dynamically from the active [ThemePreset] via
+ * [DocumentThemePalette] while keeping paper white (`#FFFFFF`) and financial
+ * semantic colors consistent across A4 PDFs and HD PNG Image Cards.
  */
 object BrandedDocumentPalette {
-    // Brand Identity (Purple + Teal Wave)
-    val BrandPurpleDeep = 0xFF3B0E68.toInt()
-    val BrandPurplePrimary = 0xFF6A1B9A.toInt()
-    val BrandPurpleBright = 0xFF8E24AA.toInt()
-    val BrandTealAccent = 0xFF299DB2.toInt()
-    val BrandTealBright = 0xFF4DD0E1.toInt()
-    val BrandLavenderWave = 0xFFD1B3FF.toInt()
 
-    // Document Surfaces & Cards
-    val PageWhite = 0xFFFFFFFF.toInt()
-    val CardOuterBackdrop = 0xFFF5F0FA.toInt()
-    val SectionBoxBg = 0xFFF7F4FC.toInt()
-    val SectionBoxAltBg = 0xFFF1EBF9.toInt()
-    val SectionBoxBorder = 0xFFE5DBF3.toInt()
-    val TableHeaderStart = 0xFF5B168C.toInt()
-    val TableHeaderEnd = 0xFF8A2BE2.toInt()
-    val TableRowAltBg = 0xFFFAF8FD.toInt()
-    val DividerSubtle = 0xFFE8E2F2.toInt()
+    private val threadPresetOverride = ThreadLocal<ThemePreset?>()
+
+    fun currentColors(): DocumentThemeColors =
+        DocumentThemePalette.forPreset(threadPresetOverride.get() ?: ActiveDocumentTheme.currentPreset)
+
+    fun <T> withPreset(preset: ThemePreset, block: () -> T): T {
+        val prev = threadPresetOverride.get()
+        threadPresetOverride.set(preset)
+        return try {
+            block()
+        } finally {
+            if (prev == null) threadPresetOverride.remove() else threadPresetOverride.set(prev)
+        }
+    }
+
+    // Dynamic Brand Identity (Print-Safe Theme Studio Integration)
+    val BrandPurpleDeep: Int get() = currentColors().brandDeep
+    val BrandPurplePrimary: Int get() = currentColors().brandPrimary
+    val BrandPurpleBright: Int get() = currentColors().brandBright
+    val BrandTealAccent: Int get() = currentColors().accentPrimary
+    val BrandTealBright: Int get() = currentColors().accentBright
+    val BrandLavenderWave: Int get() = currentColors().waveHighlight
+
+    // Document Surfaces & Cards (White paper invariant)
+    const val PageWhite = DocumentThemePalette.PAGE_WHITE
+    val CardOuterBackdrop: Int get() = currentColors().cardOuterBackdrop
+    val SectionBoxBg: Int get() = currentColors().sectionBoxBg
+    val SectionBoxAltBg: Int get() = currentColors().sectionBoxAltBg
+    val SectionBoxBorder: Int get() = currentColors().sectionBoxBorder
+    val TableHeaderStart: Int get() = currentColors().tableHeaderStart
+    val TableHeaderEnd: Int get() = currentColors().tableHeaderEnd
+    val TableRowAltBg: Int get() = currentColors().tableRowAltBg
+    val DividerSubtle: Int get() = currentColors().dividerSubtle
 
     // Semantic Financial Colors
     val PaymentGreenText = 0xFF15803D.toInt()
@@ -45,10 +67,10 @@ object BrandedDocumentPalette {
     val PartialAmberBorder = 0xFFFCD34D.toInt()
 
     // Typography Colors
-    val TextPrimary = 0xFF1E1B2E.toInt()
-    val TextSecondary = 0xFF4B445C.toInt()
-    val TextMuted = 0xFF6E6782.toInt()
-    val TextOnPurple = 0xFFFFFFFF.toInt()
+    val TextPrimary: Int get() = currentColors().textPrimary
+    val TextSecondary: Int get() = currentColors().textSecondary
+    val TextMuted: Int get() = currentColors().textMuted
+    val TextOnPurple: Int get() = currentColors().textOnBrand
 
     enum class BalanceSemanticTone {
         DUE_RED,

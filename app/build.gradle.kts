@@ -30,7 +30,25 @@ android {
         }
     }
 
+    val persistentDebugKeystore = file("/data/user/0/ai.antigem/files/home/.signing/advance-erp-debug.keystore")
+    signingConfigs {
+        getByName("debug") {
+            if (persistentDebugKeystore.exists()) {
+                storeFile = persistentDebugKeystore
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
+        }
+    }
+
     buildTypes {
+        create("v2") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".v2"
+            versionNameSuffix = "-v2"
+            matchingFallbacks += listOf("debug")
+        }
         create("communicationqa") {
             initWith(getByName("debug"))
             applicationIdSuffix = ".communicationqa"

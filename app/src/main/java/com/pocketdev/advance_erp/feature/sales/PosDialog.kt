@@ -91,6 +91,7 @@ fun PosDialog(
     val context = LocalContext.current
     var selectedWarehouse by remember { mutableStateOf(warehouses.firstOrNull()) }
     var selectedCustomer by remember { mutableStateOf<Customer?>(null) }
+    var isWalkInSelected by rememberSaveable { mutableStateOf(false) }
     var isWholesale by rememberSaveable { mutableStateOf(false) }
     val posUiState by salesViewModel.uiState.collectAsState()
     val isPosBangla = posUiState.language == com.pocketdev.advance_erp.core.model.AppLanguage.BANGLA
@@ -256,8 +257,9 @@ fun PosDialog(
     }
 
     val dueMinor = (netTotalMinor - tenderedMinor).coerceAtLeast(0L)
-    val isWalkIn = selectedCustomer == null
-    val canCheckout = cartItems.isNotEmpty() && !isCheckingOut && selectedWarehouse != null &&
+    val hasCustomerChoice = selectedCustomer != null || isWalkInSelected
+    val isWalkIn = selectedCustomer == null && isWalkInSelected
+    val canCheckout = hasCustomerChoice && cartItems.isNotEmpty() && !isCheckingOut && selectedWarehouse != null &&
         (!isWalkIn || dueMinor == 0L)
     var customerMenu by rememberSaveable { mutableStateOf(false) }
     var warehouseMenu by rememberSaveable { mutableStateOf(false) }
@@ -343,16 +345,37 @@ fun PosDialog(
                     // Customer & warehouse
                     ExposedDropdownMenuBox(expanded = customerMenu, onExpandedChange = { customerMenu = it }) {
                         OutlinedTextField(
-                            value = selectedCustomer?.name ?: "Walk-in Cash Customer (নগদ ক্রেতা)",
+                            value = when {
+                                selectedCustomer != null -> "${selectedCustomer!!.name} (${selectedCustomer!!.phone})"
+                                isWalkInSelected -> if (isPosBangla) "নগদ ক্রেতা (Walk-in Cash Customer)" else "Walk-in Cash Customer"
+                                else -> if (isPosBangla) "গ্রাহক / ক্রেতা নির্বাচন করুন *" else "Select Customer *"
+                            },
                             onValueChange = {}, readOnly = true,
-                            label = { Text("Customer / ক্রেতা") },
+                            isError = !hasCustomerChoice && cartItems.isNotEmpty(),
+                            label = { Text("Customer / ক্রেতা *") },
                             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = customerMenu) },
                             modifier = Modifier.menuAnchor().fillMaxWidth()
                         )
                         ExposedDropdownMenu(expanded = customerMenu, onDismissRequest = { customerMenu = false }) {
-                            DropdownMenuItem(text = { Text("Walk-in Cash Customer (নগদ ক্রেতা)") }, onClick = { selectedCustomer = null; customerMenu = false })
+                            DropdownMenuItem(
+                                text = { Text("Walk-in Cash Customer (নগদ ক্রেতা)") },
+                                onClick = {
+                                    selectedCustomer = null
+                                    isWalkInSelected = true
+                                    checkoutError = null
+                                    customerMenu = false
+                                }
+                            )
                             customers.forEach { c ->
-                                DropdownMenuItem(text = { Text("${c.name} • ${c.phone}") }, onClick = { selectedCustomer = c; customerMenu = false })
+                                DropdownMenuItem(
+                                    text = { Text("${c.name} • ${c.phone}") },
+                                    onClick = {
+                                        selectedCustomer = c
+                                        isWalkInSelected = false
+                                        checkoutError = null
+                                        customerMenu = false
+                                    }
+                                )
                             }
                         }
                     }
@@ -769,6 +792,26 @@ fun PosDialog(
                         Text("Auto-print Thermal Receipt", style = MaterialTheme.typography.bodySmall)
                     }
                     lastCreatedReceiptNote?.let { Text(it, color = StatusSuccess, fontWeight = FontWeight.SemiBold) }
+                    if (!hasCustomerChoice && cartItems.isNotEmpty()) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(StatusErrorContainer, RoundedCornerShape(8.dp))
+                                .border(1.dp, StatusError, RoundedCornerShape(8.dp))
+                                .padding(10.dp)
+                        ) {
+                            Text(
+                                text = if (isPosBangla) {
+                                    "বিক্রি সম্পন্ন করতে অনুগ্রহ করে গ্রাহক অথবা নগদ ক্রেতা (Walk-in) নির্বাচন করুন"
+                                } else {
+                                    "Please select a customer or Walk-in Cash Customer to complete sale"
+                                },
+                                color = StatusError,
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
                     checkoutError?.let { errMsg ->
                         Box(
                             modifier = Modifier
@@ -818,6 +861,8 @@ fun PosDialog(
                                 cartItems.clear()
                                 cashTenderedText = ""
                                 overallDiscountText = "0"
+                                selectedCustomer = null
+                                isWalkInSelected = false
                                 lastCreatedReceiptNote = if (dueNow > 0L) "Sale saved. Due: ৳${Formatters.formatMinorUnit(dueNow)}"
                                     else "Sale completed! Change: ৳${Formatters.formatMinorUnit(changeNow)}"
                             },

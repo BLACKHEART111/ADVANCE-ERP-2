@@ -358,7 +358,7 @@ private fun SupplierAndChinaDeliveryTab(
     onSaveSupplierChinaDelivery: (ShipmentSupplierDraft) -> Unit,
     onLinkPoToShipment: (String) -> Unit
 ) {
-    var selectedSupplierId by remember { mutableStateOf(suppliers.firstOrNull()?.id ?: shipment.supplierId) }
+    var selectedSupplierId by remember { mutableStateOf(shipment.supplierId.takeIf { it.isNotBlank() } ?: "") }
     var currency by rememberSaveable { mutableStateOf("CNY") }
     var exchangeRateStr by rememberSaveable { mutableStateOf("17.00") }
     var chinaDeliveryStr by rememberSaveable { mutableStateOf("300.00") }
@@ -436,7 +436,9 @@ private fun SupplierAndChinaDeliveryTab(
                     }
 
                     Button(
+                        enabled = selectedSupplierId.isNotBlank(),
                         onClick = {
+                            if (selectedSupplierId.isBlank()) return@Button
                             val chargeMinor = BigDecimal(chinaDeliveryStr.trim().ifEmpty { "0" })
                                 .multiply(BigDecimal("100"))
                                 .setScale(0, RoundingMode.HALF_UP)

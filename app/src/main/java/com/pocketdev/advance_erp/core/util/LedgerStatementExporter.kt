@@ -3,8 +3,12 @@ package com.pocketdev.advance_erp.core.util
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
+import com.pocketdev.advance_erp.core.theme.ActiveDocumentTheme
+import com.pocketdev.advance_erp.core.theme.DocumentThemePalette
+import com.pocketdev.advance_erp.core.theme.ThemePreset
 import com.pocketdev.advance_erp.data.entity.BusinessProfile
 import com.pocketdev.advance_erp.domain.model.LedgerReport
 import java.io.File
@@ -17,17 +21,36 @@ object LedgerStatementExporter {
     fun money(minor: Long) = BigDecimal.valueOf(minor, 2).toPlainString()
     fun csvCell(value: String): String = "\"" + (if (value.trimStart().firstOrNull() in listOf('=', '+', '-', '@')) "'" else "") + value.replace("\"", "\"\"") + "\""
 
-    fun pdf(context: Context, report: LedgerReport, profile: BusinessProfile?, bn: Boolean): File {
+    fun pdf(
+        context: Context,
+        report: LedgerReport,
+        profile: BusinessProfile?,
+        bn: Boolean,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
+    ): File {
+        val docTheme = DocumentThemePalette.forPreset(themePreset)
         val statement = requireNotNull(report.statement)
         val output = File(File(context.cacheDir, "reports_pdf").apply { mkdirs() }, "party_statement_${System.currentTimeMillis()}.pdf")
         val document = PdfDocument()
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG)
         val date = SimpleDateFormat("dd MMM yyyy", Locale.US)
         var page: PdfDocument.Page? = null
         var y = 0f
         var number = 0
-        fun text(value: String, x: Float, baseline: Float, width: Float, size: Float = 9f, numeric: Boolean = false) {
-            paint.textSize = size; paint.color = Color.rgb(30,41,59); paint.typeface = Typeface.DEFAULT
+        fun text(
+            value: String,
+            x: Float,
+            baseline: Float,
+            width: Float,
+            size: Float = 9f,
+            numeric: Boolean = false,
+            color: Int = docTheme.textPrimary,
+            bold: Boolean = false
+        ) {
+            paint.textSize = size
+            paint.color = color
+            paint.typeface = if (bold) Typeface.create(Typeface.DEFAULT, Typeface.BOLD) else Typeface.DEFAULT
             var fitted = value.replace('\n', ' ')
             if (numeric) {
                 while (paint.measureText(fitted) > width && paint.textSize > 4f) paint.textSize -= .25f
@@ -38,26 +61,34 @@ object LedgerStatementExporter {
             page!!.canvas.drawText(fitted, x, baseline, paint)
         }
         fun finish() {
-            page?.let { text("ADVANCE ERP • ${if (bn) "পৃষ্ঠা" else "Page"} $number • BDT",32f,818f,530f,8f); document.finishPage(it) }
+            page?.let { text("ADVANCE ERP • ${if (bn) "পৃষ্ঠা" else "Page"} $number • BDT",32f,818f,530f,8f, color = docTheme.textMuted); document.finishPage(it) }
             page = null
         }
         fun start(first: Boolean) {
             number++; page = document.startPage(PdfDocument.PageInfo.Builder(595,842,number).create())
-            text(profile?.companyName ?: "ADVANCE ERP",32f,38f,531f,16f)
-            text(statement.partyName + " • " + statement.partyCode,32f,60f,531f,12f)
+            val canvas = page!!.canvas
+            canvas.drawColor(DocumentThemePalette.PAGE_WHITE)
+            bgPaint.color = docTheme.brandDeep
+            canvas.drawRect(0f, 0f, 430f, 6f, bgPaint)
+            bgPaint.color = docTheme.accentPrimary
+            canvas.drawRect(430f, 0f, 595f, 6f, bgPaint)
+            text(profile?.companyName ?: "ADVANCE ERP",32f,38f,531f,16f, color = docTheme.brandDeep, bold = true)
+            text(statement.partyName + " • " + statement.partyCode,32f,60f,531f,12f, color = docTheme.brandPrimary, bold = true)
             val (from,to) = report.filter.dateRangeOption.getBoundsMillis(report.filter.customStartDate, report.filter.customEndDate)
-            text(if (from == 0L && to == Long.MAX_VALUE) "${statement.partyType} • All time" else "${statement.partyType} • ${date.format(Date(from))} — ${date.format(Date(to))}",32f,79f,531f)
+            text(if (from == 0L && to == Long.MAX_VALUE) "${statement.partyType} • All time" else "${statement.partyType} • ${date.format(Date(from))} — ${date.format(Date(to))}",32f,79f,531f, color = docTheme.textSecondary)
             y = 100f
             if (first) {
                 val labels = if (bn) listOf("প্রারম্ভিক", "ডেবিট", "ক্রেডিট", "সমাপনী") else listOf("Opening", "Debit", "Credit", "Closing")
                 val values = listOf(statement.openingBalanceMinor, statement.totalDebitMinor, statement.totalCreditMinor, statement.closingBalanceMinor)
-                labels.forEachIndexed { i,label -> text(label,32f+i*133f,y,125f); text(money(values[i]),32f+i*133f,y+18f,125f,11f,true) }
+                labels.forEachIndexed { i,label -> text(label,32f+i*133f,y,125f, color = docTheme.textSecondary); text(money(values[i]),32f+i*133f,y+18f,125f,11f,true, color = docTheme.brandDeep, bold = true) }
                 y += 42f
-                text(if (bn) "ব্যালেন্স সম্পূর্ণ সময়সীমার; নিচে নির্বাচিত filter-এর লেনদেন।" else "Balances cover the full period; rows below follow the selected filters.",32f,y,531f,8f)
+                text(if (bn) "ব্যালেন্স সম্পূর্ণ সময়সীমার; নিচে নির্বাচিত filter-এর লেনদেন।" else "Balances cover the full period; rows below follow the selected filters.",32f,y,531f,8f, color = docTheme.textMuted)
                 y += 15f
-                if (report.legacyOpeningMinor != 0L) { text("Opening includes legacy/reconciliation difference: ${money(report.legacyOpeningMinor)} BDT. Verify source opening balance.",32f,y,531f,8f); y+=16f }
+                if (report.legacyOpeningMinor != 0L) { text("Opening includes legacy/reconciliation difference: ${money(report.legacyOpeningMinor)} BDT. Verify source opening balance.",32f,y,531f,8f, color = docTheme.brandPrimary); y+=16f }
             }
-            listOf("Date" to 32f,"Reference / Details" to 98f,"Debit" to 354f,"Credit" to 425f,"Balance" to 496f).forEach { (label,x) -> text(label,x,y,if(x==98f)245f else 64f,9f) }
+            bgPaint.color = docTheme.sectionBoxAltBg
+            canvas.drawRoundRect(RectF(28f, y - 12f, 567f, y + 6f), 4f, 4f, bgPaint)
+            listOf("Date" to 32f,"Reference / Details" to 98f,"Debit" to 354f,"Credit" to 425f,"Balance" to 496f).forEach { (label,x) -> text(label,x,y,if(x==98f)245f else 64f,9f, color = docTheme.brandDeep, bold = true) }
             y+=20f
         }
         try {

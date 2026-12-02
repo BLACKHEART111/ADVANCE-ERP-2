@@ -3,6 +3,7 @@ package com.pocketdev.advance_erp.feature.communication
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pocketdev.advance_erp.core.communication.*
+import com.pocketdev.advance_erp.core.theme.ThemeManager
 import com.pocketdev.advance_erp.data.entity.*
 import com.pocketdev.advance_erp.domain.repository.CommunicationRepository
 import com.pocketdev.advance_erp.domain.repository.SalesRepository
@@ -53,7 +54,8 @@ data class CommunicationUiState(
 @HiltViewModel
 class CommunicationViewModel @Inject constructor(
     private val repository: CommunicationRepository,
-    private val salesRepository: SalesRepository
+    private val salesRepository: SalesRepository,
+    private val themeManager: ThemeManager
 ) : ViewModel() {
 
     private val mutable = MutableStateFlow(CommunicationUiState())
@@ -90,6 +92,32 @@ class CommunicationViewModel @Inject constructor(
             repository.observeAuthorizedHistory().collect { h ->
                 mutable.update { it.copy(history = h) }
             }
+        }
+        viewModelScope.launch {
+            themeManager.savedPreferences
+                .map { it.preset }
+                .distinctUntilChanged()
+                .drop(1)
+                .collect {
+                    val cur = mutable.value
+                    val prepared = cur.prepared ?: return@collect
+                    val keepXlsx = prepared.attachment?.extension.equals("xlsx", ignoreCase = true)
+                    mutable.update { current ->
+                        current.copy(
+                            prepared = current.prepared?.copy(
+                                pdfFile = null,
+                                attachment = if (keepXlsx) current.prepared.attachment else null,
+                                imageCardFile = null,
+                                imageCardPages = emptyList()
+                            )
+                        )
+                    }
+                    when (cur.activePreviewTab) {
+                        SharePreviewTab.PDF -> if (!keepXlsx) ensurePdfGenerated()
+                        SharePreviewTab.IMAGE -> ensureImageCardsGenerated()
+                        SharePreviewTab.TEXT -> Unit
+                    }
+                }
         }
         refreshCacheStats()
     }

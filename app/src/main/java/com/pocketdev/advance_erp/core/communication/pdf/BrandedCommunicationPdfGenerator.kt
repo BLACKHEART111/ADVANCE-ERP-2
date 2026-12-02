@@ -23,6 +23,8 @@ import com.pocketdev.advance_erp.core.communication.graphics.BrandedTextLayout
 import com.pocketdev.advance_erp.core.communication.graphics.BrandedTypefaceProvider
 import com.pocketdev.advance_erp.core.communication.graphics.BrandedVectorIcons
 import com.pocketdev.advance_erp.core.communication.graphics.DocumentFontWeight
+import com.pocketdev.advance_erp.core.theme.ActiveDocumentTheme
+import com.pocketdev.advance_erp.core.theme.ThemePreset
 import com.pocketdev.advance_erp.core.util.CompanyBrandingHelper
 import com.pocketdev.advance_erp.core.util.QrCodeGenerator
 import com.pocketdev.advance_erp.data.entity.CommunicationSettings
@@ -52,8 +54,9 @@ object BrandedCommunicationPdfGenerator {
         document: SafeDocument,
         settings: CommunicationSettings,
         language: String,
-        outputFile: File
-    ): File {
+        outputFile: File,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
+    ): File = BrandedDocumentPalette.withPreset(themePreset) {
         val spec = BrandedPdfSpecBuilder.buildSpec(document, settings, language)
         val brand = document.brand ?: CompanyBrandInfo(companyName = "ADVANCE ERP")
         val fonts = PdfFontSet.create(context)
@@ -271,7 +274,7 @@ object BrandedCommunicationPdfGenerator {
             }
             if (outputFile.exists()) outputFile.delete()
             check(tmpFile.renameTo(outputFile)) { "Failed to persist PDF output file" }
-            return outputFile
+            outputFile
         } finally {
             pdfDocument.close()
             thumbnailCache.values.forEach { if (!it.isRecycled) it.recycle() }
@@ -309,7 +312,7 @@ object BrandedCommunicationPdfGenerator {
                 bodyMuted75 = BrandedTypefaceProvider.textPaint(context, 7.2f, BrandedDocumentPalette.TextMuted, DocumentFontWeight.REGULAR),
                 bodyMuted8 = BrandedTypefaceProvider.textPaint(context, 8f, BrandedDocumentPalette.TextMuted, DocumentFontWeight.REGULAR),
                 tableHdr78 = BrandedTypefaceProvider.textPaint(context, 7.8f, Color.WHITE, DocumentFontWeight.BOLD),
-                tableHdrSub65 = BrandedTypefaceProvider.textPaint(context, 6.4f, Color.argb(230, 240, 232, 255), DocumentFontWeight.REGULAR),
+                tableHdrSub65 = BrandedTypefaceProvider.textPaint(context, 6.4f, Color.argb(232, 255, 255, 255), DocumentFontWeight.REGULAR),
                 cellBold8 = BrandedTypefaceProvider.textPaint(context, 8.2f, BrandedDocumentPalette.TextPrimary, DocumentFontWeight.BOLD),
                 cellReg78 = BrandedTypefaceProvider.textPaint(context, 7.8f, BrandedDocumentPalette.TextPrimary, DocumentFontWeight.REGULAR),
                 cellSmall68 = BrandedTypefaceProvider.textPaint(context, 6.8f, BrandedDocumentPalette.TextMuted, DocumentFontWeight.REGULAR),
@@ -471,7 +474,7 @@ object BrandedCommunicationPdfGenerator {
 
         val rightPaint = TextPaint(fonts.bodyReg8).apply {
             textSize = 8.5f
-            color = Color.argb(235, 240, 232, 255)
+            color = Color.argb(232, 255, 255, 255)
         }
         BrandedTextLayout.drawFittedSingleLine(
             canvas = canvas,
@@ -648,7 +651,7 @@ object BrandedCommunicationPdfGenerator {
             }
 
             val labelPaint = TextPaint(fonts.bodyMuted75).apply {
-                color = if (box.highlightedPurple) Color.argb(230, 240, 232, 255) else BrandedDocumentPalette.TextMuted
+                color = if (box.highlightedPurple) Color.argb(232, 255, 255, 255) else BrandedDocumentPalette.TextMuted
             }
             val valPaint = TextPaint(fonts.bodyBold85).apply {
                 textSize = 8.8f

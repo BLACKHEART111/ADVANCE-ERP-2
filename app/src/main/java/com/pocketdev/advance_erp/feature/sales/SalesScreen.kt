@@ -298,6 +298,7 @@ fun SalesScreen(
                                 accentColor = PrimaryPurple,
                                 onClick = {
                                     isSalesFabExpanded = false
+                                    viewModel.clearSelectedInvoice()
                                     collectDueCustomerId = null
                                     viewModel.refreshNextPaymentNumber()
                                     showRecordPaymentDialog = true
@@ -396,6 +397,7 @@ fun SalesScreen(
                 when (selectedTabIndex) {
                     0 -> InvoicesTab(
                         invoices = uiState.invoices,
+                        customers = uiState.customers,
                         searchQuery = searchQuery,
                         statusFilter = selectedStatusFilter,
                         isBangla = isBangla,
@@ -480,6 +482,7 @@ fun SalesScreen(
                             viewModel.voidCustomerPayment(paymentId, reason)
                         },
                         onRecordPaymentClick = {
+                            viewModel.clearSelectedInvoice()
                             collectDueCustomerId = null
                             viewModel.refreshNextPaymentNumber()
                             showRecordPaymentDialog = true
@@ -832,9 +835,40 @@ fun SalesScreen(
     }
 }
 
+internal fun filterSalesInvoices(
+    invoices: List<SalesInvoice>,
+    customersById: Map<String, Customer>,
+    searchQuery: String,
+    statusFilter: String
+): List<SalesInvoice> {
+    val rawQ = searchQuery.trim()
+    val normQ = Formatters.normalizeAsciiNumberInput(rawQ)
+    return invoices.filter { inv ->
+        val matchesSearch = if (rawQ.isBlank()) {
+            true
+        } else {
+            val cust = customersById[inv.customerId]
+            val phoneRaw = cust?.phone.orEmpty()
+            val phoneNorm = Formatters.normalizeAsciiNumberInput(phoneRaw)
+            val codeRaw = cust?.customerCode.orEmpty()
+            val codeNorm = Formatters.normalizeAsciiNumberInput(codeRaw)
+            inv.invoiceNumber.contains(rawQ, ignoreCase = true) ||
+                Formatters.normalizeAsciiNumberInput(inv.invoiceNumber).contains(normQ, ignoreCase = true) ||
+                inv.customerName.contains(rawQ, ignoreCase = true) ||
+                phoneRaw.contains(rawQ, ignoreCase = true) ||
+                (normQ.isNotBlank() && phoneNorm.contains(normQ, ignoreCase = true)) ||
+                codeRaw.contains(rawQ, ignoreCase = true) ||
+                (normQ.isNotBlank() && codeNorm.contains(normQ, ignoreCase = true))
+        }
+        val matchesStatus = if (statusFilter == "ALL") true else inv.status == statusFilter
+        matchesSearch && matchesStatus
+    }
+}
+
 @Composable
 private fun InvoicesTab(
     invoices: List<SalesInvoice>,
+    customers: List<Customer> = emptyList(),
     searchQuery: String,
     statusFilter: String,
     isBangla: Boolean,
@@ -845,14 +879,15 @@ private fun InvoicesTab(
     onEditInvoice: (SalesInvoice) -> Unit = {}
 ) {
     val dateFormat = SimpleDateFormat("dd MMM yyyy", Locale.US)
+    val customersById = remember(customers) { customers.associateBy { it.id } }
 
-    val filtered = remember(invoices, searchQuery, statusFilter) {
-        invoices.filter { inv ->
-            val matchesSearch = inv.invoiceNumber.contains(searchQuery, ignoreCase = true) ||
-                    inv.customerName.contains(searchQuery, ignoreCase = true)
-            val matchesStatus = if (statusFilter == "ALL") true else inv.status == statusFilter
-            matchesSearch && matchesStatus
-        }
+    val filtered = remember(invoices, customersById, searchQuery, statusFilter) {
+        filterSalesInvoices(
+            invoices = invoices,
+            customersById = customersById,
+            searchQuery = searchQuery,
+            statusFilter = statusFilter
+        )
     }
 
     LazyColumn(
@@ -867,8 +902,26 @@ private fun InvoicesTab(
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = onSearchChange,
-                placeholder = { Text(if (isBangla) "চালান নং অথবা গ্রাহকের নামে খুঁজুন..." else "Search by Invoice # or Customer...") },
+                placeholder = {
+                    Text(
+                        text = if (isBangla) {
+                            "চালান নং, গ্রাহকের নাম বা মোবাইল নম্বরে খুঁজুন..."
+                        } else {
+                            "Search by Invoice #, Customer or Phone..."
+                        },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                },
                 leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null, tint = TextMuted) },
+                trailingIcon = {
+                    if (searchQuery.isNotBlank()) {
+                        IconButton(onClick = { onSearchChange("") }) {
+                            Icon(Icons.Outlined.Close, contentDescription = "Clear", tint = TextMuted)
+                        }
+                    }
+                },
+                singleLine = true,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 4.dp),
@@ -931,6 +984,7 @@ private fun InvoicesTab(
         }
 
         items(filtered) { inv ->
+            val cust = customersById[inv.customerId]
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -945,12 +999,18 @@ private fun InvoicesTab(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = inv.invoiceNumber,
-                            fontWeight = FontWeight.Bold,
-                            color = TextPrimary,
-                            style = MaterialTheme.typography.titleMedium
-                        )
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = PrimaryPurple.copy(alpha = 0.1f)
+                        ) {
+                            Text(
+                                text = inv.invoiceNumber,
+                                fontWeight = FontWeight.Bold,
+                                color = PrimaryPurple,
+                                style = MaterialTheme.typography.labelLarge,
+                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                            )
+                        }
                         val invSemantic = ErpTheme.semantic
                         val (invStatus, statusLabel) = when (inv.status) {
                             "PAID" -> FinancialSemanticStatus.FULLY_PAID to (if (isBangla) "পরিশোধিত" else "Paid")
@@ -1009,9 +1069,23 @@ private fun InvoicesTab(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "${inv.customerName} • ${dateFormat.format(Date(inv.invoiceDate))}",
+                        text = inv.customerName,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = TextPrimary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    val phoneLabel = cust?.phone?.takeIf { it.isNotBlank() && !it.equals("N/A", ignoreCase = true) }
+                    Text(
+                        text = if (phoneLabel != null) {
+                            "$phoneLabel • ${dateFormat.format(Date(inv.invoiceDate))}"
+                        } else {
+                            dateFormat.format(Date(inv.invoiceDate))
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
                     )
@@ -1024,15 +1098,15 @@ private fun InvoicesTab(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column {
-                            Text("Total Bill:", style = MaterialTheme.typography.labelSmall, color = TextMuted)
+                            Text(if (isBangla) "মোট বিল:" else "Total Bill:", style = MaterialTheme.typography.labelSmall, color = TextMuted)
                             Text("৳" + Formatters.formatMinorUnit(inv.totalAmountMinor), fontWeight = FontWeight.Bold, color = TextPrimary)
                         }
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("Paid:", style = MaterialTheme.typography.labelSmall, color = TextMuted)
+                            Text(if (isBangla) "পরিশোধ:" else "Paid:", style = MaterialTheme.typography.labelSmall, color = TextMuted)
                             Text("৳" + Formatters.formatMinorUnit(inv.paidAmountMinor), fontWeight = FontWeight.SemiBold, color = StatusSuccess)
                         }
                         Column(horizontalAlignment = Alignment.End) {
-                            Text("Balance Due:", style = MaterialTheme.typography.labelSmall, color = TextMuted)
+                            Text(if (isBangla) "বকেয়া:" else "Balance Due:", style = MaterialTheme.typography.labelSmall, color = TextMuted)
                             Text(
                                 "৳" + Formatters.formatMinorUnit(inv.dueAmountMinor),
                                 fontWeight = FontWeight.Bold,
@@ -1824,8 +1898,19 @@ private fun ReturnsTab(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(ret.returnNumber, fontWeight = FontWeight.Bold, color = TextPrimary)
-                            Text("Inv #${ret.invoiceNumber} • ${ret.customerName}", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                            Text(
+                                text = ret.customerName,
+                                fontWeight = FontWeight.Bold,
+                                color = TextPrimary,
+                                style = MaterialTheme.typography.titleMedium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = "${ret.returnNumber} • Inv #${ret.invoiceNumber}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextSecondary
+                            )
                         }
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
@@ -1855,7 +1940,7 @@ private fun ReturnsTab(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = "Refund Mode: ${ret.refundOption}",
+                            text = if (isBangla) "ফেরত মাধ্যম: ${ret.refundOption}" else "Refund Mode: ${ret.refundOption}",
                             style = MaterialTheme.typography.labelSmall,
                             color = SecondaryTeal,
                             fontWeight = FontWeight.SemiBold
@@ -1868,7 +1953,11 @@ private fun ReturnsTab(
                     }
                     if (!ret.reason.isNullOrBlank()) {
                         Spacer(modifier = Modifier.height(2.dp))
-                        Text("Reason: ${ret.reason}", style = MaterialTheme.typography.labelSmall, color = TextMuted)
+                        Text(
+                            text = if (isBangla) "কারণ: ${ret.reason}" else "Reason: ${ret.reason}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = TextMuted
+                        )
                     }
                 }
             }

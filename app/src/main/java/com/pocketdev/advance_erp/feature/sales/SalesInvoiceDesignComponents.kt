@@ -393,9 +393,11 @@ internal fun SalesCustomerHeroSection(
     canChangeCustomer: Boolean = true,
     onChangeCustomerClick: () -> Unit
 ) {
+    val hasCustomerSelected = customer != null || pendingNewCustomer != null
     val displayName = pendingNewCustomer?.name ?: customer?.name
-        ?: if (isBangla) "গ্রাহক নির্বাচন করুন" else "Select Customer"
-    val displayPhone = pendingNewCustomer?.phone ?: customer?.phone ?: "-"
+        ?: if (isBangla) "গ্রাহক নির্বাচন করুন *" else "Select Customer *"
+    val displayPhone = pendingNewCustomer?.phone ?: customer?.phone
+        ?: if (isBangla) "চালান তৈরির আগে গ্রাহক নির্বাচন আবশ্যক" else "Customer selection is required before saving"
     val displayAddress = pendingNewCustomer?.address ?: customer?.address.orEmpty()
     val photoPath = pendingNewCustomer?.profileImagePath ?: customer?.profileImagePath
     val validPhoto = remember(photoPath) {
@@ -413,10 +415,19 @@ internal fun SalesCustomerHeroSection(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         // Customer Banner Card
         Surface(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp))
+                .then(
+                    if (canChangeCustomer) Modifier.clickable(onClick = onChangeCustomerClick)
+                    else Modifier
+                ),
             shape = RoundedCornerShape(16.dp),
             color = Color.Transparent,
-            border = BorderStroke(1.dp, palette.customerBorder),
+            border = BorderStroke(
+                width = if (!hasCustomerSelected) 1.5.dp else 1.dp,
+                color = if (!hasCustomerSelected) palette.primaryPurple.copy(alpha = 0.65f) else palette.customerBorder
+            ),
             shadowElevation = if (palette.isDark) 0.dp else 1.dp
         ) {
             Row(
@@ -463,25 +474,35 @@ internal fun SalesCustomerHeroSection(
                         fontSize = 14.sp,
                         letterSpacing = (-0.2).sp,
                         fontWeight = FontWeight.Bold,
-                        color = palette.textPrimary,
+                        color = if (hasCustomerSelected) palette.textPrimary else palette.primaryPurpleStrong,
                         maxLines = 2,
                         lineHeight = 17.sp,
                         overflow = TextOverflow.Ellipsis
                     )
                     Spacer(modifier = Modifier.height(2.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Outlined.Phone,
-                            contentDescription = "Phone",
-                            tint = palette.textSecondary,
-                            modifier = Modifier.size(12.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
+                    if (hasCustomerSelected) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Outlined.Phone,
+                                contentDescription = "Phone",
+                                tint = palette.textSecondary,
+                                modifier = Modifier.size(12.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = displayPhone,
+                                fontSize = 11.5.sp,
+                                color = palette.textSecondary,
+                                maxLines = 1
+                            )
+                        }
+                    } else {
                         Text(
                             text = displayPhone,
-                            fontSize = 11.5.sp,
+                            fontSize = 11.sp,
                             color = palette.textSecondary,
-                            maxLines = 1
+                            maxLines = 2,
+                            lineHeight = 14.sp
                         )
                     }
                     if (displayAddress.isNotBlank()) {
@@ -511,25 +532,32 @@ internal fun SalesCustomerHeroSection(
                     Surface(
                         onClick = onChangeCustomerClick,
                         shape = RoundedCornerShape(10.dp),
-                        color = palette.cardBg,
-                        border = BorderStroke(1.dp, palette.customerBorder)
+                        color = if (hasCustomerSelected) palette.cardBg else palette.primaryPurpleStrong,
+                        border = BorderStroke(
+                            1.dp,
+                            if (hasCustomerSelected) palette.customerBorder else palette.primaryPurpleStrong
+                        )
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
-                                imageVector = Icons.Outlined.Edit,
-                                contentDescription = "Change",
-                                tint = palette.primaryPurple,
+                                imageVector = if (hasCustomerSelected) Icons.Outlined.Edit else Icons.Outlined.Search,
+                                contentDescription = if (hasCustomerSelected) "Change" else "Select",
+                                tint = if (hasCustomerSelected) palette.primaryPurple else MaterialTheme.colorScheme.onPrimary,
                                 modifier = Modifier.size(12.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = if (isBangla) "পরিবর্তন" else "Change",
+                                text = if (hasCustomerSelected) {
+                                    if (isBangla) "পরিবর্তন" else "Change"
+                                } else {
+                                    if (isBangla) "নির্বাচন" else "Select"
+                                },
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = palette.textPrimary
+                                color = if (hasCustomerSelected) palette.textPrimary else MaterialTheme.colorScheme.onPrimary
                             )
                         }
                     }
@@ -538,63 +566,65 @@ internal fun SalesCustomerHeroSection(
         }
 
         // 4 Single-Row Historical KPI Badges (kept strictly separate from current invoice due!)
-        fun kpiWeight(title: String, minor: Long): Float {
-            val vLen = ("৳" + Formatters.formatMinorUnit(minor)).length
-            return maxOf(title.length * 0.72f, vLen * 1.02f).coerceIn(6.8f, 11.5f)
-        }
-        val salesTitle = if (isBangla) "মোট বিক্রয়" else "Total Sales"
-        val paidTitle = if (isBangla) "পরিশোধ" else "Paid"
-        val dueTitle = if (isBangla) "আগের বকেয়া" else "Due"
-        val returnsTitle = if (isBangla) "ফেরত" else "Returns"
+        if (hasCustomerSelected) {
+            fun kpiWeight(title: String, minor: Long): Float {
+                val vLen = ("৳" + Formatters.formatMinorUnit(minor)).length
+                return maxOf(title.length * 0.72f, vLen * 1.02f).coerceIn(6.8f, 11.5f)
+            }
+            val salesTitle = if (isBangla) "মোট বিক্রয়" else "Total Sales"
+            val paidTitle = if (isBangla) "পরিশোধ" else "Paid"
+            val dueTitle = if (isBangla) "আগের বকেয়া" else "Due"
+            val returnsTitle = if (isBangla) "ফেরত" else "Returns"
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(5.dp)
-        ) {
-            CustomerKpiPill(
-                title = salesTitle,
-                amountMinor = totalSalesMinor,
-                icon = Icons.Outlined.ShoppingCart,
-                cardBg = palette.kpiSalesBg,
-                iconBg = palette.kpiSalesIconBg,
-                iconTint = palette.kpiSalesIcon,
-                valueColor = palette.textPrimary,
-                labelColor = palette.textSecondary,
-                modifier = Modifier.weight(kpiWeight(salesTitle, totalSalesMinor))
-            )
-            CustomerKpiPill(
-                title = paidTitle,
-                amountMinor = lifetimePaidMinor,
-                icon = Icons.Outlined.AccountBalanceWallet,
-                cardBg = palette.kpiPaidBg,
-                iconBg = palette.kpiPaidIconBg,
-                iconTint = palette.kpiPaidIcon,
-                valueColor = palette.kpiPaidText,
-                labelColor = palette.textSecondary,
-                modifier = Modifier.weight(kpiWeight(paidTitle, lifetimePaidMinor))
-            )
-            CustomerKpiPill(
-                title = dueTitle,
-                amountMinor = historicalDueMinor,
-                icon = Icons.Outlined.Payments,
-                cardBg = palette.kpiDueBg,
-                iconBg = palette.kpiDueIconBg,
-                iconTint = palette.kpiDueIcon,
-                valueColor = if (historicalDueMinor > 0L) palette.kpiDueText else palette.textPrimary,
-                labelColor = palette.textSecondary,
-                modifier = Modifier.weight(kpiWeight(dueTitle, historicalDueMinor))
-            )
-            CustomerKpiPill(
-                title = returnsTitle,
-                amountMinor = totalReturnsMinor,
-                icon = Icons.Outlined.Replay,
-                cardBg = palette.kpiReturnBg,
-                iconBg = palette.kpiReturnIconBg,
-                iconTint = palette.kpiReturnIcon,
-                valueColor = palette.textPrimary,
-                labelColor = palette.textSecondary,
-                modifier = Modifier.weight(kpiWeight(returnsTitle, totalReturnsMinor))
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                CustomerKpiPill(
+                    title = salesTitle,
+                    amountMinor = totalSalesMinor,
+                    icon = Icons.Outlined.ShoppingCart,
+                    cardBg = palette.kpiSalesBg,
+                    iconBg = palette.kpiSalesIconBg,
+                    iconTint = palette.kpiSalesIcon,
+                    valueColor = palette.textPrimary,
+                    labelColor = palette.textSecondary,
+                    modifier = Modifier.weight(kpiWeight(salesTitle, totalSalesMinor))
+                )
+                CustomerKpiPill(
+                    title = paidTitle,
+                    amountMinor = lifetimePaidMinor,
+                    icon = Icons.Outlined.AccountBalanceWallet,
+                    cardBg = palette.kpiPaidBg,
+                    iconBg = palette.kpiPaidIconBg,
+                    iconTint = palette.kpiPaidIcon,
+                    valueColor = palette.kpiPaidText,
+                    labelColor = palette.textSecondary,
+                    modifier = Modifier.weight(kpiWeight(paidTitle, lifetimePaidMinor))
+                )
+                CustomerKpiPill(
+                    title = dueTitle,
+                    amountMinor = historicalDueMinor,
+                    icon = Icons.Outlined.Payments,
+                    cardBg = palette.kpiDueBg,
+                    iconBg = palette.kpiDueIconBg,
+                    iconTint = palette.kpiDueIcon,
+                    valueColor = if (historicalDueMinor > 0L) palette.kpiDueText else palette.textPrimary,
+                    labelColor = palette.textSecondary,
+                    modifier = Modifier.weight(kpiWeight(dueTitle, historicalDueMinor))
+                )
+                CustomerKpiPill(
+                    title = returnsTitle,
+                    amountMinor = totalReturnsMinor,
+                    icon = Icons.Outlined.Replay,
+                    cardBg = palette.kpiReturnBg,
+                    iconBg = palette.kpiReturnIconBg,
+                    iconTint = palette.kpiReturnIcon,
+                    valueColor = palette.textPrimary,
+                    labelColor = palette.textSecondary,
+                    modifier = Modifier.weight(kpiWeight(returnsTitle, totalReturnsMinor))
+                )
+            }
         }
     }
 }

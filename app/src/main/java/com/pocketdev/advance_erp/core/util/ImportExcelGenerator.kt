@@ -1,6 +1,10 @@
 package com.pocketdev.advance_erp.core.util
 
 import android.content.Context
+import com.pocketdev.advance_erp.core.theme.ActiveDocumentTheme
+import com.pocketdev.advance_erp.core.theme.DocumentThemeColors
+import com.pocketdev.advance_erp.core.theme.DocumentThemePalette
+import com.pocketdev.advance_erp.core.theme.ThemePreset
 import com.pocketdev.advance_erp.data.entity.BusinessProfile
 import com.pocketdev.advance_erp.data.entity.Product
 import com.pocketdev.advance_erp.data.entity.ProductVariant
@@ -101,7 +105,8 @@ object ImportExcelGenerator {
         variantsMap: Map<String, ProductVariant> = emptyMap(),
         itemImagePaths: Map<String, String> = emptyMap(),
         cartons: List<ShipmentCarton> = emptyList(),
-        selectedCartonNumbers: Set<String>? = null
+        selectedCartonNumbers: Set<String>? = null,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
     ): File {
         val isPartial = selectedCartonNumbers != null && cartons.isNotEmpty()
         val suffix = if (isPartial) "_Selected_${selectedCartonNumbers!!.size}CTN" else ""
@@ -116,7 +121,8 @@ object ImportExcelGenerator {
             variantsMap = variantsMap,
             itemImagePaths = itemImagePaths,
             cartons = cartons,
-            selectedCartonNumbers = selectedCartonNumbers
+            selectedCartonNumbers = selectedCartonNumbers,
+            themePreset = themePreset
         )
     }
 
@@ -133,7 +139,8 @@ object ImportExcelGenerator {
         thumbnailBytesProvider: (String) -> ByteArray? = { path ->
             ImportPdfGenerator.loadSquareThumbnailJpegBytes(path, targetPx = 120)
         },
-        selectedCartonNumbers: Set<String>? = null
+        selectedCartonNumbers: Set<String>? = null,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
     ): File {
         val exportData = PoExportDataBuilder.build(
             order = order,
@@ -199,7 +206,7 @@ $drawingOverrideXml</Types>"""
 </workbook>"""
             writeZipEntry(zos, "xl/workbook.xml", workbookXml)
 
-            writeZipEntry(zos, "xl/styles.xml", buildSupplierStylesXml())
+            writeZipEntry(zos, "xl/styles.xml", buildSupplierStylesXml(DocumentThemePalette.forPreset(themePreset)))
             writeZipEntry(zos, "xl/worksheets/sheet1.xml", sheet1Xml)
             writeZipEntry(zos, "xl/worksheets/sheet2.xml", sheet2Xml)
             writeZipEntry(zos, "xl/worksheets/sheet3.xml", sheet3Xml)
@@ -256,7 +263,8 @@ $drawingOverrideXml</Types>"""
         variantsMap: Map<String, ProductVariant> = emptyMap(),
         itemImagePaths: Map<String, String> = emptyMap(),
         cartons: List<ShipmentCarton> = emptyList(),
-        selectedCartonNumbers: Set<String>? = null
+        selectedCartonNumbers: Set<String>? = null,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
     ): File {
         val isPartial = selectedCartonNumbers != null && cartons.isNotEmpty()
         val suffix = if (isPartial) "_Selected_${selectedCartonNumbers!!.size}CTN" else ""
@@ -274,7 +282,8 @@ $drawingOverrideXml</Types>"""
             variantsMap = variantsMap,
             itemImagePaths = itemImagePaths,
             cartons = cartons,
-            selectedCartonNumbers = selectedCartonNumbers
+            selectedCartonNumbers = selectedCartonNumbers,
+            themePreset = themePreset
         )
     }
 
@@ -291,7 +300,8 @@ $drawingOverrideXml</Types>"""
         thumbnailBytesProvider: (String) -> ByteArray? = { path ->
             ImportPdfGenerator.loadSquareThumbnailJpegBytes(path, targetPx = 120)
         },
-        selectedCartonNumbers: Set<String>? = null
+        selectedCartonNumbers: Set<String>? = null,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
     ): File {
         val exportData = PoExportDataBuilder.build(
             order = order,
@@ -353,7 +363,7 @@ $drawingOverrideXml</Types>"""
 </workbook>"""
             writeZipEntry(zos, "xl/workbook.xml", workbookXml)
 
-            writeZipEntry(zos, "xl/styles.xml", buildSupplierStylesXml())
+            writeZipEntry(zos, "xl/styles.xml", buildSupplierStylesXml(DocumentThemePalette.forPreset(themePreset)))
             writeZipEntry(zos, "xl/worksheets/sheet1.xml", sheet1Xml)
             writeZipEntry(zos, "xl/worksheets/sheet2.xml", sheet2Xml)
             writeZipEntry(zos, "xl/worksheets/sheet3.xml", sheet3Xml)
@@ -421,7 +431,11 @@ $drawingOverrideXml</Types>"""
      * 22: Zebra int right (#,##0)
      * 23: Zebra currency right (#,##0.00)
      */
-    private fun buildSupplierStylesXml(): String = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+    private fun buildSupplierStylesXml(docTheme: DocumentThemeColors): String {
+        val accentHex = DocumentThemePalette.toExcelArgb(docTheme.brandPrimary)
+        val deepHex = DocumentThemePalette.toExcelArgb(docTheme.brandDeep)
+        val tintHex = DocumentThemePalette.toExcelArgb(docTheme.sectionBoxAltBg)
+        return """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
   <numFmts count="4">
     <numFmt numFmtId="164" formatCode="#,##0"/>
@@ -435,14 +449,14 @@ $drawingOverrideXml</Types>"""
     <font><b/><sz val="14"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
     <font><sz val="10"/><color rgb="FFE2E8F0"/><name val="Calibri"/></font>
     <font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
-    <font><b/><sz val="10"/><color rgb="FF792B87"/><name val="Calibri"/></font>
+    <font><b/><sz val="10"/><color rgb="$accentHex"/><name val="Calibri"/></font>
     <font><b/><sz val="10"/><color rgb="FF166534"/><name val="Calibri"/></font>
   </fonts>
   <fills count="8">
     <fill><patternFill patternType="none"/></fill>
     <fill><patternFill patternType="gray125"/></fill>
-    <fill><patternFill patternType="solid"><fgColor rgb="FF1B2A4A"/></patternFill></fill>
-    <fill><patternFill patternType="solid"><fgColor rgb="FFEDE9FE"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="$deepHex"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="$tintHex"/></patternFill></fill>
     <fill><patternFill patternType="solid"><fgColor rgb="FFFEF3C7"/></patternFill></fill>
     <fill><patternFill patternType="solid"><fgColor rgb="FFDCFCE7"/></patternFill></fill>
     <fill><patternFill patternType="solid"><fgColor rgb="FFF1F5F9"/></patternFill></fill>
@@ -486,6 +500,7 @@ $drawingOverrideXml</Types>"""
   </cellXfs>
   <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
 </styleSheet>"""
+    }
 
     private fun buildSupplierDrawingXml(
         embeddedImages: List<EmbeddedSheetImage>,

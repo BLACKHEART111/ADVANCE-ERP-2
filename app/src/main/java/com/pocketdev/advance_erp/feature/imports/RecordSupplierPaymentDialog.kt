@@ -123,7 +123,7 @@ fun RecordSupplierPaymentDialog(
     val context = LocalContext.current
     val lang = if (isBangla) AppLanguage.BANGLA else AppLanguage.ENGLISH
     val initialOrder = orders.find { it.id == preselectedOrderId }
-    val initialSupplierId = preselectedSupplierId ?: initialOrder?.supplierId ?: suppliers.firstOrNull()?.id ?: ""
+    val initialSupplierId = preselectedSupplierId ?: initialOrder?.supplierId ?: ""
     val initialAmount = if (initialOrder != null) {
         val remaining = (initialOrder.totalAmountMinor - initialOrder.paidAmountMinor).coerceAtLeast(0L)
         val major = remaining / 100

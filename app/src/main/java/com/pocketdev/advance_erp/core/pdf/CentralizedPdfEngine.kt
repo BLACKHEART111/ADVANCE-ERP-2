@@ -11,6 +11,10 @@ import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import androidx.core.content.FileProvider
 import com.pocketdev.advance_erp.R
+import com.pocketdev.advance_erp.core.theme.ActiveDocumentTheme
+import com.pocketdev.advance_erp.core.theme.DocumentThemeColors
+import com.pocketdev.advance_erp.core.theme.DocumentThemePalette
+import com.pocketdev.advance_erp.core.theme.ThemePreset
 import com.pocketdev.advance_erp.data.entity.BusinessProfile
 import java.io.File
 import java.io.FileOutputStream
@@ -65,22 +69,16 @@ object CentralizedPdfEngine {
     private const val MARGIN_X = 36f
     private const val FOOTER_HEIGHT = 45f
 
-    private const val COLOR_NAVY = "#263849"
-    private const val COLOR_PURPLE = "#792B87"
-    private const val COLOR_TEAL = "#299DB2"
-    private const val COLOR_BG_ALT = "#F8FAFC"
-    private const val COLOR_TEXT_MAIN = "#1E293B"
-    private const val COLOR_TEXT_MUTED = "#64748B"
-    private const val COLOR_DIVIDER = "#E2E8F0"
-
     private const val ROW_HEIGHT = 20f
     private const val HEADER_ROW_HEIGHT = 24f
 
     fun generatePdf(
         context: Context,
         report: CentralizedPdfReport,
-        businessProfile: BusinessProfile?
+        businessProfile: BusinessProfile?,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
     ): File {
+        val docTheme = DocumentThemePalette.forPreset(themePreset)
         val totalPages = calculateTotalPages(report)
         val document = PdfDocument()
 
@@ -99,7 +97,7 @@ object CentralizedPdfEngine {
             val canvas = page.canvas
 
             val isFirstPage = (currentPageIndex == 1)
-            var currentY = drawHeader(context, canvas, paint, report, businessProfile, isFirstPage)
+            var currentY = drawHeader(context, canvas, paint, report, businessProfile, isFirstPage, docTheme)
 
             // Content Area limit
             val maxY = PAGE_HEIGHT - FOOTER_HEIGHT - 10f
@@ -112,7 +110,7 @@ object CentralizedPdfEngine {
                 if (currentRowIdx == 0 && currentSummaryIdx == 0 && (!section.titleEn.isNullOrBlank() || !section.titleBn.isNullOrBlank())) {
                     if (currentY + 24f > maxY) break
                     val secTitle = if (report.isBangla && !section.titleBn.isNullOrBlank()) section.titleBn else (section.titleEn ?: "")
-                    paint.color = Color.parseColor(COLOR_NAVY)
+                    paint.color = docTheme.brandDeep
                     paint.textSize = 10.5f
                     paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
                     canvas.drawText(secTitle, MARGIN_X, currentY + 14f, paint)
@@ -121,7 +119,7 @@ object CentralizedPdfEngine {
 
                 // Table Column Header (Repeats on each new page)
                 if (currentY + HEADER_ROW_HEIGHT > maxY) break
-                currentY = drawTableHeader(canvas, paint, section.columns, currentY, report.isBangla)
+                currentY = drawTableHeader(canvas, paint, section.columns, currentY, report.isBangla, docTheme)
 
                 // Draw Data Rows
                 var canFitMoreRows = true
@@ -132,7 +130,7 @@ object CentralizedPdfEngine {
                     }
                     val row = section.rows[currentRowIdx]
                     val isAlt = (currentRowIdx % 2 == 1)
-                    drawTableRow(canvas, paint, section.columns, row, currentY, isAlt)
+                    drawTableRow(canvas, paint, section.columns, row, currentY, isAlt, docTheme)
                     currentY += ROW_HEIGHT
                     currentRowIdx++
                 }
@@ -147,7 +145,7 @@ object CentralizedPdfEngine {
                         break
                     }
                     val summaryRow = section.summaryRows[currentSummaryIdx]
-                    drawSummaryRow(canvas, paint, section.columns, summaryRow, currentY)
+                    drawSummaryRow(canvas, paint, section.columns, summaryRow, currentY, docTheme)
                     currentY += ROW_HEIGHT
                     currentSummaryIdx++
                 }
@@ -162,7 +160,7 @@ object CentralizedPdfEngine {
             }
 
             // Draw Footer on every page
-            drawFooter(canvas, paint, currentPageIndex, totalPages, generatedAtText)
+            drawFooter(canvas, paint, currentPageIndex, totalPages, generatedAtText, docTheme)
 
             document.finishPage(page)
             currentPageIndex++
@@ -210,20 +208,21 @@ object CentralizedPdfEngine {
         paint: Paint,
         report: CentralizedPdfReport,
         businessProfile: BusinessProfile?,
-        isFirstPage: Boolean
+        isFirstPage: Boolean,
+        docTheme: DocumentThemeColors
     ): Float {
         val usableWidth = PAGE_WIDTH.toFloat()
 
         if (isFirstPage) {
             // Full Brand Header Banner
             val bannerHeight = 88f
-            paint.color = Color.parseColor(COLOR_NAVY)
+            paint.color = docTheme.brandDeep
             canvas.drawRect(0f, 0f, usableWidth, bannerHeight, paint)
 
             // Accent Stripes
-            paint.color = Color.parseColor(COLOR_PURPLE)
+            paint.color = docTheme.brandPrimary
             canvas.drawRect(0f, bannerHeight, usableWidth * 0.5f, bannerHeight + 4f, paint)
-            paint.color = Color.parseColor(COLOR_TEAL)
+            paint.color = docTheme.accentPrimary
             canvas.drawRect(usableWidth * 0.5f, bannerHeight, usableWidth, bannerHeight + 4f, paint)
 
             // Company Logo
@@ -244,26 +243,26 @@ object CentralizedPdfEngine {
 
             // Company Details
             val companyName = businessProfile?.companyName ?: "ADVANCE IMPORT & EXPORT ERP"
-            paint.color = Color.WHITE
+            paint.color = docTheme.textOnBrand
             paint.textSize = 12f
             paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             canvas.drawText(companyName, MARGIN_X, 48f, paint)
 
             paint.textSize = 7.5f
             paint.typeface = Typeface.DEFAULT
-            paint.color = Color.parseColor("#E2E8F0")
+            paint.color = Color.argb(230, 255, 255, 255)
             val contactLine = "${businessProfile?.address ?: "Tejgaon CA, Dhaka-1208, Bangladesh"}  |  Tel: ${businessProfile?.phone ?: "+880 1700-000000"}  |  BIN: ${businessProfile?.taxNumber ?: "002891928-0101"}"
             canvas.drawText(contactLine, MARGIN_X, 62f, paint)
 
             // Report Title Badge (Right-aligned)
-            paint.color = Color.parseColor(COLOR_TEAL)
+            paint.color = docTheme.accentBright
             paint.textSize = 13f
             paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             val title = if (report.isBangla) report.titleBn else report.titleEn
             val titleW = paint.measureText(title)
             canvas.drawText(title, usableWidth - MARGIN_X - titleW, 36f, paint)
 
-            paint.color = Color.LTGRAY
+            paint.color = Color.argb(215, 255, 255, 255)
             paint.textSize = 8.5f
             paint.typeface = Typeface.DEFAULT
             val catText = "Category: ${report.category}"
@@ -274,7 +273,7 @@ object CentralizedPdfEngine {
             // Date Range & Filter Criteria sub-banner
             if (!report.dateRangeText.isNullOrBlank() || !report.filterText.isNullOrBlank()) {
                 val metaText = listOfNotNull(report.dateRangeText, report.filterText).joinToString("  •  ")
-                paint.color = Color.parseColor(COLOR_TEXT_MUTED)
+                paint.color = docTheme.textMuted
                 paint.textSize = 8.5f
                 paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.ITALIC)
                 canvas.drawText(metaText, MARGIN_X, nextY, paint)
@@ -290,23 +289,23 @@ object CentralizedPdfEngine {
                 report.kpiBadges.forEachIndexed { i, badge ->
                     val bx = MARGIN_X + i * (badgeWidth + 8f)
                     val rect = RectF(bx, nextY, bx + badgeWidth, nextY + badgeHeight)
-                    paint.color = Color.parseColor(COLOR_BG_ALT)
+                    paint.color = docTheme.sectionBoxBg
                     canvas.drawRoundRect(rect, 4f, 4f, paint)
 
                     paint.style = Paint.Style.STROKE
-                    paint.color = Color.parseColor(COLOR_DIVIDER)
+                    paint.color = docTheme.sectionBoxBorder
                     paint.strokeWidth = 0.8f
                     canvas.drawRoundRect(rect, 4f, 4f, paint)
                     paint.style = Paint.Style.FILL
 
                     paint.textSize = 7.5f
-                    paint.color = Color.parseColor(COLOR_TEXT_MUTED)
+                    paint.color = docTheme.textMuted
                     paint.typeface = Typeface.DEFAULT
                     val bLabel = if (report.isBangla && badge.labelBn != null) badge.labelBn else badge.labelEn
                     canvas.drawText(bLabel, bx + 6f, nextY + 11f, paint)
 
                     paint.textSize = 9.5f
-                    paint.color = Color.parseColor(COLOR_NAVY)
+                    paint.color = docTheme.brandDeep
                     paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
                     canvas.drawText(badge.value, bx + 6f, nextY + 23f, paint)
                 }
@@ -316,17 +315,17 @@ object CentralizedPdfEngine {
             return nextY
         } else {
             // Subsequent Page Mini-Banner
-            paint.color = Color.parseColor(COLOR_NAVY)
+            paint.color = docTheme.brandDeep
             canvas.drawRect(0f, 0f, usableWidth, 28f, paint)
 
-            paint.color = Color.WHITE
+            paint.color = docTheme.textOnBrand
             paint.textSize = 9.5f
             paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             val title = if (report.isBangla) report.titleBn else report.titleEn
             canvas.drawText(title, MARGIN_X, 18f, paint)
 
             val companyName = businessProfile?.companyName ?: "ADVANCE ERP"
-            paint.color = Color.LTGRAY
+            paint.color = Color.argb(215, 255, 255, 255)
             paint.textSize = 8f
             paint.typeface = Typeface.DEFAULT
             val rightText = "$companyName  (Continued)"
@@ -341,16 +340,17 @@ object CentralizedPdfEngine {
         paint: Paint,
         columns: List<PdfReportColumn>,
         y: Float,
-        isBangla: Boolean
+        isBangla: Boolean,
+        docTheme: DocumentThemeColors
     ): Float {
         val totalWeight = columns.sumOf { it.widthWeight.toDouble() }.toFloat()
         val tableWidth = PAGE_WIDTH - (2 * MARGIN_X)
 
-        paint.color = Color.parseColor(COLOR_NAVY)
+        paint.color = docTheme.tableHeaderStart
         canvas.drawRect(MARGIN_X, y, PAGE_WIDTH - MARGIN_X, y + HEADER_ROW_HEIGHT, paint)
 
         var currentX = MARGIN_X
-        paint.color = Color.WHITE
+        paint.color = docTheme.textOnBrand
         paint.textSize = 8.5f
         paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
 
@@ -377,23 +377,24 @@ object CentralizedPdfEngine {
         columns: List<PdfReportColumn>,
         row: PdfReportRow,
         y: Float,
-        isAlt: Boolean
+        isAlt: Boolean,
+        docTheme: DocumentThemeColors
     ) {
         val totalWeight = columns.sumOf { it.widthWeight.toDouble() }.toFloat()
         val tableWidth = PAGE_WIDTH - (2 * MARGIN_X)
 
         if (isAlt) {
-            paint.color = Color.parseColor(COLOR_BG_ALT)
+            paint.color = docTheme.tableRowAltBg
             canvas.drawRect(MARGIN_X, y, PAGE_WIDTH - MARGIN_X, y + ROW_HEIGHT, paint)
         }
 
         // Bottom light divider
-        paint.color = Color.parseColor(COLOR_DIVIDER)
+        paint.color = docTheme.dividerSubtle
         paint.strokeWidth = 0.5f
         canvas.drawLine(MARGIN_X, y + ROW_HEIGHT, PAGE_WIDTH - MARGIN_X, y + ROW_HEIGHT, paint)
 
         var currentX = MARGIN_X
-        paint.color = Color.parseColor(COLOR_TEXT_MAIN)
+        paint.color = docTheme.textPrimary
         paint.textSize = 8f
         paint.typeface = if (row.isEmphasized) Typeface.create(Typeface.DEFAULT, Typeface.BOLD) else Typeface.DEFAULT
 
@@ -419,23 +420,24 @@ object CentralizedPdfEngine {
         paint: Paint,
         columns: List<PdfReportColumn>,
         summaryRow: PdfReportRow,
-        y: Float
+        y: Float,
+        docTheme: DocumentThemeColors
     ) {
         val totalWeight = columns.sumOf { it.widthWeight.toDouble() }.toFloat()
         val tableWidth = PAGE_WIDTH - (2 * MARGIN_X)
 
         // Summary background
-        paint.color = Color.parseColor("#EBF3F8")
+        paint.color = docTheme.sectionBoxAltBg
         canvas.drawRect(MARGIN_X, y, PAGE_WIDTH - MARGIN_X, y + ROW_HEIGHT, paint)
 
         // Top double / thick border
-        paint.color = Color.parseColor(COLOR_TEAL)
+        paint.color = docTheme.accentPrimary
         paint.strokeWidth = 1.2f
         canvas.drawLine(MARGIN_X, y, PAGE_WIDTH - MARGIN_X, y, paint)
         canvas.drawLine(MARGIN_X, y + ROW_HEIGHT, PAGE_WIDTH - MARGIN_X, y + ROW_HEIGHT, paint)
 
         var currentX = MARGIN_X
-        paint.color = Color.parseColor(COLOR_NAVY)
+        paint.color = docTheme.brandDeep
         paint.textSize = 8.5f
         paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
 
@@ -460,17 +462,18 @@ object CentralizedPdfEngine {
         paint: Paint,
         currentPage: Int,
         totalPages: Int,
-        generatedAt: String
+        generatedAt: String,
+        docTheme: DocumentThemeColors
     ) {
         val footerY = PAGE_HEIGHT - FOOTER_HEIGHT + 14f
 
-        paint.color = Color.parseColor(COLOR_DIVIDER)
+        paint.color = docTheme.dividerSubtle
         paint.strokeWidth = 0.8f
         canvas.drawLine(MARGIN_X, footerY - 8f, PAGE_WIDTH - MARGIN_X, footerY - 8f, paint)
 
         paint.textSize = 7.5f
         paint.typeface = Typeface.DEFAULT
-        paint.color = Color.parseColor(COLOR_TEXT_MUTED)
+        paint.color = docTheme.textMuted
 
         // Left: System branding
         canvas.drawText("ADVANCE ERP Enterprise Reporting System", MARGIN_X, footerY + 8f, paint)

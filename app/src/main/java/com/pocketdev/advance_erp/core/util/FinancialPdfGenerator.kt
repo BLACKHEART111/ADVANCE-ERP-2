@@ -11,6 +11,10 @@ import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import androidx.core.content.FileProvider
 import com.pocketdev.advance_erp.R
+import com.pocketdev.advance_erp.core.theme.ActiveDocumentTheme
+import com.pocketdev.advance_erp.core.theme.DocumentThemeColors
+import com.pocketdev.advance_erp.core.theme.DocumentThemePalette
+import com.pocketdev.advance_erp.core.theme.ThemePreset
 import com.pocketdev.advance_erp.data.entity.BusinessProfile
 import com.pocketdev.advance_erp.domain.model.BalanceSheet
 import com.pocketdev.advance_erp.domain.model.CashBankBookEntry
@@ -31,8 +35,10 @@ object FinancialPdfGenerator {
         context: Context,
         pnl: ProfitAndLossStatement,
         businessProfile: BusinessProfile?,
-        isBangla: Boolean = false
+        isBangla: Boolean = false,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
     ): File {
+        val docTheme = DocumentThemePalette.forPreset(themePreset)
         val document = PdfDocument()
         val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, 1).create()
         val page = document.startPage(pageInfo)
@@ -40,11 +46,11 @@ object FinancialPdfGenerator {
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         val dateFormat = SimpleDateFormat("dd MMM yyyy", Locale.US)
 
-        drawHeader(context, canvas, paint, businessProfile, if (isBangla) "লাভ-ক্ষতি বিবরণী" else "PROFIT & LOSS STATEMENT")
+        drawHeader(context, canvas, paint, businessProfile, if (isBangla) "লাভ-ক্ষতি বিবরণী" else "PROFIT & LOSS STATEMENT", docTheme)
 
         val fromStr = dateFormat.format(Date(pnl.fromDate))
         val toStr = dateFormat.format(Date(pnl.toDate))
-        paint.color = Color.DKGRAY
+        paint.color = docTheme.textSecondary
         paint.textSize = 10f
         paint.typeface = Typeface.DEFAULT
         canvas.drawText("Period: $fromStr - $toStr", 36f, 130f, paint)
@@ -53,7 +59,7 @@ object FinancialPdfGenerator {
         fun drawSection(title: String, amountMinor: Long, isBold: Boolean = false, isHeader: Boolean = false) {
             paint.typeface = if (isBold || isHeader) Typeface.create(Typeface.DEFAULT, Typeface.BOLD) else Typeface.DEFAULT
             paint.textSize = if (isHeader) 12f else 10f
-            paint.color = if (isHeader) Color.parseColor("#1E293B") else Color.parseColor("#334155")
+            paint.color = if (isHeader) docTheme.brandDeep else docTheme.textSecondary
             canvas.drawText(title, 36f, y, paint)
 
             val amtText = Formatters.formatMinorUnit(amountMinor)
@@ -63,7 +69,7 @@ object FinancialPdfGenerator {
         }
 
         fun drawDivider() {
-            paint.color = Color.parseColor("#CBD5E1")
+            paint.color = docTheme.dividerSubtle
             paint.strokeWidth = 1f
             paint.style = Paint.Style.STROKE
             canvas.drawLine(36f, y - 5f, PAGE_WIDTH - 36f, y - 5f, paint)
@@ -111,8 +117,10 @@ object FinancialPdfGenerator {
         context: Context,
         bs: BalanceSheet,
         businessProfile: BusinessProfile?,
-        isBangla: Boolean = false
+        isBangla: Boolean = false,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
     ): File {
+        val docTheme = DocumentThemePalette.forPreset(themePreset)
         val document = PdfDocument()
         val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, 1).create()
         val page = document.startPage(pageInfo)
@@ -120,10 +128,10 @@ object FinancialPdfGenerator {
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         val dateFormat = SimpleDateFormat("dd MMM yyyy", Locale.US)
 
-        drawHeader(context, canvas, paint, businessProfile, if (isBangla) "উদ্বৃত্তপত্র / ব্যালেন্স শিট" else "BALANCE SHEET")
+        drawHeader(context, canvas, paint, businessProfile, if (isBangla) "উদ্বৃত্তপত্র / ব্যালেন্স শিট" else "BALANCE SHEET", docTheme)
 
         val asOfStr = dateFormat.format(Date(bs.asOfDate))
-        paint.color = Color.DKGRAY
+        paint.color = docTheme.textSecondary
         paint.textSize = 10f
         canvas.drawText("As of Date: $asOfStr", 36f, 130f, paint)
 
@@ -131,7 +139,7 @@ object FinancialPdfGenerator {
         fun drawRow(title: String, amountMinor: Long, isBold: Boolean = false, isHeader: Boolean = false) {
             paint.typeface = if (isBold || isHeader) Typeface.create(Typeface.DEFAULT, Typeface.BOLD) else Typeface.DEFAULT
             paint.textSize = if (isHeader) 11.5f else 9.5f
-            paint.color = if (isHeader) Color.parseColor("#0F172A") else Color.parseColor("#334155")
+            paint.color = if (isHeader) docTheme.brandDeep else docTheme.textSecondary
             canvas.drawText(title, 36f, y, paint)
 
             val amtText = Formatters.formatMinorUnit(amountMinor)
@@ -141,7 +149,7 @@ object FinancialPdfGenerator {
         }
 
         fun drawDivider() {
-            paint.color = Color.parseColor("#CBD5E1")
+            paint.color = docTheme.dividerSubtle
             paint.strokeWidth = 1f
             paint.style = Paint.Style.STROKE
             canvas.drawLine(36f, y - 4f, PAGE_WIDTH - 36f, y - 4f, paint)
@@ -197,16 +205,17 @@ object FinancialPdfGenerator {
         canvas: Canvas,
         paint: Paint,
         businessProfile: BusinessProfile?,
-        reportTitle: String
+        reportTitle: String,
+        docTheme: DocumentThemeColors
     ) {
-        // 1. Top Decorative Brand Banner in Deep Navy
-        paint.color = Color.parseColor("#263849") // Official Deep Navy
+        // 1. Top Decorative Brand Banner
+        paint.color = docTheme.brandDeep
         canvas.drawRect(0f, 0f, PAGE_WIDTH.toFloat(), 110f, paint)
 
-        // Accent Stripes: Royal Purple & Secondary Teal
-        paint.color = Color.parseColor("#792B87") // Royal Purple
+        // Accent Stripes
+        paint.color = docTheme.brandPrimary
         canvas.drawRect(0f, 110f, PAGE_WIDTH.toFloat() * 0.5f, 115f, paint)
-        paint.color = Color.parseColor("#299DB2") // Secondary Teal
+        paint.color = docTheme.accentPrimary
         canvas.drawRect(PAGE_WIDTH.toFloat() * 0.5f, 110f, PAGE_WIDTH.toFloat(), 115f, paint)
 
         // Draw Uploaded Company Logo (or Fallback) on Banner
@@ -225,7 +234,7 @@ object FinancialPdfGenerator {
         }
 
         // Company Details
-        paint.color = Color.WHITE
+        paint.color = docTheme.textOnBrand
         paint.textSize = 13f
         paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         val company = businessProfile?.companyName ?: "ADVANCE IMPORT & EXPORT ERP"
@@ -233,12 +242,12 @@ object FinancialPdfGenerator {
 
         paint.textSize = 8.5f
         paint.typeface = Typeface.DEFAULT
-        paint.color = Color.parseColor("#E2E8F0")
+        paint.color = Color.argb(230, 255, 255, 255)
         val addr = businessProfile?.address ?: "Motijheel C/A, Dhaka-1000, Bangladesh"
         val phone = businessProfile?.phone ?: "+880 1711-000000"
         canvas.drawText("$addr  |  $phone", 36f, 84f, paint)
 
-        paint.color = Color.parseColor("#299DB2") // Official Secondary Teal
+        paint.color = docTheme.accentBright
         paint.textSize = 14f
         paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         val titleWidth = paint.measureText(reportTitle)

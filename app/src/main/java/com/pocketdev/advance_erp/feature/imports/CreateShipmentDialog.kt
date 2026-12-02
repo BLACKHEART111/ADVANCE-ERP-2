@@ -146,7 +146,7 @@ fun CreateShipmentDialog(
     var selectedOrderId by remember { mutableStateOf(initialOrder?.id) }
     var selectedSupplierId by remember {
         mutableStateOf(
-            preselectedSupplierId ?: initialOrder?.supplierId ?: suppliers.firstOrNull()?.id ?: ""
+            preselectedSupplierId ?: initialOrder?.supplierId ?: ""
         )
     }
 

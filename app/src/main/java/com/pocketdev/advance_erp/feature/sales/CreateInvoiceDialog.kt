@@ -92,7 +92,6 @@ import com.pocketdev.advance_erp.core.security.SecurityManager
 import com.pocketdev.advance_erp.core.security.UserRole
 import com.pocketdev.advance_erp.core.security.rememberBiometricCostVisibility
 import com.pocketdev.advance_erp.core.util.Formatters
-import com.pocketdev.advance_erp.core.util.firstInStockProduct
 import com.pocketdev.advance_erp.core.util.firstInStockVariant
 import com.pocketdev.advance_erp.core.util.resolveUnitCostMinorForSale
 import com.pocketdev.advance_erp.core.util.sellableStockForProduct
@@ -174,7 +173,7 @@ fun CreateInvoiceDialog(
     val canViewAnyCostOrProfit = canViewCost || canViewProfit
 
     var selectedCustomerId by rememberSaveable(sessionKey) {
-        mutableStateOf(editingInvoice?.customerId ?: customers.firstOrNull()?.id ?: "")
+        mutableStateOf(editingInvoice?.customerId ?: "")
     }
     var pendingNewCustomerDraft by remember(sessionKey) { mutableStateOf<NewCustomerDraft?>(null) }
     var showCustomerLookup by rememberSaveable { mutableStateOf(false) }
@@ -275,24 +274,6 @@ fun CreateInvoiceDialog(
         )
     }
 
-    fun createDefaultItemDraft(warehouseId: String): ItemDraftState {
-        val p = firstInStockProduct(stockBalances, warehouseId, products, variantsByProduct)
-            ?: return ItemDraftState(productId = "", variantId = null, quantityStr = "1", unitPriceStr = "0.00", isExpanded = true)
-        val pVars = variantsByProduct[p.id].orEmpty()
-        val firstV = if (pVars.isNotEmpty()) firstInStockVariant(stockBalances, warehouseId, p.id, pVars) else null
-        val initialPriceMinor = resolveCustomerPriceFor(p, firstV)?.unitPriceMinor
-            ?: firstV?.variantPriceMinor
-            ?: p.sellingPriceMinor
-        return ItemDraftState(
-            productId = p.id,
-            variantId = firstV?.id,
-            quantityStr = "1",
-            unitPriceStr = SalesInvoiceCalculator.formatMajorEditable(initialPriceMinor),
-            isExpanded = true,
-            isPriceManuallyEdited = false
-        )
-    }
-
     val committedBySelectionAll = remember(editContext) {
         SalesInvoiceEditPlanner.computeCommittedQuantities(
             isPosted = editingInvoice?.isPosted == true,
@@ -341,8 +322,6 @@ fun CreateInvoiceDialog(
                         )
                     )
                 }
-            } else if (products.isNotEmpty()) {
-                add(createDefaultItemDraft(selectedWarehouseId))
             }
         }
     }
@@ -844,36 +823,60 @@ fun CreateInvoiceDialog(
                                 }
                             }
 
-                            // Empty items card if user removed all items
+                            // Empty items card if no items added yet
                             if (itemsList.isEmpty()) {
                                 item(key = "empty_items") {
                                     Surface(
-                                        modifier = Modifier.fillMaxWidth(),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(14.dp))
+                                            .clickable {
+                                                pickingForItemUid = null
+                                                showAddItemPicker = true
+                                            },
                                         shape = RoundedCornerShape(14.dp),
                                         color = palette.cardBg,
-                                        border = BorderStroke(1.dp, palette.cardBorder)
+                                        border = BorderStroke(1.2.dp, palette.primaryPurple.copy(alpha = 0.45f))
                                     ) {
                                         Column(
-                                            modifier = Modifier.padding(20.dp),
+                                            modifier = Modifier.padding(18.dp),
                                             horizontalAlignment = Alignment.CenterHorizontally,
                                             verticalArrangement = Arrangement.spacedBy(8.dp)
                                         ) {
                                             Text(
                                                 text = if (isBangla) "এখনও কোনো পণ্য যোগ করা হয়নি" else "No items added yet",
-                                                fontWeight = FontWeight.SemiBold,
+                                                fontWeight = FontWeight.Bold,
+                                                color = palette.textPrimary
+                                            )
+                                            Text(
+                                                text = if (isBangla) "পণ্য নির্বাচন করুন বা বারকোড স্ক্যান করুন" else "Select a product or scan a barcode",
+                                                fontSize = 12.sp,
                                                 color = palette.textSecondary
                                             )
-                                            Button(
-                                                onClick = {
-                                                    pickingForItemUid = null
-                                                    showAddItemPicker = true
-                                                },
-                                                colors = ButtonDefaults.buttonColors(containerColor = palette.primaryPurpleStrong),
-                                                shape = RoundedCornerShape(10.dp)
+                                            Row(
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                                verticalAlignment = Alignment.CenterVertically
                                             ) {
-                                                Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-                                                Spacer(modifier = Modifier.width(4.dp))
-                                                Text(if (isBangla) "পণ্য নির্বাচন করুন" else "Select Item")
+                                                Button(
+                                                    onClick = {
+                                                        pickingForItemUid = null
+                                                        showAddItemPicker = true
+                                                    },
+                                                    colors = ButtonDefaults.buttonColors(containerColor = palette.primaryPurpleStrong),
+                                                    shape = RoundedCornerShape(10.dp)
+                                                ) {
+                                                    Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                                                    Spacer(modifier = Modifier.width(4.dp))
+                                                    Text(if (isBangla) "পণ্য নির্বাচন করুন" else "Select Product")
+                                                }
+                                                TextButton(
+                                                    onClick = { showBarcodeScanner = true },
+                                                    shape = RoundedCornerShape(10.dp)
+                                                ) {
+                                                    Icon(Icons.Outlined.QrCodeScanner, contentDescription = null, modifier = Modifier.size(16.dp))
+                                                    Spacer(modifier = Modifier.width(4.dp))
+                                                    Text(if (isBangla) "স্ক্যান" else "Scan")
+                                                }
                                             }
                                         }
                                     }

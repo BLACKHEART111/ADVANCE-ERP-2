@@ -10,6 +10,9 @@ import com.pocketdev.advance_erp.core.communication.image.BrandedImageCardGenera
 import com.pocketdev.advance_erp.core.communication.pdf.BrandedCommunicationPdfGenerator
 import com.pocketdev.advance_erp.core.communication.pdf.BrandedPdfSpecBuilder
 import com.pocketdev.advance_erp.core.database.AdvanceErpDatabase
+import com.pocketdev.advance_erp.core.theme.ActiveDocumentTheme
+import com.pocketdev.advance_erp.core.theme.ThemeManager
+import com.pocketdev.advance_erp.core.theme.ThemePreset
 import com.pocketdev.advance_erp.data.entity.CommunicationSettings
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -22,10 +25,35 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class DocumentAttachmentProvider @Inject constructor(
-    @ApplicationContext private val context: Context,
+class DocumentAttachmentProvider {
+    private val context: Context
     private val db: AdvanceErpDatabase
-) {
+    private val themeManager: ThemeManager?
+
+    @Inject
+    constructor(
+        @ApplicationContext context: Context,
+        db: AdvanceErpDatabase,
+        themeManager: ThemeManager
+    ) {
+        this.context = context
+        this.db = db
+        this.themeManager = themeManager
+    }
+
+    /** Secondary constructor kept for isolated instrumentation tests without Hilt. */
+    constructor(
+        context: Context,
+        db: AdvanceErpDatabase
+    ) {
+        this.context = context
+        this.db = db
+        this.themeManager = null
+    }
+
+    private fun activePreset(): ThemePreset =
+        themeManager?.savedPreferences?.value?.preset ?: ActiveDocumentTheme.currentPreset
+
     private val retentionMs = 72L * 60 * 60 * 1000
 
     private fun cleanupExpiredCache(root: File, keepEntry: File) {
@@ -44,17 +72,18 @@ class DocumentAttachmentProvider @Inject constructor(
         val profile = db.businessProfileDao().getProfileSync()
         val variants = db.productVariantDao().getAllVariantsSync().associateBy { it.id }
         val cartons = db.importShipmentDao().getAllCartonsSync().filter { it.purchaseOrderId == po.id }
+        val preset = activePreset()
         val source = if (document.request.module == CommunicationModule.PURCHASE_ORDER) {
             com.pocketdev.advance_erp.core.util.ImportExcelGenerator.generateSupplierOrderExcel(
-                context, po, items, products, supplier, profile, variants, cartons = cartons
+                context, po, items, products, supplier, profile, variants, cartons = cartons, themePreset = preset
             )
         } else {
             com.pocketdev.advance_erp.core.util.ImportExcelGenerator.generateFreightForwarderPackingListExcel(
-                context, po, items, products, supplier, profile, variants, cartons = cartons
+                context, po, items, products, supplier, profile, variants, cartons = cartons, themePreset = preset
             )
         }
         val root = File(context.cacheDir, "communication").apply { mkdirs() }
-        val batchDir = File(root, UUID.randomUUID().toString().take(8)).apply { mkdirs() }
+        val batchDir = File(root, "${preset.id}_${UUID.randomUUID().toString().take(8)}").apply { mkdirs() }
         val target = File(batchDir, "${BrandedPdfSpecBuilder.safeFileStem(document)}.xlsx")
         source.copyTo(target, overwrite = true)
         source.delete()
@@ -67,16 +96,18 @@ class DocumentAttachmentProvider @Inject constructor(
         language: String,
         settings: CommunicationSettings? = null
     ): File = withContext(Dispatchers.IO) {
+        val preset = activePreset()
         val effectiveSettings = settings ?: db.communicationDao().settings() ?: CommunicationSettings()
         val root = File(context.cacheDir, "communication").apply { mkdirs() }
-        val batchDir = File(root, UUID.randomUUID().toString().take(8)).apply { mkdirs() }
+        val batchDir = File(root, "${preset.id}_${UUID.randomUUID().toString().take(8)}").apply { mkdirs() }
         val target = File(batchDir, "${BrandedPdfSpecBuilder.safeFileStem(document)}.pdf")
         BrandedCommunicationPdfGenerator.generate(
             context = context,
             document = document,
             settings = effectiveSettings,
             language = language,
-            outputFile = target
+            outputFile = target,
+            themePreset = preset
         )
         cleanupExpiredCache(root, batchDir)
         target
@@ -87,15 +118,17 @@ class DocumentAttachmentProvider @Inject constructor(
         language: String,
         settings: CommunicationSettings? = null
     ): List<File> = withContext(Dispatchers.IO) {
+        val preset = activePreset()
         val effectiveSettings = settings ?: db.communicationDao().settings() ?: CommunicationSettings()
         val root = File(context.cacheDir, "communication").apply { mkdirs() }
-        val batchDir = File(root, UUID.randomUUID().toString().take(8)).apply { mkdirs() }
+        val batchDir = File(root, "${preset.id}_${UUID.randomUUID().toString().take(8)}").apply { mkdirs() }
         val files = BrandedImageCardGenerator.generatePages(
             context = context,
             document = document,
             settings = effectiveSettings,
             language = language,
-            outputDir = batchDir
+            outputDir = batchDir,
+            themePreset = preset
         )
         cleanupExpiredCache(root, batchDir)
         files

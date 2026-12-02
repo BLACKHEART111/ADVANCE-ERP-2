@@ -23,6 +23,9 @@ import com.pocketdev.advance_erp.core.communication.graphics.BrandedTextLayout
 import com.pocketdev.advance_erp.core.communication.graphics.BrandedTypefaceProvider
 import com.pocketdev.advance_erp.core.communication.graphics.BrandedVectorIcons
 import com.pocketdev.advance_erp.core.communication.graphics.DocumentFontWeight
+import com.pocketdev.advance_erp.core.theme.ActiveDocumentTheme
+import com.pocketdev.advance_erp.core.theme.DocumentThemePalette
+import com.pocketdev.advance_erp.core.theme.ThemePreset
 import com.pocketdev.advance_erp.data.entity.CommunicationSettings
 import java.io.File
 import java.io.FileInputStream
@@ -49,8 +52,9 @@ object BrandedImageCardGenerator {
         document: SafeDocument,
         settings: CommunicationSettings,
         language: String,
-        outputDir: File
-    ): List<File> {
+        outputDir: File,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
+    ): List<File> = BrandedDocumentPalette.withPreset(themePreset) {
         outputDir.mkdirs()
         val pages = BrandedImageCardSpecBuilder.buildPages(document, settings, language)
         val brand = document.brand ?: CompanyBrandInfo(companyName = "ADVANCE ERP")
@@ -78,7 +82,7 @@ object BrandedImageCardGenerator {
                 renderSingleCard(context, brand, pageSpec, fonts, thumbCache, targetFile)
                 results.add(targetFile)
             }
-            return results
+            results
         } finally {
             thumbCache.values.forEach { if (!it.isRecycled) it.recycle() }
         }
@@ -242,7 +246,9 @@ object BrandedImageCardGenerator {
                 shadowRect,
                 CARD_CORNER_RADIUS + 4f,
                 CARD_CORNER_RADIUS + 4f,
-                Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(26, 59, 14, 104) }
+                Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = DocumentThemePalette.withAlpha(BrandedDocumentPalette.BrandPurpleDeep, 26)
+                }
             )
             BrandedCanvasComponents.drawSectionCard(
                 canvas = canvas,

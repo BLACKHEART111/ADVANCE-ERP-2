@@ -11,6 +11,10 @@ import android.graphics.pdf.PdfDocument
 import com.pocketdev.advance_erp.R
 import com.pocketdev.advance_erp.core.model.AppLanguage
 import com.pocketdev.advance_erp.core.model.CurrencyCode
+import com.pocketdev.advance_erp.core.theme.ActiveDocumentTheme
+import com.pocketdev.advance_erp.core.theme.DocumentThemeColors
+import com.pocketdev.advance_erp.core.theme.DocumentThemePalette
+import com.pocketdev.advance_erp.core.theme.ThemePreset
 import com.pocketdev.advance_erp.data.entity.BusinessProfile
 import com.pocketdev.advance_erp.data.entity.Customer
 import com.pocketdev.advance_erp.data.entity.Product
@@ -50,8 +54,10 @@ object ControlCenterPdfGenerator {
         transactions: List<UnifiedTransactionItem>,
         businessProfile: BusinessProfile?,
         canViewProfit: Boolean,
-        isBangla: Boolean = false
+        isBangla: Boolean = false,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
     ): File {
+        val docTheme = DocumentThemePalette.forPreset(themePreset)
         val pdfDir = File(context.cacheDir, "reports_pdf").apply { if (!exists()) mkdirs() }
         val sanitizedTitle = title.lowercase().replace("[^a-z0-9]".toRegex(), "_").take(30)
         val file = File(pdfDir, "${sanitizedTitle}_${System.currentTimeMillis()}.pdf")
@@ -95,39 +101,39 @@ object ControlCenterPdfGenerator {
 
             if (pageIndex == 1) {
                 // Header Banner
-                drawHeaderBanner(context, canvas, paint, businessProfile, title, periodText)
+                drawHeaderBanner(context, canvas, paint, businessProfile, title, periodText, docTheme)
                 currentY = headerHeight + 10f
 
                 // Summary KPI Box
-                drawSummaryCards(canvas, paint, summary, canViewProfit, currentY, isBangla)
+                drawSummaryCards(canvas, paint, summary, canViewProfit, currentY, isBangla, docTheme)
                 currentY += summaryCardHeight + 10f
 
                 // Table Header
-                drawTableHeader(canvas, paint, currentY, isBangla)
+                drawTableHeader(canvas, paint, currentY, isBangla, docTheme)
                 currentY += 20f
 
                 // Draw rows for Page 1
                 val itemsToDraw = minOf(rowsPage1, totalTransactions - currentItemIdx)
                 for (i in 0 until itemsToDraw) {
                     val item = transactions[currentItemIdx]
-                    drawTransactionRow(canvas, paint, item, currentY, currentItemIdx % 2 == 1, dateFormat)
+                    drawTransactionRow(canvas, paint, item, currentY, currentItemIdx % 2 == 1, dateFormat, docTheme)
                     currentY += rowHeight
                     currentItemIdx++
                 }
             } else {
                 // Subsequent page mini header
-                drawSubsequentHeader(canvas, paint, title, periodText, pageIndex, totalPages)
+                drawSubsequentHeader(canvas, paint, title, periodText, pageIndex, totalPages, docTheme)
                 currentY = 50f
 
                 // Table Header
-                drawTableHeader(canvas, paint, currentY, isBangla)
+                drawTableHeader(canvas, paint, currentY, isBangla, docTheme)
                 currentY += 20f
 
                 // Draw rows
                 val itemsToDraw = minOf(rowsPerPageSubsequent, totalTransactions - currentItemIdx)
                 for (i in 0 until itemsToDraw) {
                     val item = transactions[currentItemIdx]
-                    drawTransactionRow(canvas, paint, item, currentY, currentItemIdx % 2 == 1, dateFormat)
+                    drawTransactionRow(canvas, paint, item, currentY, currentItemIdx % 2 == 1, dateFormat, docTheme)
                     currentY += rowHeight
                     currentItemIdx++
                 }
@@ -135,11 +141,11 @@ object ControlCenterPdfGenerator {
 
             // If last page, draw totals footer
             if (pageIndex == totalPages) {
-                drawTotalsFooter(canvas, paint, summary, currentY + 10f, isBangla)
+                drawTotalsFooter(canvas, paint, summary, currentY + 10f, isBangla, docTheme)
             }
 
             // Page Footer
-            drawPageFooter(canvas, paint, generatedAt, pageIndex, totalPages)
+            drawPageFooter(canvas, paint, generatedAt, pageIndex, totalPages, docTheme)
 
             document.finishPage(page)
         }
@@ -157,16 +163,17 @@ object ControlCenterPdfGenerator {
         paint: Paint,
         businessProfile: BusinessProfile?,
         reportTitle: String,
-        periodText: String
+        periodText: String,
+        docTheme: DocumentThemeColors
     ) {
-        // Dark Navy Header Background
-        paint.color = Color.parseColor("#1E293B")
+        // Dark Theme Header Background
+        paint.color = docTheme.brandDeep
         canvas.drawRect(0f, 0f, PAGE_WIDTH.toFloat(), 95f, paint)
 
-        // Accent strip (Purple & Teal)
-        paint.color = Color.parseColor("#7C3AED")
+        // Accent strip
+        paint.color = docTheme.brandPrimary
         canvas.drawRect(0f, 95f, PAGE_WIDTH * 0.5f, 98f, paint)
-        paint.color = Color.parseColor("#0EA5E9")
+        paint.color = docTheme.accentPrimary
         canvas.drawRect(PAGE_WIDTH * 0.5f, 95f, PAGE_WIDTH.toFloat(), 98f, paint)
 
         // Company Logo
@@ -186,13 +193,13 @@ object ControlCenterPdfGenerator {
         } catch (_: Exception) {}
 
         // Company Name & Info
-        paint.color = Color.WHITE
+        paint.color = docTheme.textOnBrand
         paint.textSize = 12f
         paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         val compName = businessProfile?.companyName ?: "ADVANCE ERP ENTERPRISE"
         canvas.drawText(compName, MARGIN, 54f, paint)
 
-        paint.color = Color.parseColor("#CBD5E1")
+        paint.color = Color.argb(230, 255, 255, 255)
         paint.textSize = 7.5f
         paint.typeface = Typeface.DEFAULT
         val address = businessProfile?.address ?: "Motijheel C/A, Dhaka-1000, Bangladesh"
@@ -201,19 +208,19 @@ object ControlCenterPdfGenerator {
         canvas.drawText("$address  |  Phone: $phone  |  $bin", MARGIN, 68f, paint)
 
         // Report Title on Right
-        paint.color = Color.WHITE
+        paint.color = docTheme.textOnBrand
         paint.textSize = 11f
         paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         val titleWidth = paint.measureText(reportTitle)
         canvas.drawText(reportTitle, PAGE_WIDTH - MARGIN - titleWidth, 36f, paint)
 
-        paint.color = Color.parseColor("#38BDF8")
+        paint.color = docTheme.accentBright
         paint.textSize = 8f
         paint.typeface = Typeface.DEFAULT
         val periodWidth = paint.measureText(periodText)
         canvas.drawText(periodText, PAGE_WIDTH - MARGIN - periodWidth, 54f, paint)
 
-        paint.color = Color.parseColor("#94A3B8")
+        paint.color = Color.argb(210, 255, 255, 255)
         val sysBadge = "ADVANCE BUSINESS CONTROL CENTER"
         val sysWidth = paint.measureText(sysBadge)
         canvas.drawText(sysBadge, PAGE_WIDTH - MARGIN - sysWidth, 68f, paint)
@@ -225,24 +232,25 @@ object ControlCenterPdfGenerator {
         title: String,
         periodText: String,
         currentPage: Int,
-        totalPages: Int
+        totalPages: Int,
+        docTheme: DocumentThemeColors
     ) {
-        paint.color = Color.parseColor("#F1F5F9")
+        paint.color = docTheme.sectionBoxAltBg
         canvas.drawRect(0f, 0f, PAGE_WIDTH.toFloat(), 35f, paint)
 
-        paint.color = Color.parseColor("#1E293B")
+        paint.color = docTheme.brandDeep
         paint.textSize = 9f
         paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         canvas.drawText(title, MARGIN, 22f, paint)
 
-        paint.color = Color.parseColor("#64748B")
+        paint.color = docTheme.textMuted
         paint.textSize = 8f
         paint.typeface = Typeface.DEFAULT
         val txt = "$periodText  |  Page $currentPage of $totalPages"
         val tw = paint.measureText(txt)
         canvas.drawText(txt, PAGE_WIDTH - MARGIN - tw, 22f, paint)
 
-        paint.color = Color.parseColor("#CBD5E1")
+        paint.color = docTheme.sectionBoxBorder
         paint.strokeWidth = 1f
         canvas.drawLine(MARGIN, 35f, PAGE_WIDTH - MARGIN, 35f, paint)
     }
@@ -253,12 +261,13 @@ object ControlCenterPdfGenerator {
         summary: BusinessSummaryDashboardData,
         canViewProfit: Boolean,
         startY: Float,
-        isBangla: Boolean
+        isBangla: Boolean,
+        docTheme: DocumentThemeColors
     ) {
         val boxWidth = (PAGE_WIDTH - (MARGIN * 2) - 15f) / 4f
         val boxHeight = 26f
 
-        fun drawMetric(label: String, amountMinor: Long, col: Int, row: Int, colorHex: String) {
+        fun drawMetric(label: String, amountMinor: Long, col: Int, row: Int, valueColor: Int) {
             val left = MARGIN + col * (boxWidth + 5f)
             val top = startY + row * (boxHeight + 5f)
             val right = left + boxWidth
@@ -266,49 +275,49 @@ object ControlCenterPdfGenerator {
 
             // Background card
             paint.style = Paint.Style.FILL
-            paint.color = Color.parseColor("#F8FAFC")
+            paint.color = docTheme.sectionBoxBg
             canvas.drawRoundRect(RectF(left, top, right, bottom), 4f, 4f, paint)
 
             paint.style = Paint.Style.STROKE
             paint.strokeWidth = 0.5f
-            paint.color = Color.parseColor("#E2E8F0")
+            paint.color = docTheme.sectionBoxBorder
             canvas.drawRoundRect(RectF(left, top, right, bottom), 4f, 4f, paint)
 
             paint.style = Paint.Style.FILL
-            paint.color = Color.parseColor("#64748B")
+            paint.color = docTheme.textMuted
             paint.textSize = 6.5f
             paint.typeface = Typeface.DEFAULT
             canvas.drawText(label, left + 6f, top + 10f, paint)
 
-            paint.color = Color.parseColor(colorHex)
+            paint.color = valueColor
             paint.textSize = 8f
             paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             val amtText = Formatters.formatMinorUnit(amountMinor)
             canvas.drawText(amtText, left + 6f, top + 21f, paint)
         }
 
-        drawMetric(if (isBangla) "মোট বিক্রয়" else "Total Sales", summary.totalSalesMinor, 0, 0, "#0F172A")
-        drawMetric(if (isBangla) "মোট ক্রয়" else "Total Purchase", summary.totalPurchaseMinor, 1, 0, "#7C3AED")
-        drawMetric(if (isBangla) "মোট গ্রহণ" else "Total Received", summary.totalReceivedMinor, 2, 0, "#16A34A")
-        drawMetric(if (isBangla) "মোট পরিশোধ" else "Total Paid", summary.totalPaidMinor, 3, 0, "#0284C7")
+        drawMetric(if (isBangla) "মোট বিক্রয়" else "Total Sales", summary.totalSalesMinor, 0, 0, docTheme.textPrimary)
+        drawMetric(if (isBangla) "মোট ক্রয়" else "Total Purchase", summary.totalPurchaseMinor, 1, 0, docTheme.brandPrimary)
+        drawMetric(if (isBangla) "মোট গ্রহণ" else "Total Received", summary.totalReceivedMinor, 2, 0, Color.parseColor("#16A34A"))
+        drawMetric(if (isBangla) "মোট পরিশোধ" else "Total Paid", summary.totalPaidMinor, 3, 0, docTheme.accentPrimary)
 
-        drawMetric(if (isBangla) "মোট ব্যয়" else "Total Expenses", summary.totalExpensesMinor, 0, 1, "#D97706")
-        drawMetric(if (isBangla) "পাওনা (Receivable)" else "Customer Due", summary.totalOutstandingReceivableMinor, 1, 1, "#EA580C")
-        drawMetric(if (isBangla) "দেনা (Payable)" else "Supplier Due", summary.totalOutstandingPayableMinor, 2, 1, "#DC2626")
+        drawMetric(if (isBangla) "মোট ব্যয়" else "Total Expenses", summary.totalExpensesMinor, 0, 1, Color.parseColor("#D97706"))
+        drawMetric(if (isBangla) "পাওনা (Receivable)" else "Customer Due", summary.totalOutstandingReceivableMinor, 1, 1, Color.parseColor("#EA580C"))
+        drawMetric(if (isBangla) "দেনা (Payable)" else "Supplier Due", summary.totalOutstandingPayableMinor, 2, 1, Color.parseColor("#DC2626"))
 
         if (canViewProfit) {
-            drawMetric(if (isBangla) "নিট মুনাফা" else "Net Profit", summary.netProfitMinor, 3, 1, if (summary.netProfitMinor >= 0) "#16A34A" else "#DC2626")
+            drawMetric(if (isBangla) "নিট মুনাফা" else "Net Profit", summary.netProfitMinor, 3, 1, if (summary.netProfitMinor >= 0) Color.parseColor("#16A34A") else Color.parseColor("#DC2626"))
         } else {
-            drawMetric(if (isBangla) "মুনাফা (গোপনীয়)" else "Profit (Admin)", 0L, 3, 1, "#94A3B8")
+            drawMetric(if (isBangla) "মুনাফা (গোপনীয়)" else "Profit (Admin)", 0L, 3, 1, docTheme.textMuted)
         }
     }
 
-    private fun drawTableHeader(canvas: Canvas, paint: Paint, y: Float, isBangla: Boolean) {
-        paint.color = Color.parseColor("#0F172A")
+    private fun drawTableHeader(canvas: Canvas, paint: Paint, y: Float, isBangla: Boolean, docTheme: DocumentThemeColors) {
+        paint.color = docTheme.tableHeaderStart
         paint.style = Paint.Style.FILL
         canvas.drawRect(MARGIN, y, PAGE_WIDTH - MARGIN, y + 18f, paint)
 
-        paint.color = Color.WHITE
+        paint.color = docTheme.textOnBrand
         paint.textSize = 7f
         paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
 
@@ -336,16 +345,17 @@ object ControlCenterPdfGenerator {
         item: UnifiedTransactionItem,
         y: Float,
         isZebra: Boolean,
-        dateFormat: SimpleDateFormat
+        dateFormat: SimpleDateFormat,
+        docTheme: DocumentThemeColors
     ) {
         if (isZebra) {
-            paint.color = Color.parseColor("#F8FAFC")
+            paint.color = docTheme.tableRowAltBg
             paint.style = Paint.Style.FILL
             canvas.drawRect(MARGIN, y, PAGE_WIDTH - MARGIN, y + 20f, paint)
         }
 
         // Bottom border
-        paint.color = Color.parseColor("#E2E8F0")
+        paint.color = docTheme.dividerSubtle
         paint.strokeWidth = 0.5f
         paint.style = Paint.Style.STROKE
         canvas.drawLine(MARGIN, y + 20f, PAGE_WIDTH - MARGIN, y + 20f, paint)
@@ -356,22 +366,22 @@ object ControlCenterPdfGenerator {
         val textY = y + 13f
 
         // Date
-        paint.color = Color.parseColor("#475569")
+        paint.color = docTheme.textSecondary
         canvas.drawText(dateFormat.format(Date(item.date)), MARGIN + 4f, textY, paint)
 
         // Ref No
-        paint.color = Color.parseColor("#0F172A")
+        paint.color = docTheme.textPrimary
         paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         canvas.drawText(item.referenceNumber.take(12), MARGIN + 58f, textY, paint)
 
         // Party / Particulars
         paint.typeface = Typeface.DEFAULT
-        paint.color = Color.parseColor("#1E293B")
+        paint.color = docTheme.textPrimary
         val partyAndDesc = "${item.primaryEntityName} - ${item.particulars}".take(32)
         canvas.drawText(partyAndDesc, MARGIN + 130f, textY, paint)
 
         // Category
-        paint.color = Color.parseColor("#64748B")
+        paint.color = docTheme.textMuted
         canvas.drawText(item.category.titleEn.take(11), MARGIN + 270f, textY, paint)
 
         // Method
@@ -393,7 +403,7 @@ object ControlCenterPdfGenerator {
 
         // Running Balance
         val balStr = item.runningBalanceMinor?.let { Formatters.formatMinorUnit(it) } ?: "—"
-        paint.color = Color.parseColor("#0F172A")
+        paint.color = docTheme.textPrimary
         val balW = paint.measureText(balStr)
         canvas.drawText(balStr, PAGE_WIDTH - MARGIN - 4f - balW, textY, paint)
     }
@@ -403,13 +413,14 @@ object ControlCenterPdfGenerator {
         paint: Paint,
         summary: BusinessSummaryDashboardData,
         y: Float,
-        isBangla: Boolean
+        isBangla: Boolean,
+        docTheme: DocumentThemeColors
     ) {
-        paint.color = Color.parseColor("#E2E8F0")
+        paint.color = docTheme.sectionBoxAltBg
         paint.style = Paint.Style.FILL
         canvas.drawRoundRect(RectF(MARGIN, y, PAGE_WIDTH - MARGIN, y + 26f), 4f, 4f, paint)
 
-        paint.color = Color.parseColor("#0F172A")
+        paint.color = docTheme.brandDeep
         paint.textSize = 8f
         paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
 
@@ -422,13 +433,20 @@ object ControlCenterPdfGenerator {
         canvas.drawText(closingText, PAGE_WIDTH - MARGIN - 8f - cw, textY, paint)
     }
 
-    private fun drawPageFooter(canvas: Canvas, paint: Paint, generatedAt: String, page: Int, totalPages: Int) {
+    private fun drawPageFooter(
+        canvas: Canvas,
+        paint: Paint,
+        generatedAt: String,
+        page: Int,
+        totalPages: Int,
+        docTheme: DocumentThemeColors
+    ) {
         val y = PAGE_HEIGHT - 20f
-        paint.color = Color.parseColor("#CBD5E1")
+        paint.color = docTheme.dividerSubtle
         paint.strokeWidth = 0.5f
         canvas.drawLine(MARGIN, y - 8f, PAGE_WIDTH - MARGIN, y - 8f, paint)
 
-        paint.color = Color.parseColor("#94A3B8")
+        paint.color = docTheme.textMuted
         paint.textSize = 6.5f
         paint.typeface = Typeface.DEFAULT
         canvas.drawText("Generated by ADVANCE ERP Business Control Center on $generatedAt  •  Strictly Confidential", MARGIN, y, paint)
@@ -453,8 +471,10 @@ object ControlCenterPdfGenerator {
         products: List<Product>,
         businessProfile: BusinessProfile?,
         canViewProfit: Boolean,
-        isBangla: Boolean = false
+        isBangla: Boolean = false,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
     ): File {
+        val docTheme = DocumentThemePalette.forPreset(themePreset)
         val pdfDir = File(context.cacheDir, "reports_pdf").apply { if (!exists()) mkdirs() }
         val resolvedTitle = config.title.trim().ifBlank {
             if (isBangla) "কাস্টমায়িজড বিজনেস রিপোর্ট" else "Custom Modular Business Report"
@@ -489,17 +509,17 @@ object ControlCenterPdfGenerator {
         var pageIndex = 1
         var page = document.startPage(PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, pageIndex).create())
         var canvas = page.canvas
-        drawHeaderBanner(context, canvas, paint, businessProfile, resolvedTitle, periodText)
+        drawHeaderBanner(context, canvas, paint, businessProfile, resolvedTitle, periodText, docTheme)
         var currentY = 112f
 
         val maxBodyY = PAGE_HEIGHT - 44f
         fun startNextPage() {
-            drawPageFooter(canvas, paint, generatedAt, pageIndex, pageIndex)
+            drawPageFooter(canvas, paint, generatedAt, pageIndex, pageIndex, docTheme)
             document.finishPage(page)
             pageIndex++
             page = document.startPage(PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, pageIndex).create())
             canvas = page.canvas
-            drawSubsequentHeader(canvas, paint, resolvedTitle, periodText, pageIndex, pageIndex)
+            drawSubsequentHeader(canvas, paint, resolvedTitle, periodText, pageIndex, pageIndex, docTheme)
             currentY = 48f
         }
 
@@ -512,27 +532,33 @@ object ControlCenterPdfGenerator {
         fun drawSectionTitle(title: String) {
             ensureSpace(28f)
             paint.style = Paint.Style.FILL
-            paint.color = Color.parseColor("#1E293B")
+            paint.color = docTheme.brandDeep
             canvas.drawRoundRect(RectF(MARGIN, currentY, PAGE_WIDTH - MARGIN, currentY + 18f), 4f, 4f, paint)
-            paint.color = Color.WHITE
+            paint.color = docTheme.textOnBrand
             paint.textSize = 8.2f
             paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             canvas.drawText(title, MARGIN + 8f, currentY + 12.5f, paint)
             currentY += 23f
         }
 
-        fun drawKeyValueLine(label: String, value: String, valueColorHex: String = "#0F172A", bold: Boolean = false) {
+        fun drawKeyValueLine(
+            label: String,
+            value: String,
+            valueColorHex: String? = null,
+            valueColor: Int? = null,
+            bold: Boolean = false
+        ) {
             ensureSpace(16f)
             paint.style = Paint.Style.FILL
             paint.textSize = 8f
             paint.typeface = Typeface.create(Typeface.DEFAULT, if (bold) Typeface.BOLD else Typeface.NORMAL)
-            paint.color = Color.parseColor("#334155")
+            paint.color = docTheme.textSecondary
             canvas.drawText(label.take(58), MARGIN + 6f, currentY + 10f, paint)
-            paint.color = Color.parseColor(valueColorHex)
+            paint.color = valueColor ?: valueColorHex?.let { Color.parseColor(it) } ?: docTheme.textPrimary
             paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             val vw = paint.measureText(value)
             canvas.drawText(value, PAGE_WIDTH - MARGIN - 6f - vw, currentY + 10f, paint)
-            paint.color = Color.parseColor("#E2E8F0")
+            paint.color = docTheme.dividerSubtle
             paint.strokeWidth = 0.5f
             canvas.drawLine(MARGIN, currentY + 14f, PAGE_WIDTH - MARGIN, currentY + 14f, paint)
             currentY += 15f
@@ -545,7 +571,7 @@ object ControlCenterPdfGenerator {
                 totalOutstandingReceivableMinor = totalCanonicalCustomerDue,
                 totalOutstandingPayableMinor = totalCanonicalSupplierDue
             )
-            drawSummaryCards(canvas, paint, syncedSummary, canViewProfit, currentY, isBangla)
+            drawSummaryCards(canvas, paint, syncedSummary, canViewProfit, currentY, isBangla, docTheme)
             currentY += (if (canViewProfit) 70f else 50f) + 10f
         }
 
@@ -553,9 +579,9 @@ object ControlCenterPdfGenerator {
         if (config.includeSalesPurchaseSummary) {
             drawSectionTitle(if (isBangla) "বিক্রয় ও ক্রয় সারসংক্ষেপ (Sales & Procurement)" else "SALES & PROCUREMENT OVERVIEW")
             drawKeyValueLine(if (isBangla) "মোট বিক্রয় (Sales)" else "Total Sales Revenue", "৳ ${Formatters.formatMinorUnit(summary.totalSalesMinor)}", "#16A34A", bold = true)
-            drawKeyValueLine(if (isBangla) "মোট ক্রয় ও আমদানি (Purchases & Import)" else "Total Purchases & Import", "৳ ${Formatters.formatMinorUnit(summary.totalPurchaseMinor)}", "#7C3AED")
+            drawKeyValueLine(if (isBangla) "মোট ক্রয় ও আমদানি (Purchases & Import)" else "Total Purchases & Import", "৳ ${Formatters.formatMinorUnit(summary.totalPurchaseMinor)}", valueColor = docTheme.brandPrimary)
             drawKeyValueLine(if (isBangla) "গ্রাহক থেকে আদায় (Received)" else "Collections Received from Customers", "৳ ${Formatters.formatMinorUnit(summary.totalReceivedMinor)}", "#16A34A")
-            drawKeyValueLine(if (isBangla) "সরবরাহকারীকে পরিশোধ (Paid)" else "Supplier Payments Disbursed", "৳ ${Formatters.formatMinorUnit(summary.totalPaidMinor)}", "#0284C7")
+            drawKeyValueLine(if (isBangla) "সরবরাহকারীকে পরিশোধ (Paid)" else "Supplier Payments Disbursed", "৳ ${Formatters.formatMinorUnit(summary.totalPaidMinor)}", valueColor = docTheme.accentPrimary)
             drawKeyValueLine(if (isBangla) "বিক্রয় ফেরত (Sales Returns)" else "Total Sales Returns", "৳ ${Formatters.formatMinorUnit(summary.totalSalesReturnMinor)}", "#D97706")
             currentY += 8f
         }
@@ -638,19 +664,19 @@ object ControlCenterPdfGenerator {
         if (config.includeTransactionsTable) {
             drawSectionTitle(if (isBangla) "লেনদেনের বিস্তারিত বিবরণ (${transactions.size}টি)" else "TRANSACTION REGISTER (${transactions.size} ITEMS)")
             ensureSpace(24f)
-            drawTableHeader(canvas, paint, currentY, isBangla)
+            drawTableHeader(canvas, paint, currentY, isBangla, docTheme)
             currentY += 20f
             transactions.forEachIndexed { idx, item ->
                 if (currentY + 22f > maxBodyY) {
                     startNextPage()
-                    drawTableHeader(canvas, paint, currentY, isBangla)
+                    drawTableHeader(canvas, paint, currentY, isBangla, docTheme)
                     currentY += 20f
                 }
-                drawTransactionRow(canvas, paint, item, currentY, idx % 2 == 1, dateFormat)
+                drawTransactionRow(canvas, paint, item, currentY, idx % 2 == 1, dateFormat, docTheme)
                 currentY += 22f
             }
             ensureSpace(34f)
-            drawTotalsFooter(canvas, paint, summary, currentY + 6f, isBangla)
+            drawTotalsFooter(canvas, paint, summary, currentY + 6f, isBangla, docTheme)
             currentY += 36f
         }
 
@@ -661,13 +687,13 @@ object ControlCenterPdfGenerator {
             val sigStartX = PAGE_WIDTH - MARGIN - 165f
             val sigEndX = PAGE_WIDTH - MARGIN - 8f
             CompanyBrandingHelper.drawAuthorizedSignature(context, canvas, sigStartX, sigEndX, sigLineY, paint)
-            paint.color = Color.parseColor("#94A3B8")
+            paint.color = docTheme.dividerSubtle
             paint.style = Paint.Style.STROKE
             paint.strokeWidth = 1f
             canvas.drawLine(MARGIN + 8f, sigLineY, MARGIN + 170f, sigLineY, paint)
             canvas.drawLine(sigStartX, sigLineY, sigEndX, sigLineY, paint)
             paint.style = Paint.Style.FILL
-            paint.color = Color.parseColor("#475569")
+            paint.color = docTheme.textSecondary
             paint.textSize = 7.8f
             paint.typeface = Typeface.DEFAULT
             canvas.drawText(if (isBangla) "প্রস্তুতকারী / অ্যাকাউন্টস" else "Prepared By / Accounts", MARGIN + 8f, sigLineY + 12f, paint)
@@ -675,7 +701,7 @@ object ControlCenterPdfGenerator {
             canvas.drawText(authText, sigEndX - paint.measureText(authText), sigLineY + 12f, paint)
         }
 
-        drawPageFooter(canvas, paint, generatedAt, pageIndex, pageIndex)
+        drawPageFooter(canvas, paint, generatedAt, pageIndex, pageIndex, docTheme)
         document.finishPage(page)
 
         FileOutputStream(file).use { out ->

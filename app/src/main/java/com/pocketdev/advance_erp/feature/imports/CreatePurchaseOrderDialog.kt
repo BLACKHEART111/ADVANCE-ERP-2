@@ -378,11 +378,11 @@ fun CreatePurchaseOrderDialog(
         parsePoNotesMetadata(editingOrder?.notes)
     }
     var isLocalPurchase by rememberSaveable(editingOrder?.id) { mutableStateOf(editingOrder?.currency == "BDT") }
-    var selectedSupplierId by rememberSaveable(editingOrder?.id) { mutableStateOf(editingOrder?.supplierId ?: (suppliers.firstOrNull()?.id ?: "")) }
+    var selectedSupplierId by rememberSaveable(editingOrder?.id) { mutableStateOf(editingOrder?.supplierId ?: "") }
     var selectedCurrency by rememberSaveable(editingOrder?.id) {
         mutableStateOf(
             if (isLocalPurchase) "BDT"
-            else editingOrder?.currency ?: (suppliers.firstOrNull()?.currency?.ifBlank { "CNY" } ?: "CNY")
+            else editingOrder?.currency ?: "CNY"
         )
     }
     var exchangeRateStr by rememberSaveable(editingOrder?.id) {

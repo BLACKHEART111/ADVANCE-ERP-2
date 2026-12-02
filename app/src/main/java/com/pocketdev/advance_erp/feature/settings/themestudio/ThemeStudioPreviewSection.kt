@@ -42,15 +42,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.pocketdev.advance_erp.core.designsystem.AdvanceErpTheme
 import com.pocketdev.advance_erp.core.theme.AppearanceMode
+import com.pocketdev.advance_erp.core.theme.DocumentThemePalette
 import com.pocketdev.advance_erp.core.theme.ErpTheme
 import com.pocketdev.advance_erp.core.theme.FinancialSemanticStatus
+import com.pocketdev.advance_erp.core.theme.LightSemanticColors
 import com.pocketdev.advance_erp.core.theme.SemanticStatusChip
 import com.pocketdev.advance_erp.core.theme.ThemePreset
 import com.pocketdev.advance_erp.core.theme.ThemePreviewTab
@@ -157,6 +161,240 @@ fun ThemeStudioPreviewSection(
                     PreviewMiniBottomNav(activeTab = activeTab, isBangla = isBangla)
                 }
             }
+        }
+
+        StudioDocumentThemePreviewCard(
+            previewPreset = previewPreset,
+            isBangla = isBangla
+        )
+    }
+}
+
+@Composable
+private fun StudioDocumentThemePreviewCard(
+    previewPreset: ThemePreset,
+    isBangla: Boolean
+) {
+    val docColors = DocumentThemePalette.forPreset(previewPreset)
+    val outerDesign = ErpTheme.design
+    val outerColors = MaterialTheme.colorScheme
+    val paidPair = LightSemanticColors.fullyPaid
+
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("studio_document_preview_card"),
+        shape = RoundedCornerShape(outerDesign.cardCornerRadius),
+        color = Color(docColors.cardOuterBackdrop),
+        border = BorderStroke(1.dp, Color(docColors.sectionBoxBorder))
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(outerDesign.space12),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = if (isBangla) "ডকুমেন্ট ও ইনভয়েস প্রিভিউ (Print-Safe)" else "Document & Invoice Preview (Print-Safe)",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(docColors.brandDeep)
+                )
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = Color(docColors.sectionBoxAltBg),
+                    border = BorderStroke(1.dp, Color(docColors.sectionBoxBorder))
+                ) {
+                    Text(
+                        text = if (isBangla) "PDF ও ছবি" else "PDF & Card",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color(docColors.brandPrimary),
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                    )
+                }
+            }
+
+            // White A4 Paper Sheet Preview
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                color = Color(docColors.pageWhite),
+                border = BorderStroke(1.dp, Color(docColors.sectionBoxBorder)),
+                shadowElevation = 2.dp
+            ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(
+                                Brush.horizontalGradient(
+                                    listOf(
+                                        Color(docColors.brandDeep),
+                                        Color(docColors.brandPrimary),
+                                        Color(docColors.brandBright)
+                                    )
+                                )
+                            )
+                            .padding(horizontal = 12.dp, vertical = 10.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "ADVANCE ERP",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(docColors.textOnBrand)
+                                )
+                                Text(
+                                    text = previewPreset.displayName(isBangla),
+                                    fontSize = 10.sp,
+                                    color = Color(docColors.accentBright)
+                                )
+                            }
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = Color(docColors.accentPrimary)
+                            ) {
+                                Text(
+                                    text = if (isBangla) "বিক্রয় ইনভয়েস" else "SALES INVOICE",
+                                    fontSize = 9.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(docColors.textOnBrand),
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                )
+                            }
+                        }
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(3.dp)
+                            .background(Color(docColors.accentPrimary))
+                    )
+
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(Color(docColors.sectionBoxBg))
+                                .border(1.dp, Color(docColors.sectionBoxBorder), RoundedCornerShape(8.dp))
+                                .padding(horizontal = 10.dp, vertical = 7.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = if (isBangla) "রহিম ট্রেডার্স" else "Rahim Traders",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(docColors.textPrimary),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = "INV-2026-0042 • 01711-000000",
+                                    fontSize = 10.sp,
+                                    color = Color(docColors.textSecondary)
+                                )
+                            }
+                            Surface(
+                                shape = RoundedCornerShape(6.dp),
+                                color = paidPair.background,
+                                border = BorderStroke(0.8.dp, paidPair.border)
+                            ) {
+                                Text(
+                                    text = if (isBangla) "পরিশোধিত" else "PAID",
+                                    fontSize = 9.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = paidPair.foreground,
+                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
+                                )
+                            }
+                        }
+
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(8.dp))
+                                .border(1.dp, Color(docColors.sectionBoxBorder), RoundedCornerShape(8.dp))
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(
+                                        Brush.horizontalGradient(
+                                            listOf(
+                                                Color(docColors.tableHeaderStart),
+                                                Color(docColors.tableHeaderEnd)
+                                            )
+                                        )
+                                    )
+                                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = if (isBangla) "পণ্যের বিবরণ" else "Item Description",
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(docColors.textOnBrand)
+                                )
+                                Text(
+                                    text = if (isBangla) "মোট (৳)" else "Total (৳)",
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(docColors.textOnBrand)
+                                )
+                            }
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(Color(docColors.tableRowAltBg))
+                                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = if (isBangla) "প্রিমিয়াম আইটেম x ১০ পিস" else "Sample Item x 10 pcs",
+                                    fontSize = 10.sp,
+                                    color = Color(docColors.textPrimary)
+                                )
+                                Text(
+                                    text = if (isBangla) "৳ ১২,৫০০.০০" else "৳ 12,500.00",
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(docColors.brandDeep)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            Text(
+                text = if (isBangla) {
+                    "সাদা প্রিন্ট-সেফ কাগজে ইনভয়েস, রসিদ, চালান, লেজার ও রিপোর্ট এই থিমে তৈরি হবে।"
+                } else {
+                    "Invoices, receipts, challans, ledgers, and reports render on crisp white paper in this theme."
+                },
+                style = MaterialTheme.typography.labelSmall,
+                color = outerColors.onSurfaceVariant
+            )
         }
     }
 }
