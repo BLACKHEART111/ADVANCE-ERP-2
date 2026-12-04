@@ -36,7 +36,7 @@ interface CustomerPaymentDao {
     @Query("SELECT * FROM customer_payments WHERE customerId = :customerId ORDER BY paymentDate DESC")
     suspend fun getPaymentsForCustomerSync(customerId: String): List<CustomerPayment>
 
-    @Query("SELECT * FROM customer_payments WHERE isPosted = 1 AND paymentDate >= :fromMillis AND paymentDate <= :toMillis ORDER BY paymentDate DESC")
+    @Query("SELECT * FROM customer_payments WHERE isPosted = 1 AND isVoided = 0 AND paymentDate >= :fromMillis AND paymentDate <= :toMillis ORDER BY paymentDate DESC")
     suspend fun getPaymentsInRange(fromMillis: Long, toMillis: Long): List<CustomerPayment>
 
     @Query("SELECT * FROM customer_payments WHERE customerId = :customerId AND unallocatedCreditMinor > 0 ORDER BY paymentDate ASC")

@@ -252,7 +252,7 @@ class BusinessControlCenterRepositoryImpl @Inject constructor(
                         rawType = "INVOICE",
                         notes = inv.notes,
                         createdAt = inv.createdAt, accountingPosted = inv.isPosted, warehouseId = inv.warehouseId,
-                        dueDate = inv.dueDate, cogsMinor = inv.totalCogsMinor, profitMinor = inv.totalAmountMinor - inv.taxMinor - inv.totalCogsMinor, discountMinor = inv.discountMinor, taxMinor = inv.taxMinor,
+                        dueDate = inv.dueDate, cogsMinor = inv.totalCogsMinor, profitMinor = inv.totalAmountMinor - inv.totalCogsMinor, discountMinor = inv.discountMinor, taxMinor = inv.taxMinor,
                         productIds = invProductIds,
                         categoryIds = invCategoryIds,
                         isRetailSale = retail

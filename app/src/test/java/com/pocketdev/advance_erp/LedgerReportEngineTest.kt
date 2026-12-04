@@ -160,4 +160,68 @@ class LedgerReportEngineTest {
         assertEquals(4, sortedByType.size)
         assertEquals(ReportCategory.SALES, sortedByType.first().category)
     }
+
+    @Test fun additionalChargesRemainInGrossProfitAndAreSubtractedInNetProfit() {
+        val inv = row("inv-1", "INVOICE", 10_500L).copy(
+            profitMinor = 10_500L - 6_000L, // includes additional charges (taxMinor = 500)
+            cogsMinor = 6_000L,
+            taxMinor = 500L
+        )
+        val exp = row("exp-1", "EXPENSE", 1_000L, day(8)).copy(isInflow = false)
+        val built = LedgerReportEngine.build(
+            listOf(inv, exp),
+            ControlCenterFilterState(dateRangeOption = DateRangeOption.ALL_TIME),
+            null,
+            day(19)
+        )
+        assertEquals(4_500L, built.summary.grossProfitMinor)
+        assertEquals(3_000L, built.summary.netProfitMinor)
+    }
+
+    @Test fun cancelledInvoiceWithAdditionalChargesNetsGrossAndNetProfitToZero() {
+        val inv = row("inv-c", "INVOICE", 10_500L, day(2)).copy(
+            status = "CANCELLED",
+            profitMinor = 4_500L,
+            cogsMinor = 6_000L,
+            taxMinor = 500L
+        )
+        val rev = inv.copy(
+            id = "inv-c-cancel",
+            sourceId = "inv-c",
+            rawType = "INVOICE_REVERSAL",
+            effectSign = -1,
+            date = day(8),
+            createdAt = day(8)
+        )
+        val built = LedgerReportEngine.build(
+            listOf(inv, rev),
+            ControlCenterFilterState(dateRangeOption = DateRangeOption.ALL_TIME),
+            null,
+            day(19)
+        )
+        assertEquals(0L, built.summary.totalSalesMinor)
+        assertEquals(0L, built.summary.grossProfitMinor)
+        assertEquals(0L, built.summary.netProfitMinor)
+    }
+
+    @Test fun salesReturnDeductsFromBothGrossAndNetProfit() {
+        val inv = row("inv-1", "INVOICE", 10_500L).copy(
+            profitMinor = 4_500L,
+            cogsMinor = 6_000L,
+            taxMinor = 500L
+        )
+        val ret = row("ret-1", "RETURN", 2_000L, day(8)).copy(
+            isInflow = false,
+            cogsMinor = 1_200L,
+            profitMinor = -2_000L + 1_200L
+        )
+        val built = LedgerReportEngine.build(
+            listOf(inv, ret),
+            ControlCenterFilterState(dateRangeOption = DateRangeOption.ALL_TIME),
+            null,
+            day(19)
+        )
+        assertEquals(3_700L, built.summary.grossProfitMinor)
+        assertEquals(3_200L, built.summary.netProfitMinor)
+    }
 }

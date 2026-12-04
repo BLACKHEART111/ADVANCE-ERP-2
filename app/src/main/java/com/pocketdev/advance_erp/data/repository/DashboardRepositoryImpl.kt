@@ -168,15 +168,16 @@ class DashboardRepositoryImpl @Inject constructor(
             }
 
             // 2. Date-wise business metrics calculations
-            val postedInvoices = runCatching { salesDao.getPostedInvoicesInRange(startOfDay, endOfDay) }.getOrDefault(emptyList())
+            val postedInvoices = runCatching { salesDao.getActivePostedInvoicesInRange(startOfDay, endOfDay) }.getOrDefault(emptyList())
             val salesMinor = postedInvoices.sumOf { it.totalAmountMinor }
             val cogsMinor = postedInvoices.sumOf { it.totalCogsMinor }
-            val dailyGrossProfit = salesMinor - cogsMinor
 
             val orders = runCatching { purchaseOrderDao.getOrdersInRange(startOfDay, endOfDay) }.getOrDefault(emptyList())
             val purchasesMinor = orders.sumOf { it.totalBdtAmountMinor }
 
-            val custPayments = runCatching { customerPaymentDao.getPaymentsInRange(startOfDay, endOfDay) }.getOrDefault(emptyList())
+            val custPayments = runCatching { customerPaymentDao.getPaymentsInRange(startOfDay, endOfDay) }
+                .getOrDefault(emptyList())
+                .filter { it.isPosted && !it.isVoided }
             val collectionsMinor = custPayments.sumOf { it.amountMinor }
 
             val cashBankIds = try {
@@ -205,11 +206,15 @@ class DashboardRepositoryImpl @Inject constructor(
             val suppPayments = runCatching { supplierPaymentDao.getPaymentsInRange(startOfDay, endOfDay) }.getOrDefault(emptyList())
             val paymentsMinor = suppPayments.sumOf { it.bdtAmountMinor } + freightPaymentsMinor
 
-            val expenses = runCatching { expenseDao.getExpensesByDateRangeSync(startOfDay, endOfDay) }.getOrDefault(emptyList())
+            val expenses = runCatching { expenseDao.getExpensesByDateRangeSync(startOfDay, endOfDay) }
+                .getOrDefault(emptyList())
+                .filter { it.isPosted && !it.isReversed }
             val dayExpensesMinor = expenses.sumOf { it.bdtAmountMinor }
 
             val returns = runCatching { salesReturnDao.getReturnsInRange(startOfDay, endOfDay) }.getOrDefault(emptyList())
             val returnsMinor = returns.sumOf { it.totalReturnAmountMinor }
+            val returnsCogsReversalMinor = returns.sumOf { it.totalCogsReversalMinor }
+            val dailyGrossProfit = (salesMinor - cogsMinor) - (returnsMinor - returnsCogsReversalMinor)
 
             val stockIn = dayMovements.filter { StockMovementType.fromCode(it.movementType).isIncoming }.sumOf { it.quantity }
             val stockOut = dayMovements.filter { !StockMovementType.fromCode(it.movementType).isIncoming }.sumOf { it.quantity }
@@ -302,13 +307,17 @@ class DashboardRepositoryImpl @Inject constructor(
                 .ifEmpty { setOf("coa-5020", "coa-5030", "coa-5040", "coa-5050", "coa-5110", "coa-5120", "coa-5130", "coa-5140", "coa-5150", "coa-5190") }
             val opExpenses = activeLinesUpTo.filter { it.accountId in opExpenseIds }
                 .sumOf { if (it.isDebit) it.amountMinor else -it.amountMinor }
-            val netProfitMinor = grossProfitMinor - opExpenses
+            val activeInvoicesUpTo = runCatching { salesDao.getActivePostedInvoicesInRange(0L, endOfDay) }.getOrDefault(emptyList())
+            val cumulativeAdditionalCharges = activeInvoicesUpTo.sumOf { it.taxMinor }
+            val netProfitMinor = grossProfitMinor - opExpenses - cumulativeAdditionalCharges
 
             // Monthly report values use actual posted transactions for the selected month.
-            val monthInvoices = salesDao.getPostedInvoicesInRange(startOfMonth, endOfMonth)
+            val monthInvoices = salesDao.getActivePostedInvoicesInRange(startOfMonth, endOfMonth)
             val monthOrders = purchaseOrderDao.getOrdersInRange(startOfMonth, endOfMonth)
             val monthCollections = customerPaymentDao.getPaymentsInRange(startOfMonth, endOfMonth)
+                .filter { it.isPosted && !it.isVoided }
             val monthExpenses = expenseDao.getExpensesByDateRangeSync(startOfMonth, endOfMonth)
+                .filter { it.isPosted && !it.isReversed }
             val monthLines = accountingDao.getActivePostedLinesInRange(startOfMonth, endOfMonth)
             val monthGrossSales = monthLines.filter { it.accountId == "coa-4010" }
                 .sumOf { if (!it.isDebit) it.amountMinor else -it.amountMinor }
@@ -320,13 +329,14 @@ class DashboardRepositoryImpl @Inject constructor(
                 .sumOf { if (it.isDebit) it.amountMinor else -it.amountMinor }
             val monthOperatingExpenses = monthLines.filter { it.accountId in opExpenseIds }
                 .sumOf { if (it.isDebit) it.amountMinor else -it.amountMinor }
+            val monthAdditionalCharges = monthInvoices.sumOf { it.taxMinor }
             val monthlyMetrics = MonthlyPerformanceMetrics(
                 totalSales = Money.ofMinor(monthInvoices.sumOf { it.totalAmountMinor }, CurrencyCode.BDT),
                 totalPurchases = Money.ofMinor(monthOrders.sumOf { it.totalBdtAmountMinor }, CurrencyCode.BDT),
                 totalCollections = Money.ofMinor(monthCollections.sumOf { it.amountMinor }, CurrencyCode.BDT),
                 totalExpenses = Money.ofMinor(monthExpenses.sumOf { it.bdtAmountMinor }, CurrencyCode.BDT),
                 netProfit = Money.ofMinor(
-                    monthGrossSales - monthReturns - monthDiscounts - monthCogs - monthOperatingExpenses,
+                    monthGrossSales - monthReturns - monthDiscounts - monthCogs - monthOperatingExpenses - monthAdditionalCharges,
                     CurrencyCode.BDT
                 )
             )

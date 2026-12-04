@@ -61,6 +61,8 @@ object LedgerReportEngine {
         fun sum(kind: String) = posted.filter { type(it) == kind }.sumMoney { it.amountMinor * it.effectSign }
         val sales = sum("INVOICE"); val returns = sum("RETURN"); val expenses = sum("EXPENSE")
         val gross = posted.filter { type(it) in setOf("INVOICE", "RETURN") }.sumMoney { (it.profitMinor ?: 0) * it.effectSign }
+        val additionalCharges = posted.filter { type(it) == "INVOICE" }.sumMoney { Math.multiplyExact(it.taxMinor, it.effectSign.toLong()) }
+        val netProfit = Math.subtractExact(Math.subtractExact(gross, expenses), additionalCharges)
         val statement = party?.let { PartyLedgerStatement(it.id, it.name, it.code, it.type, it.phone, it.address,
             opening, balanced.reversed(), balanced.sumMoney { it.ledgerDebitMinor ?: 0 },
             balanced.sumMoney { it.ledgerCreditMinor ?: 0 }, running) }
@@ -78,7 +80,7 @@ object LedgerReportEngine {
             totalPaidMinor = sum("SUPPLIER_PAYMENT"), totalExpensesMinor = expenses, totalSalesReturnMinor = returns,
             totalOutstandingReceivableMinor = totalReceivable,
             totalOutstandingPayableMinor = totalPayable,
-            grossProfitMinor = gross, netProfitMinor = Math.subtractExact(gross, expenses),
+            grossProfitMinor = gross, netProfitMinor = netProfit,
             totalTransactionsCount = visible.size,
             totalDeliveryCount = posted.count { it.status in setOf("DELIVERED", "PARTIALLY_DELIVERED") },
             openingBalanceMinor = statement?.openingBalanceMinor ?: cashOpening,

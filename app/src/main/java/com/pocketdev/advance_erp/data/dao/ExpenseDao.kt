@@ -32,7 +32,7 @@ interface ExpenseDao {
     @Query("SELECT * FROM expense_vouchers WHERE voucherDate BETWEEN :startDate AND :endDate ORDER BY voucherDate DESC")
     fun getExpensesByDateRange(startDate: Long, endDate: Long): Flow<List<ExpenseVoucher>>
 
-    @Query("SELECT * FROM expense_vouchers WHERE voucherDate BETWEEN :startDate AND :endDate ORDER BY voucherDate DESC")
+    @Query("SELECT * FROM expense_vouchers WHERE isPosted = 1 AND isReversed = 0 AND voucherDate BETWEEN :startDate AND :endDate ORDER BY voucherDate DESC")
     suspend fun getExpensesByDateRangeSync(startDate: Long, endDate: Long): List<ExpenseVoucher>
 
     @Query("SELECT COALESCE(SUM(bdtAmountMinor), 0) FROM expense_vouchers WHERE isPosted = 1 AND isReversed = 0")
