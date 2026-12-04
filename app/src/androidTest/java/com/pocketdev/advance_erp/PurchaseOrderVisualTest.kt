@@ -95,7 +95,7 @@ class PurchaseOrderVisualTest {
             compose.runOnIdle {
                 val activity=compose.activity
                 activity.getSystemService(ActivityManager::class.java).appTasks
-                    .firstOrNull { it.taskInfo.taskId==activity.taskId }?.moveToFront()
+                    .firstOrNull { it.taskInfo?.taskId==activity.taskId }?.moveToFront()
             }
             fun findWindow(view: View): Window? {
                 if (view is DialogWindowProvider) return view.window

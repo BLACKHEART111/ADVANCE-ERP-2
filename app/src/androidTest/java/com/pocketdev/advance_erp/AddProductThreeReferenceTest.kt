@@ -587,7 +587,7 @@ class AddProductThreeReferenceTest {
             val activity = compose.activity
             activity.getSystemService(ActivityManager::class.java)
                 .appTasks
-                .firstOrNull { it.taskInfo.taskId == activity.taskId }
+                .firstOrNull { it.taskInfo?.taskId == activity.taskId }
                 ?.moveToFront()
         }
         compose.waitForIdle()

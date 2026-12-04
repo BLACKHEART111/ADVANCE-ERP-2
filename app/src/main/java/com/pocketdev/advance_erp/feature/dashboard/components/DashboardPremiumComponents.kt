@@ -43,7 +43,7 @@ import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.PictureAsPdf
-import androidx.compose.material.icons.outlined.ReceiptLong
+import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material.icons.outlined.Today
 import androidx.compose.material.icons.outlined.Visibility
@@ -1787,7 +1787,7 @@ fun DashboardEmptyTransactionsCard(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.ReceiptLong,
+                    imageVector = Icons.AutoMirrored.Outlined.ReceiptLong,
                     contentDescription = null,
                     tint = tokens.emptyOrbIcon,
                     modifier = Modifier.size(28.dp)

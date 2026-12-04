@@ -32,8 +32,8 @@ import androidx.compose.material.icons.outlined.MonetizationOn
 import androidx.compose.material.icons.outlined.MoneyOff
 import androidx.compose.material.icons.outlined.Replay
 import androidx.compose.material.icons.outlined.ShoppingCart
-import androidx.compose.material.icons.outlined.TrendingDown
-import androidx.compose.material.icons.outlined.TrendingUp
+import androidx.compose.material.icons.automirrored.outlined.TrendingDown
+import androidx.compose.material.icons.automirrored.outlined.TrendingUp
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -100,7 +100,7 @@ fun ControlCenterSummaryCards(
                 amountMinor = summary.totalSalesMinor,
                 currencyCode = currencyCode,
                 language = language,
-                icon = Icons.Outlined.TrendingUp,
+                icon = Icons.AutoMirrored.Outlined.TrendingUp,
                 accentColor = StatusSuccess,
                 onClick = { onCategoryClick(ReportCategory.SALES) }
             )
@@ -278,7 +278,7 @@ fun ControlCenterSummaryCards(
                                 amountMinor = summary.grossProfitMinor,
                                 currencyCode = currencyCode,
                                 language = language,
-                                icon = if (summary.grossProfitMinor >= 0) Icons.Outlined.TrendingUp else Icons.Outlined.TrendingDown,
+                                icon = if (summary.grossProfitMinor >= 0) Icons.AutoMirrored.Outlined.TrendingUp else Icons.AutoMirrored.Outlined.TrendingDown,
                                 accentColor = if (summary.grossProfitMinor >= 0) StatusSuccess else StatusError,
                                 onClick = { onCategoryClick(ReportCategory.SALES) }
                             )
@@ -288,7 +288,7 @@ fun ControlCenterSummaryCards(
                                 amountMinor = summary.netProfitMinor,
                                 currencyCode = currencyCode,
                                 language = language,
-                                icon = if (summary.netProfitMinor >= 0) Icons.Outlined.TrendingUp else Icons.Outlined.TrendingDown,
+                                icon = if (summary.netProfitMinor >= 0) Icons.AutoMirrored.Outlined.TrendingUp else Icons.AutoMirrored.Outlined.TrendingDown,
                                 accentColor = if (summary.netProfitMinor >= 0) StatusSuccess else StatusError,
                                 onClick = { onCategoryClick(ReportCategory.SALES) }
                             )

@@ -41,7 +41,7 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Equalizer
-import androidx.compose.material.icons.outlined.EventNote
+import androidx.compose.material.icons.automirrored.outlined.EventNote
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.LocalOffer
@@ -964,7 +964,7 @@ internal fun SalesPaymentSettlementCard(
         Triple("CASH", "Cash", "(নগদ)") to Icons.Outlined.Payments,
         Triple("BANK", "Bank", "(ব্যাংক)") to Icons.Outlined.AccountBalance,
         Triple("MFS", "MFS", "(bKash/Nagad)") to Icons.Outlined.Smartphone,
-        Triple("CREDIT", "Credit", "(বাকি)") to Icons.Outlined.EventNote
+        Triple("CREDIT", "Credit", "(বাকি)") to Icons.AutoMirrored.Outlined.EventNote
     )
 
     Surface(

@@ -16,8 +16,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ReceiptLong
-import androidx.compose.material3.Divider
+import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -92,7 +92,7 @@ fun CogsTraceabilityView(
 
         if (consumptions.isEmpty()) {
             ERPEmptyState(
-                icon = Icons.Outlined.ReceiptLong,
+                icon = Icons.AutoMirrored.Outlined.ReceiptLong,
                 title = if (language == AppLanguage.BANGLA) "কোনো COGS ব্যয় রেকর্ড হয়নি" else "No COGS Depletions Recorded",
                 message = if (language == AppLanguage.BANGLA) {
                     "বিক্রয় ডিসপ্যাচ সম্পন্ন হলে স্বয়ংক্রিয়ভাবে ফিফো লেয়ার ভিত্তিক COGS হিসাব এখানে দেখা যাবে।"
@@ -148,7 +148,7 @@ fun CogsTraceabilityView(
                             }
 
                             Spacer(modifier = Modifier.height(6.dp))
-                            Divider(color = ERPDivider)
+                            HorizontalDivider(color = ERPDivider)
                             Spacer(modifier = Modifier.height(6.dp))
 
                             Row(

@@ -52,9 +52,9 @@ import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Equalizer
 import androidx.compose.material.icons.outlined.Error
 import androidx.compose.material.icons.outlined.FormatListNumbered
-import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.PhoneAndroid
-import androidx.compose.material.icons.outlined.ReceiptLong
+import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.Replay
 import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material.icons.outlined.Share
@@ -64,9 +64,10 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Divider
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
@@ -106,7 +107,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.pocketdev.advance_erp.R
 import com.pocketdev.advance_erp.core.designsystem.ERPBackground
 import com.pocketdev.advance_erp.core.designsystem.ERPCard
@@ -151,11 +152,11 @@ import kotlin.math.abs
 
 enum class AccountsTab(val titleEn: String, val titleBn: String, val icon: ImageVector) {
     CASH_BANK("Cash & Bank", "নগদ ও ব্যাংক", Icons.Outlined.AccountBalance),
-    EXPENSES("Expenses", "ব্যয় ব্যবস্থাপনা", Icons.Outlined.ReceiptLong),
+    EXPENSES("Expenses", "ব্যয় ব্যবস্থাপনা", Icons.AutoMirrored.Outlined.ReceiptLong),
     STATEMENTS("Financial Statements", "আর্থিক বিবরণী", Icons.Outlined.Assessment),
     RECONCILIATION("Bank Reconcile", "ব্যাংক সমন্বয়", Icons.Outlined.CheckCircle),
     CHART_OF_ACCOUNTS("Chart of Accounts", "হিসাব তালিকা", Icons.Outlined.FormatListNumbered),
-    JOURNAL("Journal Entries", "জাবেদা দাখিলা", Icons.Outlined.MenuBook),
+    JOURNAL("Journal Entries", "জাবেদা দাখিলা", Icons.AutoMirrored.Outlined.MenuBook),
     TRIAL_BALANCE("Trial Balance", "রেওয়ামিল", Icons.Outlined.Equalizer),
     BACKUP_RESTORE("Backup & Safety", "ব্যাকআপ ও নিরাপত্তা", Icons.Outlined.Security)
 }
@@ -864,7 +865,7 @@ fun AccountsScreen(
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
-                                    Icon(Icons.Outlined.ReceiptLong, contentDescription = null, tint = PrimaryPurple, modifier = Modifier.size(40.dp))
+                                    Icon(Icons.AutoMirrored.Outlined.ReceiptLong, contentDescription = null, tint = PrimaryPurple, modifier = Modifier.size(40.dp))
                                     Text(if (isBangla) "এখনও কোনো ব্যয় নেই" else "No expenses yet", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                                     Text(stringResource(R.string.accounting_empty_expenses), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                                     if (canRecordExpenses) {
@@ -1004,7 +1005,7 @@ fun AccountsScreen(
                                         Text(if (isBangla) "বিক্রিত পণ্যের ব্যয় (COGS)" else "Cost of Goods Sold (COGS)", style = MaterialTheme.typography.bodySmall)
                                         Text("- ${Formatters.formatMoney(pnl.costOfGoodsSoldMinor, CurrencyCode.BDT, uiState.language)}", color = StatusError)
                                     }
-                                    Divider(color = ERPDivider, modifier = Modifier.padding(vertical = 4.dp))
+                                    HorizontalDivider(color = ERPDivider, modifier = Modifier.padding(vertical = 4.dp))
                                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                         Text(if (isBangla) "মোট মুনাফা" else "Gross Profit", fontWeight = FontWeight.Bold)
                                         Text(Formatters.formatMoney(pnl.grossProfitMinor, CurrencyCode.BDT, uiState.language), fontWeight = FontWeight.Black, color = SecondaryTeal)
@@ -1013,7 +1014,7 @@ fun AccountsScreen(
                                         Text(if (isBangla) "পরিচালন ব্যয়" else "Operating Expenses", style = MaterialTheme.typography.bodySmall)
                                         Text("- ${Formatters.formatMoney(pnl.totalOperatingExpensesMinor, CurrencyCode.BDT, uiState.language)}", color = StatusError)
                                     }
-                                    Divider(color = ERPDivider, modifier = Modifier.padding(vertical = 4.dp))
+                                    HorizontalDivider(color = ERPDivider, modifier = Modifier.padding(vertical = 4.dp))
                                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                         Text(if (isBangla) "নিট মুনাফা / (লোকসান)" else "NET PROFIT / (LOSS)", fontWeight = FontWeight.Black, style = MaterialTheme.typography.titleSmall)
                                         val netProfitColor = if (pnl.netProfitMinor >= 0) StatusSuccess else StatusError
@@ -1079,7 +1080,7 @@ fun AccountsScreen(
                                     FinanceValueRow(if (isBangla) "গ্রাহকের কাছ থেকে আদায়" else "Customer receipts", flow.cashInflowCustomersMinor, uiState.language, StatusSuccess)
                                     FinanceValueRow(if (isBangla) "সরবরাহকারীকে পরিশোধ" else "Supplier payments", -flow.cashOutflowSuppliersMinor, uiState.language, StatusError)
                                     FinanceValueRow(if (isBangla) "ব্যয় পরিশোধ" else "Expense payments", -flow.cashOutflowExpensesMinor, uiState.language, StatusError)
-                                    Divider(color = ERPDivider)
+                                    HorizontalDivider(color = ERPDivider)
                                     FinanceValueRow(if (isBangla) "পরিচালন থেকে নিট নগদ" else "Net cash from operations", flow.netCashFromOperationsMinor, uiState.language, PrimaryPurple, emphasized = true)
                                     FinanceValueRow(if (isBangla) "বিনিয়োগ থেকে নিট নগদ" else "Net cash from investing", flow.netCashFromInvestingMinor, uiState.language, TextPrimary)
                                     FinanceValueRow(if (isBangla) "অর্থায়ন থেকে নিট নগদ" else "Net cash from financing", flow.netCashFromFinancingMinor, uiState.language, TextPrimary)
@@ -2452,7 +2453,7 @@ private fun AccountDropdownField(
             label = { Text(label) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             modifier = Modifier
-                .menuAnchor()
+                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                 .fillMaxWidth(),
             singleLine = true,
             shape = RoundedCornerShape(10.dp)

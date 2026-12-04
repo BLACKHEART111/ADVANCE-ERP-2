@@ -22,7 +22,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Send
+import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -419,7 +419,7 @@ fun CustomerLedgerDialog(
                                 shape = RoundedCornerShape(design.buttonCornerRadius),
                                 contentPadding = PaddingValues(horizontal = 6.dp, vertical = 10.dp)
                             ) {
-                                Icon(Icons.Outlined.Send, contentDescription = null, modifier = Modifier.size(14.dp))
+                                Icon(Icons.AutoMirrored.Outlined.Send, contentDescription = null, modifier = Modifier.size(14.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
                                     if (isBangla) "বকেয়া তাগাদা" else "Reminder",
@@ -442,7 +442,7 @@ fun CustomerLedgerDialog(
                             shape = RoundedCornerShape(design.buttonCornerRadius),
                             contentPadding = PaddingValues(horizontal = 6.dp, vertical = 10.dp)
                         ) {
-                            Icon(Icons.Outlined.Send, contentDescription = null, modifier = Modifier.size(14.dp))
+                            Icon(Icons.AutoMirrored.Outlined.Send, contentDescription = null, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 if (isBangla) "স্টেটমেন্ট" else "Statement",

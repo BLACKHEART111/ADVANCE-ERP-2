@@ -32,6 +32,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -286,7 +287,7 @@ fun LedgerExpenseEntryDialog(
                                 label = { Text(if (isBangla) "পেমেন্ট মাধ্যম / হিসাব *" else "Payment Account / Method *") },
                                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = accountMenuExpanded) },
                                 modifier = Modifier
-                                    .menuAnchor()
+                                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                                     .fillMaxWidth(),
                                 shape = RoundedCornerShape(10.dp)
                             )
@@ -588,7 +589,7 @@ fun LedgerJournalEntryDialog(
                                         readOnly = true,
                                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                                         modifier = Modifier
-                                            .menuAnchor()
+                                            .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                                             .fillMaxWidth(),
                                         singleLine = true,
                                         shape = RoundedCornerShape(8.dp)

@@ -450,7 +450,7 @@ object StagedRestore {
                 }
                 db.execSQL(
                     "INSERT INTO audit_logs (id, recordType, recordId, action, details, operator, timestamp) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                    arrayOf(UUID.randomUUID().toString(), "RESTORE", "staged", "RESTORE", "Validated staged backup restored at startup", "SYSTEM", System.currentTimeMillis())
+                    arrayOf<Any>(UUID.randomUUID().toString(), "RESTORE", "staged", "RESTORE", "Validated staged backup restored at startup", "SYSTEM", System.currentTimeMillis())
                 )
             }
 
@@ -554,7 +554,7 @@ object StagedRestore {
                             val oldValue = c.getString(1) ?: continue
                             val updated = transform(oldValue)
                             if (updated != null && updated != oldValue) {
-                                db.execSQL("UPDATE `$table` SET `$column` = ? WHERE rowid = ?", arrayOf(updated, rowId))
+                                db.execSQL("UPDATE `$table` SET `$column` = ? WHERE rowid = ?", arrayOf<Any>(updated, rowId))
                             }
                         }
                     }

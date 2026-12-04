@@ -25,7 +25,7 @@ import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Divider
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -230,7 +230,7 @@ fun InventoryReconciliationView(
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
-                    Divider(color = ERPDivider)
+                    HorizontalDivider(color = ERPDivider)
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Row(

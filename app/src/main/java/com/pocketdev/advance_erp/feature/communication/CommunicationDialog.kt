@@ -32,7 +32,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.pocketdev.advance_erp.core.communication.*
 import com.pocketdev.advance_erp.core.communication.graphics.BrandedDocumentFormatter
 import com.pocketdev.advance_erp.core.communication.graphics.BrandedDocumentPalette

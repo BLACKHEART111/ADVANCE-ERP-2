@@ -58,7 +58,7 @@ import androidx.compose.material.icons.outlined.Payments
 import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material.icons.outlined.Print
 import androidx.compose.material.icons.outlined.QrCodeScanner
-import androidx.compose.material.icons.outlined.ReceiptLong
+import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.Replay
 import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.outlined.Search
@@ -127,7 +127,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.pocketdev.advance_erp.core.communication.CommunicationModule
 import com.pocketdev.advance_erp.core.communication.CommunicationRequest
 import com.pocketdev.advance_erp.core.designsystem.ERPBackground
@@ -2137,7 +2137,7 @@ private fun UnifiedTransactionCard(
         ReportCategory.EXPENSE -> Icons.Outlined.MoneyOff to StatusWarning
         ReportCategory.SALES_RETURN, ReportCategory.PURCHASE_RETURN -> Icons.Outlined.Replay to StatusError
         ReportCategory.STOCK_TRANSFER, ReportCategory.STOCK_ADJUSTMENT, ReportCategory.INVENTORY -> Icons.Outlined.SwapHoriz to SecondaryTeal
-        else -> Icons.Outlined.ReceiptLong to PrimaryPurple
+        else -> Icons.AutoMirrored.Outlined.ReceiptLong to PrimaryPurple
     }
     val categoryLabel = if (isBn) item.category.titleBn else item.category.titleEn
     val amountSign = if (item.effectSign < 0) "↶ " else if (item.isInflow) "+ " else "- "

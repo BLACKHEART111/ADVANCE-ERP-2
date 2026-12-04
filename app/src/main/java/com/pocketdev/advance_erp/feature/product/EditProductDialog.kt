@@ -42,7 +42,7 @@ import java.util.UUID
 import com.pocketdev.advance_erp.core.model.CurrencyCode
 import com.pocketdev.advance_erp.core.util.Formatters
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Divider
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -272,7 +272,7 @@ fun EditProductDialog(
                     }
                 }
 
-                Divider(color = ERPDivider)
+                HorizontalDivider(color = ERPDivider)
 
                 // Scrollable Body
                 Column(
@@ -507,7 +507,7 @@ fun EditProductDialog(
                 )
 
                 Spacer(modifier = Modifier.height(18.dp))
-                Divider(color = ERPDivider)
+                HorizontalDivider(color = ERPDivider)
                 Spacer(modifier = Modifier.height(14.dp))
 
                 // 7. Product Variants Section (Add, Edit, Delete)
@@ -992,7 +992,7 @@ fun EditProductDialog(
 
                 }
 
-                Divider(color = ERPDivider)
+                HorizontalDivider(color = ERPDivider)
 
                 // Fixed Bottom Action Bar
                 Row(

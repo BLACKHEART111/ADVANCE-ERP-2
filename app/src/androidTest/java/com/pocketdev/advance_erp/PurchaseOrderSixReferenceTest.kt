@@ -72,7 +72,7 @@ class PurchaseOrderSixReferenceTest {
         compose.onNodeWithText("Eye Mask with Ice Pack",substring=true).assertExists()
     }
     private fun capture(name:String) {
-        compose.runOnIdle {val activity=compose.activity;activity.getSystemService(ActivityManager::class.java).appTasks.firstOrNull {it.taskInfo.taskId==activity.taskId}?.moveToFront()}
+        compose.runOnIdle {val activity=compose.activity;activity.getSystemService(ActivityManager::class.java).appTasks.firstOrNull {it.taskInfo?.taskId==activity.taskId}?.moveToFront()}
         compose.waitForIdle();SystemClock.sleep(350)
         InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("screencap -p /data/local/tmp/advance-$name.png").use {descriptor -> java.io.FileInputStream(descriptor.fileDescriptor).readBytes()}
         val image=requireNotNull(InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot())

@@ -24,8 +24,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AddAPhoto
-import androidx.compose.material.icons.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.ArrowForward
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.StarBorder
@@ -251,7 +251,7 @@ fun PhotoGalleryPicker(
                                     modifier = Modifier.size(24.dp)
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Outlined.ArrowBack,
+                                        imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
                                         contentDescription = "Move Left",
                                         tint = if (index > 0) TextSecondary else TextMuted.copy(alpha = 0.3f),
                                         modifier = Modifier.size(14.dp)
@@ -292,7 +292,7 @@ fun PhotoGalleryPicker(
                                     modifier = Modifier.size(24.dp)
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Outlined.ArrowForward,
+                                        imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
                                         contentDescription = "Move Right",
                                         tint = if (index < photos.size - 1) TextSecondary else TextMuted.copy(alpha = 0.3f),
                                         modifier = Modifier.size(14.dp)

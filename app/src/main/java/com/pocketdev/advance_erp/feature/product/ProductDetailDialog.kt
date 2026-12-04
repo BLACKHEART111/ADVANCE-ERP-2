@@ -54,7 +54,7 @@ import androidx.compose.material.icons.outlined.QrCode
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.ViewAgenda
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Divider
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -311,7 +311,7 @@ fun ProductDetailDialog(
                     }
                 }
 
-                Divider(color = ERPDivider)
+                HorizontalDivider(color = ERPDivider)
 
                 // Scrollable Content
                 Column(
@@ -1010,7 +1010,7 @@ fun ProductDetailDialog(
                 }
             }
 
-            Divider(color = ERPDivider)
+            HorizontalDivider(color = ERPDivider)
 
             // Fixed Bottom Action Bar
             Row(

@@ -35,7 +35,7 @@ import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Clear
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.PhoneAndroid
-import androidx.compose.material.icons.outlined.ReceiptLong
+import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.ui.platform.LocalContext
 import com.pocketdev.advance_erp.core.model.AppLanguage
@@ -48,6 +48,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -277,7 +278,7 @@ fun RecordCustomerPaymentDialog(
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
-                                imageVector = Icons.Outlined.ReceiptLong,
+                                imageVector = Icons.AutoMirrored.Outlined.ReceiptLong,
                                 contentDescription = null,
                                 tint = PrimaryPurple,
                                 modifier = Modifier.size(18.dp)
@@ -353,7 +354,7 @@ fun RecordCustomerPaymentDialog(
                                 isError = selectedCustomer == null && errorMessage != null,
                                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = customerExpanded) },
                                 modifier = Modifier
-                                    .menuAnchor()
+                                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                                     .fillMaxWidth(),
                                 shape = RoundedCornerShape(10.dp)
                             )
@@ -692,7 +693,7 @@ fun RecordCustomerPaymentDialog(
                         ExposedDropdownMenuBox(expanded=invoiceExpanded,onExpandedChange={invoiceExpanded=it}) {
                             OutlinedTextField(value=allocationInvoice?.invoiceNumber ?: if(isBangla) "সাধারণ বকেয়া আদায় / অগ্রিম (চালান ছাড়া)" else "General Due Collection / Advance (no invoice)",
                                 onValueChange={},readOnly=true, label={Text(if(isBangla) "ইনভয়েসে বরাদ্দ (ঐচ্ছিক)" else "Allocate to invoice (optional)")},
-                                modifier=Modifier.menuAnchor().fillMaxWidth(),trailingIcon={ExposedDropdownMenuDefaults.TrailingIcon(invoiceExpanded)})
+                                modifier=Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),trailingIcon={ExposedDropdownMenuDefaults.TrailingIcon(invoiceExpanded)})
                             ExposedDropdownMenu(expanded=invoiceExpanded,onDismissRequest={invoiceExpanded=false}) {
                                 DropdownMenuItem(text={Text(if(isBangla)"কোনো নির্দিষ্ট চালানে বরাদ্দ নয় (পূর্বের বকেয়া / সাধারণ আদায়)" else "Do not allocate to a specific invoice (Opening Due / General)")},onClick={allocationInvoiceId=null;invoiceExpanded=false})
                                 unpaidInvoicesForCustomer.filter { it.isPosted && it.status!="CANCELLED" }.forEach { invoice ->

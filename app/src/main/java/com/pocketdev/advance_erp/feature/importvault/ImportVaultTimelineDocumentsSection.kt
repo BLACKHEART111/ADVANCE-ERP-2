@@ -33,7 +33,7 @@ import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.LocalShipping
 import androidx.compose.material.icons.outlined.Payments
-import androidx.compose.material.icons.outlined.ReceiptLong
+import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.ShoppingBag
@@ -242,7 +242,7 @@ private fun DocumentRefRowCard(
         VaultDocumentCategory.PACKING -> Icons.Outlined.Inventory2
         VaultDocumentCategory.FREIGHT -> Icons.Outlined.LocalShipping
         VaultDocumentCategory.RECEIVING -> Icons.Outlined.Inventory2
-        VaultDocumentCategory.SALES -> Icons.Outlined.ReceiptLong
+        VaultDocumentCategory.SALES -> Icons.AutoMirrored.Outlined.ReceiptLong
         VaultDocumentCategory.PAYMENTS -> Icons.Outlined.Payments
         VaultDocumentCategory.REPORTS -> Icons.Outlined.Assessment
         VaultDocumentCategory.ATTACHMENTS -> Icons.Outlined.AttachFile

@@ -354,7 +354,7 @@ fun PosDialog(
                             isError = !hasCustomerChoice && cartItems.isNotEmpty(),
                             label = { Text("Customer / ক্রেতা *") },
                             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = customerMenu) },
-                            modifier = Modifier.menuAnchor().fillMaxWidth()
+                            modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth()
                         )
                         ExposedDropdownMenu(expanded = customerMenu, onDismissRequest = { customerMenu = false }) {
                             DropdownMenuItem(
@@ -385,7 +385,7 @@ fun PosDialog(
                                 value = selectedWarehouse?.name ?: "", onValueChange = {}, readOnly = true,
                                 label = { Text("Warehouse / গুদাম") },
                                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = warehouseMenu) },
-                                modifier = Modifier.menuAnchor().fillMaxWidth()
+                                modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth()
                             )
                             ExposedDropdownMenu(expanded = warehouseMenu, onDismissRequest = { warehouseMenu = false }) {
                                 warehouses.forEach { w ->

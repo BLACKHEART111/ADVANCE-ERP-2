@@ -41,7 +41,7 @@ import androidx.compose.material.icons.outlined.Inventory
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.PointOfSale
-import androidx.compose.material.icons.outlined.ReceiptLong
+import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.outlined.Visibility
@@ -208,7 +208,7 @@ internal fun DashboardContent(
         ),
         DashboardFabAction(
             label = if (isBangla) "লেজার" else "Ledger",
-            icon = Icons.Outlined.ReceiptLong,
+            icon = Icons.AutoMirrored.Outlined.ReceiptLong,
             iconTint = tokens.accentAmber,
             testTag = "dashboard_fab_action_ledger",
             onClick = onNavigateToLedger
@@ -398,7 +398,7 @@ internal fun DashboardContent(
                                         PremiumDashboardStatCard(
                                             title = if (isBangla) "দৈনিক খরচ" else "Daily Expenses",
                                             value = Formatters.formatMoney(dateMetrics?.totalExpenses?.minorUnits ?: 0L, state.currency, language),
-                                            icon = Icons.Outlined.ReceiptLong,
+                                            icon = Icons.AutoMirrored.Outlined.ReceiptLong,
                                             accentColor = tokens.accentAmber,
                                             badgeText = if (isBangla) "পরিচালন ব্যয়" else "Operating",
                                             tokens = tokens,
@@ -424,7 +424,7 @@ internal fun DashboardContent(
                                         PremiumDashboardStatCard(
                                             title = if (isBangla) "নিট নগদ প্রবাহ" else "Net Cash Flow",
                                             value = Formatters.formatMoney(netCashMinor, state.currency, language),
-                                            icon = Icons.Outlined.ReceiptLong,
+                                            icon = Icons.AutoMirrored.Outlined.ReceiptLong,
                                             accentColor = if (netCashMinor >= 0) tokens.accentGreen else tokens.accentRed,
                                             badgeText = if (isBangla) "আদায় − পরিশোধ" else "In - Out",
                                             tokens = tokens,
@@ -526,7 +526,7 @@ internal fun DashboardContent(
                                 PremiumDashboardStatCard(
                                     title = if (isBangla) "সমাপনী নগদ ও ব্যাংক" else "Closing Cash & Bank",
                                     value = Formatters.formatMoney(closingBalances?.closingCashBank?.minorUnits ?: 0L, state.currency, language),
-                                    icon = Icons.Outlined.ReceiptLong,
+                                    icon = Icons.AutoMirrored.Outlined.ReceiptLong,
                                     accentColor = tokens.accentBlue,
                                     badgeText = if (isBangla) "তরল তহবিল" else "Liquid Funds",
                                     tokens = tokens,

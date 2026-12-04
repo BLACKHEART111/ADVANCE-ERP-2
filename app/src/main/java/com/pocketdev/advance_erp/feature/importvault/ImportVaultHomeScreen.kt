@@ -47,7 +47,7 @@ import androidx.compose.material.icons.outlined.FolderSpecial
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Inventory2
-import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.QrCodeScanner
 import androidx.compose.material.icons.outlined.Refresh
@@ -1871,7 +1871,7 @@ private fun PoFolderCard(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = if (po.isPinned) Icons.Outlined.Bookmark else Icons.Outlined.MenuBook,
+                        imageVector = if (po.isPinned) Icons.Outlined.Bookmark else Icons.AutoMirrored.Outlined.MenuBook,
                         contentDescription = null,
                         tint = if (tokens.isDark) Color.White else tokens.accentTeal,
                         modifier = Modifier.size(16.dp)
@@ -1981,7 +1981,7 @@ private fun PoFolderCard(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = if (po.isPinned) Icons.Outlined.Bookmark else Icons.Outlined.MenuBook,
+                        imageVector = if (po.isPinned) Icons.Outlined.Bookmark else Icons.AutoMirrored.Outlined.MenuBook,
                         contentDescription = null,
                         tint = if (tokens.isDark) Color.White else tokens.accentTeal,
                         modifier = Modifier.size(20.dp)

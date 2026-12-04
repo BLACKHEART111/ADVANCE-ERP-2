@@ -96,7 +96,7 @@ class SmartCommunicationVisualTest {
             SystemClock.sleep(500)
             compose.runOnIdle {
                 compose.activity.getSystemService(ActivityManager::class.java).appTasks
-                    .firstOrNull { it.taskInfo.taskId == compose.activity.taskId }?.moveToFront()
+                    .firstOrNull { it.taskInfo?.taskId == compose.activity.taskId }?.moveToFront()
             }
             var captured: Bitmap? = null
             for (attempt in 1..6) {

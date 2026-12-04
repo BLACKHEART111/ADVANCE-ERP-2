@@ -57,11 +57,11 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FilterAlt
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Menu
-import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material.icons.outlined.Payments
-import androidx.compose.material.icons.outlined.ReceiptLong
+import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.Replay
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Search
@@ -250,7 +250,7 @@ internal fun SalesIntegratedTopSection(
     val logoPath = businessProfile?.logoPath?.trim()?.takeIf { it.isNotEmpty() && File(it).exists() }
 
     val (heroIcon, heroTitleBn, heroTitleEn, heroSubtitle) = when (selectedTabIndex) {
-        0 -> Quadruple(Icons.Outlined.ReceiptLong, "বিক্রয় ও চালান", "Sales & Invoices", "Invoices & Quick POS")
+        0 -> Quadruple(Icons.AutoMirrored.Outlined.ReceiptLong, "বিক্রয় ও চালান", "Sales & Invoices", "Invoices & Quick POS")
         1 -> Quadruple(
             Icons.Outlined.Groups,
             "বিক্রয় ও গ্রাহক",
@@ -1465,7 +1465,7 @@ private fun SalesPremiumCustomerCard(
                         horizontalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Outlined.MenuBook,
+                            imageVector = Icons.AutoMirrored.Outlined.MenuBook,
                             contentDescription = null,
                             tint = cardPalette.onBrandGradient,
                             modifier = Modifier.size(12.dp)

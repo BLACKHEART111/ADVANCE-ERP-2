@@ -50,7 +50,6 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Divider
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -745,7 +744,7 @@ fun InventoryScreen(
                                         }
 
                                         Spacer(modifier = Modifier.height(4.dp))
-                                        Divider(color = ERPDivider)
+                                        HorizontalDivider(color = ERPDivider)
                                         Spacer(modifier = Modifier.height(4.dp))
 
                                         Row(
@@ -1314,7 +1313,7 @@ internal fun CompactStockProductCard(
             }
 
             Spacer(modifier = Modifier.height(6.dp))
-            Divider(color = ERPDivider.copy(alpha = 0.6f), thickness = 0.5.dp)
+            HorizontalDivider(color = ERPDivider.copy(alpha = 0.6f), thickness = 0.5.dp)
             Spacer(modifier = Modifier.height(4.dp))
 
             // Bottom Stock Metrics Row (In Stock, Reserved, Available/Sellable)
@@ -1535,7 +1534,7 @@ private fun InventoryFilterDialog(
                     }
                 }
 
-                Divider(color = ERPDivider)
+                HorizontalDivider(color = ERPDivider)
 
                 // Section 2: Stock Status Filter
                 Text(
@@ -1573,7 +1572,7 @@ private fun InventoryFilterDialog(
                     }
                 }
 
-                Divider(color = ERPDivider)
+                HorizontalDivider(color = ERPDivider)
 
                 // Section 3: Sort Options
                 Text(

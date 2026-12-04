@@ -60,12 +60,12 @@ import androidx.compose.material.icons.outlined.Payment
 import androidx.compose.material.icons.outlined.Payments
 import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material.icons.outlined.Receipt
-import androidx.compose.material.icons.outlined.ReceiptLong
+import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.Replay
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Today
-import androidx.compose.material.icons.outlined.TrendingUp
+import androidx.compose.material.icons.automirrored.outlined.TrendingUp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -106,7 +106,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.pocketdev.advance_erp.core.designsystem.ERPBackground
 import com.pocketdev.advance_erp.core.designsystem.ERPCalendar
 import com.pocketdev.advance_erp.core.designsystem.ERPCard
@@ -265,7 +265,7 @@ fun SalesScreen(
     }
 
     val tabs = listOf(
-        Pair(if (isBangla) "বিক্রয় চালান" else "Invoices", Icons.Outlined.ReceiptLong),
+        Pair(if (isBangla) "বিক্রয় চালান" else "Invoices", Icons.AutoMirrored.Outlined.ReceiptLong),
         Pair(if (isBangla) "গ্রাহক ও লেজার" else "Customers", Icons.Outlined.Groups),
         Pair(if (isBangla) "পেমেন্ট ও কালেকশন" else "Payments", Icons.Outlined.Payments),
         Pair(if (isBangla) "বিক্রয় ফেরত" else "Returns", Icons.Outlined.Replay),
@@ -319,7 +319,7 @@ fun SalesScreen(
                             )
                             SalesFabMenuItem(
                                 title = if (isBangla) "নতুন বিক্রয় চালান" else "New Sales Invoice",
-                                icon = Icons.Outlined.ReceiptLong,
+                                icon = Icons.AutoMirrored.Outlined.ReceiptLong,
                                 accentColor = StatusSuccess,
                                 onClick = {
                                     isSalesFabExpanded = false
@@ -971,7 +971,7 @@ private fun InvoicesTab(
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Outlined.ReceiptLong, contentDescription = null, modifier = Modifier.size(48.dp), tint = TextMuted)
+                        Icon(Icons.AutoMirrored.Outlined.ReceiptLong, contentDescription = null, modifier = Modifier.size(48.dp), tint = TextMuted)
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = if (isBangla) "কোন বিক্রয় চালান পাওয়া যায়নি" else "No Sales Invoices Found",
@@ -1637,7 +1637,7 @@ private fun PaymentsTab(
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(
-                            imageVector = Icons.Outlined.ReceiptLong,
+                            imageVector = Icons.AutoMirrored.Outlined.ReceiptLong,
                             contentDescription = null,
                             tint = TextMuted,
                             modifier = Modifier.size(48.dp)
@@ -2064,7 +2064,7 @@ private fun ReportsTab(
                             .padding(16.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Outlined.TrendingUp, contentDescription = null, tint = reportPalette.preset.dark.accent, modifier = Modifier.size(20.dp))
+                            Icon(Icons.AutoMirrored.Outlined.TrendingUp, contentDescription = null, tint = reportPalette.preset.dark.accent, modifier = Modifier.size(20.dp))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = if (isBangla) "গত ৩০ দিনের বিক্রয় ও লাভ বিশ্লেষণ" else "30-Day Sales & Profit Performance",

@@ -19,7 +19,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material3.Divider
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -136,7 +136,7 @@ fun StockAdjustmentDialog(
                     }
                 }
 
-                Divider(color = ERPDivider, modifier = Modifier.padding(vertical = 12.dp))
+                HorizontalDivider(color = ERPDivider, modifier = Modifier.padding(vertical = 12.dp))
 
                 if (errorMessage != null) {
                     Text(

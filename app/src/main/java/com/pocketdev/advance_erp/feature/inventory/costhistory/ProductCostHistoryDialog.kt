@@ -29,7 +29,7 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material3.Divider
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -212,7 +212,7 @@ fun ProductCostHistoryDialog(
                 }
 
                 Spacer(modifier = Modifier.height(10.dp))
-                Divider(color = ERPDivider)
+                HorizontalDivider(color = ERPDivider)
                 Spacer(modifier = Modifier.height(8.dp))
 
                 // Layer List / Adjustment List
@@ -387,7 +387,7 @@ fun ProductCostHistoryDialog(
                                         }
 
                                         Spacer(modifier = Modifier.height(8.dp))
-                                        Divider(color = ERPDivider.copy(alpha = 0.6f))
+                                        HorizontalDivider(color = ERPDivider.copy(alpha = 0.6f))
                                         Spacer(modifier = Modifier.height(6.dp))
 
                                         // Cost & Quantity Grid
