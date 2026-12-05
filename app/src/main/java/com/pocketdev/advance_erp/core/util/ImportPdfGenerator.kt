@@ -17,6 +17,7 @@ import android.graphics.pdf.PdfDocument
 import android.net.Uri
 import androidx.core.content.FileProvider
 import com.pocketdev.advance_erp.R
+import com.pocketdev.advance_erp.core.pdf.udre.adapters.UdreImportOperationsAdapter
 import com.pocketdev.advance_erp.core.pdf.udre.adapters.UdreSupplierVoucherAdapter
 import com.pocketdev.advance_erp.core.theme.ActiveDocumentTheme
 import com.pocketdev.advance_erp.core.theme.DocumentThemeColors
@@ -328,6 +329,32 @@ object ImportPdfGenerator {
         businessProfile: BusinessProfile?,
         isBangla: Boolean = false,
         themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
+    ): File = runCatching {
+        UdreImportOperationsAdapter.renderCompanyInternalOrderToFile(
+            context = context,
+            order = order,
+            items = items,
+            productsMap = productsMap,
+            supplier = supplier,
+            businessProfile = businessProfile,
+            isBangla = isBangla,
+            themePreset = themePreset
+        ).file
+    }.getOrElse {
+        generateLegacyCompanyInternalOrderPdf(
+            context, order, items, productsMap, supplier, businessProfile, isBangla, themePreset
+        )
+    }
+
+    private fun generateLegacyCompanyInternalOrderPdf(
+        context: Context,
+        order: PurchaseOrder,
+        items: List<PurchaseOrderItem>,
+        productsMap: Map<String, Product>,
+        supplier: Supplier?,
+        businessProfile: BusinessProfile?,
+        isBangla: Boolean = false,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
     ): File {
         val docTheme = DocumentThemePalette.forPreset(themePreset)
         val document = PdfDocument()
@@ -576,6 +603,39 @@ object ImportPdfGenerator {
 
     // Supplier Commercial Copy (Theme-aware Deep Brand + Primary/Accent, Actual CTN Mapping, Structured Carton Table)
     fun generateSupplierCommercialOrderPdf(
+        context: Context,
+        order: PurchaseOrder,
+        items: List<PurchaseOrderItem>,
+        productsMap: Map<String, Product>,
+        supplier: Supplier?,
+        businessProfile: BusinessProfile?,
+        variantsMap: Map<String, ProductVariant> = emptyMap(),
+        itemImagePaths: Map<String, String> = emptyMap(),
+        cartons: List<ShipmentCarton> = emptyList(),
+        selectedCartonNumbers: Set<String>? = null,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
+    ): File = runCatching {
+        UdreImportOperationsAdapter.renderSupplierCommercialOrderToFile(
+            context = context,
+            order = order,
+            items = items,
+            productsMap = productsMap,
+            supplier = supplier,
+            businessProfile = businessProfile,
+            variantsMap = variantsMap,
+            itemImagePaths = itemImagePaths,
+            cartons = cartons,
+            selectedCartonNumbers = selectedCartonNumbers,
+            themePreset = themePreset
+        ).file
+    }.getOrElse {
+        generateLegacySupplierCommercialOrderPdf(
+            context, order, items, productsMap, supplier, businessProfile,
+            variantsMap, itemImagePaths, cartons, selectedCartonNumbers, themePreset
+        )
+    }
+
+    private fun generateLegacySupplierCommercialOrderPdf(
         context: Context,
         order: PurchaseOrder,
         items: List<PurchaseOrderItem>,
@@ -1250,6 +1310,39 @@ object ImportPdfGenerator {
         cartons: List<ShipmentCarton> = emptyList(),
         selectedCartonNumbers: Set<String>? = null,
         themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
+    ): File = runCatching {
+        UdreImportOperationsAdapter.renderFreightForwarderPackingListToFile(
+            context = context,
+            order = order,
+            items = items,
+            productsMap = productsMap,
+            supplier = supplier,
+            businessProfile = businessProfile,
+            variantsMap = variantsMap,
+            itemImagePaths = itemImagePaths,
+            cartons = cartons,
+            selectedCartonNumbers = selectedCartonNumbers,
+            themePreset = themePreset
+        ).file
+    }.getOrElse {
+        generateLegacyFreightForwarderPackingListPdf(
+            context, order, items, productsMap, supplier, businessProfile,
+            variantsMap, itemImagePaths, cartons, selectedCartonNumbers, themePreset
+        )
+    }
+
+    private fun generateLegacyFreightForwarderPackingListPdf(
+        context: Context,
+        order: PurchaseOrder,
+        items: List<PurchaseOrderItem>,
+        productsMap: Map<String, Product>,
+        supplier: Supplier?,
+        businessProfile: BusinessProfile?,
+        variantsMap: Map<String, ProductVariant> = emptyMap(),
+        itemImagePaths: Map<String, String> = emptyMap(),
+        cartons: List<ShipmentCarton> = emptyList(),
+        selectedCartonNumbers: Set<String>? = null,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
     ): File {
         val docTheme = DocumentThemePalette.forPreset(themePreset)
         val exportData = PoExportDataBuilder.build(
@@ -1747,6 +1840,32 @@ object ImportPdfGenerator {
         businessProfile: BusinessProfile?,
         isBangla: Boolean = false,
         themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
+    ): File = runCatching {
+        UdreImportOperationsAdapter.renderShipmentPackingListToFile(
+            context = context,
+            shipment = shipment,
+            cartons = cartons,
+            productsMap = productsMap,
+            supplier = supplier,
+            businessProfile = businessProfile,
+            isBangla = isBangla,
+            themePreset = themePreset
+        ).file
+    }.getOrElse {
+        generateLegacyPackingListPdf(
+            context, shipment, cartons, productsMap, supplier, businessProfile, isBangla, themePreset
+        )
+    }
+
+    private fun generateLegacyPackingListPdf(
+        context: Context,
+        shipment: ImportShipment,
+        cartons: List<ShipmentCarton>,
+        productsMap: Map<String, Product>,
+        supplier: Supplier?,
+        businessProfile: BusinessProfile?,
+        isBangla: Boolean = false,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
     ): File {
         val docTheme = DocumentThemePalette.forPreset(themePreset)
         val document = PdfDocument()
@@ -1844,6 +1963,30 @@ object ImportPdfGenerator {
 
     // 4. LANDED COST ALLOCATION REPORT PDF
     fun generateLandedCostReportPdf(
+        context: Context,
+        shipment: ImportShipment,
+        snapshots: List<LandedCostSnapshot>,
+        costItems: List<ImportCostItem>,
+        businessProfile: BusinessProfile?,
+        isBangla: Boolean = false,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
+    ): File = runCatching {
+        UdreImportOperationsAdapter.renderLandedCostReportToFile(
+            context = context,
+            shipment = shipment,
+            snapshots = snapshots,
+            costItems = costItems,
+            businessProfile = businessProfile,
+            isBangla = isBangla,
+            themePreset = themePreset
+        ).file
+    }.getOrElse {
+        generateLegacyLandedCostReportPdf(
+            context, shipment, snapshots, costItems, businessProfile, isBangla, themePreset
+        )
+    }
+
+    private fun generateLegacyLandedCostReportPdf(
         context: Context,
         shipment: ImportShipment,
         snapshots: List<LandedCostSnapshot>,
@@ -1966,6 +2109,30 @@ object ImportPdfGenerator {
         businessProfile: BusinessProfile?,
         isBangla: Boolean = false,
         themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
+    ): File = runCatching {
+        UdreImportOperationsAdapter.renderWarehouseReceivingToFile(
+            context = context,
+            receipt = receipt,
+            items = items,
+            productsMap = productsMap,
+            businessProfile = businessProfile,
+            isBangla = isBangla,
+            themePreset = themePreset
+        ).file
+    }.getOrElse {
+        generateLegacyWarehouseReceivingReportPdf(
+            context, receipt, items, productsMap, businessProfile, isBangla, themePreset
+        )
+    }
+
+    private fun generateLegacyWarehouseReceivingReportPdf(
+        context: Context,
+        receipt: WarehouseReceipt,
+        items: List<WarehouseReceiptItem>,
+        productsMap: Map<String, Product>,
+        businessProfile: BusinessProfile?,
+        isBangla: Boolean = false,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
     ): File {
         val docTheme = DocumentThemePalette.forPreset(themePreset)
         val document = PdfDocument()
@@ -2057,6 +2224,33 @@ object ImportPdfGenerator {
         reason: String,
         businessProfile: BusinessProfile?,
         themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
+    ): File = runCatching {
+        UdreImportOperationsAdapter.renderCostVarianceToFile(
+            context = context,
+            shipment = shipment,
+            costVarianceBdtMinor = costVarianceBdtMinor,
+            oldTotalExpenseBdtMinor = oldTotalExpenseBdtMinor,
+            newTotalExpenseBdtMinor = newTotalExpenseBdtMinor,
+            reason = reason,
+            businessProfile = businessProfile,
+            themePreset = themePreset
+        ).file
+    }.getOrElse {
+        generateLegacyCostVarianceReportPdf(
+            context, shipment, costVarianceBdtMinor, oldTotalExpenseBdtMinor, newTotalExpenseBdtMinor,
+            reason, businessProfile, themePreset
+        )
+    }
+
+    private fun generateLegacyCostVarianceReportPdf(
+        context: Context,
+        shipment: ImportShipment,
+        costVarianceBdtMinor: Long,
+        oldTotalExpenseBdtMinor: Long,
+        newTotalExpenseBdtMinor: Long,
+        reason: String,
+        businessProfile: BusinessProfile?,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
     ): File {
         val docTheme = DocumentThemePalette.forPreset(themePreset)
         val document = PdfDocument()
@@ -2139,6 +2333,30 @@ object ImportPdfGenerator {
         productsMap: Map<String, Product>,
         businessProfile: BusinessProfile?,
         themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
+    ): File = runCatching {
+        UdreImportOperationsAdapter.renderDamageLossToFile(
+            context = context,
+            receipt = receipt,
+            shipment = shipment,
+            items = items,
+            productsMap = productsMap,
+            businessProfile = businessProfile,
+            themePreset = themePreset
+        ).file
+    }.getOrElse {
+        generateLegacyDamageLossReportPdf(
+            context, receipt, shipment, items, productsMap, businessProfile, themePreset
+        )
+    }
+
+    private fun generateLegacyDamageLossReportPdf(
+        context: Context,
+        receipt: WarehouseReceipt,
+        shipment: ImportShipment,
+        items: List<WarehouseReceiptItem>,
+        productsMap: Map<String, Product>,
+        businessProfile: BusinessProfile?,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
     ): File {
         val docTheme = DocumentThemePalette.forPreset(themePreset)
         val document = PdfDocument()
@@ -2211,6 +2429,26 @@ object ImportPdfGenerator {
     }
 
     fun generateInventoryCostLayerReportPdf(
+        context: Context,
+        layers: List<InventoryCostLayer>,
+        productsMap: Map<String, Product>,
+        businessProfile: BusinessProfile?,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
+    ): File = runCatching {
+        UdreImportOperationsAdapter.renderInventoryCostLayerToFile(
+            context = context,
+            layers = layers,
+            productsMap = productsMap,
+            businessProfile = businessProfile,
+            themePreset = themePreset
+        ).file
+    }.getOrElse {
+        generateLegacyInventoryCostLayerReportPdf(
+            context, layers, productsMap, businessProfile, themePreset
+        )
+    }
+
+    private fun generateLegacyInventoryCostLayerReportPdf(
         context: Context,
         layers: List<InventoryCostLayer>,
         productsMap: Map<String, Product>,
@@ -2358,6 +2596,28 @@ object ImportPdfGenerator {
     }
 
     fun generateCbmReportPdf(
+        context: Context,
+        shipment: ImportShipment,
+        cartons: List<ShipmentCarton>,
+        productsMap: Map<String, Product>,
+        businessProfile: BusinessProfile?,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
+    ): File = runCatching {
+        UdreImportOperationsAdapter.renderCbmReportToFile(
+            context = context,
+            shipment = shipment,
+            cartons = cartons,
+            productsMap = productsMap,
+            businessProfile = businessProfile,
+            themePreset = themePreset
+        ).file
+    }.getOrElse {
+        generateLegacyCbmReportPdf(
+            context, shipment, cartons, productsMap, businessProfile, themePreset
+        )
+    }
+
+    private fun generateLegacyCbmReportPdf(
         context: Context,
         shipment: ImportShipment,
         cartons: List<ShipmentCarton>,

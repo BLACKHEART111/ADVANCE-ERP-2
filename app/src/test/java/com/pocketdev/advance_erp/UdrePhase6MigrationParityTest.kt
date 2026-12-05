@@ -269,9 +269,9 @@ class UdrePhase6MigrationParityTest {
         assertEquals(1, voucherPlan.totalPages)
         assertFalse(voucherPlan.metrics.hasAnyFooterOverlap)
 
-        // Verify CentralizedReportAdapter Phase 6 report IDs (6 new + 11 Phase 5 = 17 migrated)
+        // Verify CentralizedReportAdapter Phase 6 report IDs (at least 17 migrated after Phase 6+)
         assertEquals(6, UdreCentralizedReportAdapter.PHASE6_ALL_REPORT_IDS.size)
-        assertEquals(17, UdreCentralizedReportAdapter.MIGRATED_REPORT_IDS.size)
+        assertTrue(UdreCentralizedReportAdapter.MIGRATED_REPORT_IDS.size >= 17)
         listOf(
             "RPT-01-SALES-INVOICE",
             "RPT-07-SALES-RETURN",
@@ -280,7 +280,6 @@ class UdrePhase6MigrationParityTest {
             "RPT-43-DELIVERY-CHALLAN",
             "RPT-44-QUOTATION"
         ).forEach { assertTrue(UdreCentralizedReportAdapter.supportsMigrated(it)) }
-        assertFalse(UdreCentralizedReportAdapter.supportsMigrated("RPT-08-PURCHASE-ORDER"))
         assertFalse(UdreCentralizedReportAdapter.supportsMigrated("RPT-37-DAILY-SNAPSHOT"))
     }
 }

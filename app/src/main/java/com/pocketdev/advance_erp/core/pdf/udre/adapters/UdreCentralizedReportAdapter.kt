@@ -71,7 +71,27 @@ object UdreCentralizedReportAdapter {
 
     val PHASE6_ALL_REPORT_IDS: Set<String> = PHASE6_COMMERCIAL_REPORT_IDS + PHASE6_VOUCHER_REPORT_IDS
 
-    val MIGRATED_REPORT_IDS: Set<String> = PHASE5_ALL_REPORT_IDS + PHASE6_ALL_REPORT_IDS
+    val PHASE7_OPERATIONS_REPORT_IDS: Set<String> = setOf(
+        "RPT-08-PURCHASE-ORDER",
+        "RPT-09-PURCHASE-SUMMARY",
+        "RPT-10-SUPPLIER-WISE-PURCHASE",
+        "RPT-11-LANDED-COST-SHEET",
+        "RPT-14-STOCK-SUMMARY-ALL",
+        "RPT-15-WAREHOUSE-STOCK",
+        "RPT-16-STOCK-CARD",
+        "RPT-17-LOW-STOCK-ALERT",
+        "RPT-18-OUT-OF-STOCK",
+        "RPT-19-OVERSTOCK",
+        "RPT-20-SLOW-MOVING",
+        "RPT-21-STOCK-VALUATION",
+        "RPT-22-STOCK-TRANSFER-CHALLAN",
+        "RPT-23-STOCK-ADJUSTMENT",
+        "RPT-24-DAMAGED-STOCK",
+        "RPT-25-PHYSICAL-COUNT-SHEET",
+        "RPT-26-INVENTORY-RECONCILIATION"
+    )
+
+    val MIGRATED_REPORT_IDS: Set<String> = PHASE5_ALL_REPORT_IDS + PHASE6_ALL_REPORT_IDS + PHASE7_OPERATIONS_REPORT_IDS
 
     fun supportsPhase5(reportId: String): Boolean = reportId in PHASE5_ALL_REPORT_IDS
 
@@ -90,6 +110,7 @@ object UdreCentralizedReportAdapter {
             in PHASE5_LEDGER_REPORT_IDS -> UdreDocumentFamily.LEDGER_STATEMENT_B
             in PHASE6_COMMERCIAL_REPORT_IDS -> UdreDocumentFamily.COMMERCIAL_A
             in PHASE6_VOUCHER_REPORT_IDS -> UdreDocumentFamily.RECEIPT_VOUCHER_E
+            in PHASE7_OPERATIONS_REPORT_IDS -> UdreDocumentFamily.OPERATIONS_D
             else -> UdreDocumentFamily.FINANCIAL_REPORT_F
         }
         val tokens = UdreDesignSystem.resolve(

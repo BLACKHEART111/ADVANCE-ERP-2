@@ -1,0 +1,366 @@
+{
+  "phase": "Phase 7 — Purchase, Import, Packing, Landed Cost, Inventory & Label Migration",
+  "totalVerifiedPdfs": 36,
+  "entries": [
+    {
+      "id": "10_comm_purchase_order",
+      "generator": "BrandedCommunicationPdfGenerator (UDRE Template D)",
+      "template": "Template D",
+      "fileName": "10_comm_purchase_order.pdf",
+      "fileBytes": 706087,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "items=2"
+    },
+    {
+      "id": "11_comm_packing",
+      "generator": "BrandedCommunicationPdfGenerator (UDRE Template D)",
+      "template": "Template D",
+      "fileName": "11_comm_packing.pdf",
+      "fileBytes": 686930,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "items=2"
+    },
+    {
+      "id": "21_imp_company_internal_po",
+      "generator": "ImportPdfGenerator (UDRE Template D)",
+      "template": "Template D",
+      "fileName": "Internal_PO_PO-CN-2025-018.pdf",
+      "fileBytes": 215183,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "po=PO-CN-2025-018"
+    },
+    {
+      "id": "22_imp_supplier_commercial_po",
+      "generator": "ImportPdfGenerator (UDRE Template D)",
+      "template": "Template D",
+      "fileName": "Supplier_PO_PO-CN-2025-018.pdf",
+      "fileBytes": 90857,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "cnyOnly=1500000"
+    },
+    {
+      "id": "23_imp_forwarder_packing_list",
+      "generator": "ImportPdfGenerator (UDRE Template D)",
+      "template": "Template D",
+      "fileName": "PackingList_PO-CN-2025-018.pdf",
+      "fileBytes": 88576,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "zeroPrices,cartons=3"
+    },
+    {
+      "id": "24_imp_purchase_order_alias",
+      "generator": "ImportPdfGenerator (UDRE Template D)",
+      "template": "Template D",
+      "fileName": "Internal_PO_PO-US-2025-019.pdf",
+      "fileBytes": 76028,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "po=PO-US-2025-019"
+    },
+    {
+      "id": "26_imp_shipment_packing_list",
+      "generator": "ImportPdfGenerator (UDRE Template D)",
+      "template": "Template D",
+      "fileName": "Shipment_Packing_SHP-CN-2025-012.pdf",
+      "fileBytes": 157052,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "shp=SHP-CN-2025-012"
+    },
+    {
+      "id": "27_imp_landed_cost_report",
+      "generator": "ImportPdfGenerator (UDRE Template D)",
+      "template": "Template D",
+      "fileName": "LandedCost_SHP-CN-2025-012.pdf",
+      "fileBytes": 183700,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "snapshots=2,costs=2"
+    },
+    {
+      "id": "28_imp_warehouse_receiving",
+      "generator": "ImportPdfGenerator (UDRE Template D)",
+      "template": "Template D",
+      "fileName": "Receiving_WR-2025-044.pdf",
+      "fileBytes": 140535,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "wr=WR-2025-044"
+    },
+    {
+      "id": "29_imp_cost_variance",
+      "generator": "ImportPdfGenerator (UDRE Template D)",
+      "template": "Template D",
+      "fileName": "CostVariance_SHP-CN-2025-012.pdf",
+      "fileBytes": 63752,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "variance=350000"
+    },
+    {
+      "id": "30_imp_damage_loss_claim",
+      "generator": "ImportPdfGenerator (UDRE Template D)",
+      "template": "Template D",
+      "fileName": "DamageLoss_WR-2025-044.pdf",
+      "fileBytes": 59391,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "wr=WR-2025-044"
+    },
+    {
+      "id": "31_imp_fifo_cost_layers",
+      "generator": "ImportPdfGenerator (UDRE Template D)",
+      "template": "Template D",
+      "fileName": "FIFO_Cost_Layers_1796505443446.pdf",
+      "fileBytes": 63376,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "layers=3"
+    },
+    {
+      "id": "32_imp_cbm_volume_report",
+      "generator": "ImportPdfGenerator (UDRE Template D)",
+      "template": "Template D",
+      "fileName": "CBM_Report_SHP-CN-2025-012.pdf",
+      "fileBytes": 72515,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "cbm=0.480000"
+    },
+    {
+      "id": "33_inv_valuation_report",
+      "generator": "InventoryPdfGenerator (UDRE Template D)",
+      "template": "Template D",
+      "fileName": "Inventory_Valuation_1796505443533.pdf",
+      "fileBytes": 164146,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "totalVal=33850000"
+    },
+    {
+      "id": "34_inv_movement_ledger",
+      "generator": "InventoryPdfGenerator (UDRE Template D)",
+      "template": "Template D",
+      "fileName": "Stock_Movements_1796505443786.pdf",
+      "fileBytes": 178167,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "rows=4"
+    },
+    {
+      "id": "35_inv_reconciliation_audit",
+      "generator": "InventoryPdfGenerator (UDRE Template D)",
+      "template": "Template D",
+      "fileName": "Reconciliation_RECON-2025-011.pdf",
+      "fileBytes": 193332,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "recon=RECON-2025-011"
+    },
+    {
+      "id": "42_lbl_thermal_roll_50x30",
+      "generator": "LabelPrintingEngine (UDRE Label 50x30mm)",
+      "template": "Label 50x30mm",
+      "fileName": "Label_SKU-SCN-PRO-BLK_1796505444035.pdf",
+      "fileBytes": 39670,
+      "pageCount": 2,
+      "pageSizePt": "142x85",
+      "parity": "sku=SKU-SCN-PRO-BLK"
+    },
+    {
+      "id": "43_lbl_a4_sticker_sheet",
+      "generator": "LabelPrintingEngine (UDRE A4 Label Grid)",
+      "template": "Label A4 Grid",
+      "fileName": "Sheet_SKU-SCN-PRO-BLK_1796505444087.pdf",
+      "fileBytes": 59301,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "labels=9,grid=3x8"
+    },
+    {
+      "id": "44_lbl_po_carton_labels",
+      "generator": "LabelPrintingEngine (UDRE Carton Labels)",
+      "template": "Carton Labels",
+      "fileName": "CartonLabels_PO-CN-2025-018_1796505444281.pdf",
+      "fileBytes": 66951,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "cartons=3"
+    },
+    {
+      "id": "reg_08_po_doc",
+      "generator": "CentralizedPdfEngine (UDRE Phase 7)",
+      "template": "Template D",
+      "fileName": "RPT-08-PURCHASE-ORDER_1796505444463.pdf",
+      "fileBytes": 106746,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-08-PURCHASE-ORDER"
+    },
+    {
+      "id": "reg_09_purchase_summary",
+      "generator": "CentralizedPdfEngine (UDRE Phase 7)",
+      "template": "Template D",
+      "fileName": "RPT-09-PURCHASE-SUMMARY_1796505444536.pdf",
+      "fileBytes": 102267,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-09-PURCHASE-SUMMARY"
+    },
+    {
+      "id": "reg_10_supplier_wise_purchase",
+      "generator": "CentralizedPdfEngine (UDRE Phase 7)",
+      "template": "Template D",
+      "fileName": "RPT-10-SUPPLIER-WISE-PURCHASE_1796505444608.pdf",
+      "fileBytes": 102455,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-10-SUPPLIER-WISE-PURCHASE"
+    },
+    {
+      "id": "reg_11_landed_cost_sheet",
+      "generator": "CentralizedPdfEngine (UDRE Phase 7)",
+      "template": "Template D",
+      "fileName": "RPT-11-LANDED-COST-SHEET_1796505444680.pdf",
+      "fileBytes": 118875,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-11-LANDED-COST-SHEET"
+    },
+    {
+      "id": "reg_14_stock_summary_all",
+      "generator": "CentralizedPdfEngine (UDRE Phase 7)",
+      "template": "Template D",
+      "fileName": "RPT-14-STOCK-SUMMARY-ALL_1796505444758.pdf",
+      "fileBytes": 113553,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-14-STOCK-SUMMARY-ALL"
+    },
+    {
+      "id": "reg_15_warehouse_stock",
+      "generator": "CentralizedPdfEngine (UDRE Phase 7)",
+      "template": "Template D",
+      "fileName": "RPT-15-WAREHOUSE-STOCK_1796505444963.pdf",
+      "fileBytes": 115322,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-15-WAREHOUSE-STOCK"
+    },
+    {
+      "id": "reg_16_product_stock_card",
+      "generator": "CentralizedPdfEngine (UDRE Phase 7)",
+      "template": "Template D",
+      "fileName": "RPT-16-STOCK-CARD_1796505445037.pdf",
+      "fileBytes": 104027,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-16-STOCK-CARD"
+    },
+    {
+      "id": "reg_17_low_stock_alert",
+      "generator": "CentralizedPdfEngine (UDRE Phase 7)",
+      "template": "Template D",
+      "fileName": "RPT-17-LOW-STOCK-ALERT_1796505445109.pdf",
+      "fileBytes": 109715,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-17-LOW-STOCK-ALERT"
+    },
+    {
+      "id": "reg_18_out_of_stock",
+      "generator": "CentralizedPdfEngine (UDRE Phase 7)",
+      "template": "Template D",
+      "fileName": "RPT-18-OUT-OF-STOCK_1796505445179.pdf",
+      "fileBytes": 97436,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-18-OUT-OF-STOCK"
+    },
+    {
+      "id": "reg_19_overstock",
+      "generator": "CentralizedPdfEngine (UDRE Phase 7)",
+      "template": "Template D",
+      "fileName": "RPT-19-OVERSTOCK_1796505445245.pdf",
+      "fileBytes": 112664,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-19-OVERSTOCK"
+    },
+    {
+      "id": "reg_20_slow_moving",
+      "generator": "CentralizedPdfEngine (UDRE Phase 7)",
+      "template": "Template D",
+      "fileName": "RPT-20-SLOW-MOVING_1796505445328.pdf",
+      "fileBytes": 96165,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-20-SLOW-MOVING"
+    },
+    {
+      "id": "reg_21_stock_valuation",
+      "generator": "CentralizedPdfEngine (UDRE Phase 7)",
+      "template": "Template D",
+      "fileName": "RPT-21-STOCK-VALUATION_1796505445394.pdf",
+      "fileBytes": 120800,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-21-STOCK-VALUATION"
+    },
+    {
+      "id": "reg_22_stock_transfer_challan",
+      "generator": "CentralizedPdfEngine (UDRE Phase 7)",
+      "template": "Template D",
+      "fileName": "RPT-22-STOCK-TRANSFER-CHALLAN_1796505445471.pdf",
+      "fileBytes": 109802,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-22-STOCK-TRANSFER-CHALLAN"
+    },
+    {
+      "id": "reg_23_stock_adjustment",
+      "generator": "CentralizedPdfEngine (UDRE Phase 7)",
+      "template": "Template D",
+      "fileName": "RPT-23-STOCK-ADJUSTMENT_1796505445545.pdf",
+      "fileBytes": 109203,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-23-STOCK-ADJUSTMENT"
+    },
+    {
+      "id": "reg_24_damaged_stock",
+      "generator": "CentralizedPdfEngine (UDRE Phase 7)",
+      "template": "Template D",
+      "fileName": "RPT-24-DAMAGED-STOCK_1796505445622.pdf",
+      "fileBytes": 102678,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-24-DAMAGED-STOCK"
+    },
+    {
+      "id": "reg_25_physical_count_sheet",
+      "generator": "CentralizedPdfEngine (UDRE Phase 7)",
+      "template": "Template D",
+      "fileName": "RPT-25-PHYSICAL-COUNT-SHEET_1796505445692.pdf",
+      "fileBytes": 111688,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-25-PHYSICAL-COUNT-SHEET"
+    },
+    {
+      "id": "reg_26_inventory_reconciliation",
+      "generator": "CentralizedPdfEngine (UDRE Phase 7)",
+      "template": "Template D",
+      "fileName": "RPT-26-INVENTORY-RECONCILIATION_1796505445765.pdf",
+      "fileBytes": 106027,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-26-INVENTORY-RECONCILIATION"
+    }
+  ]
+}

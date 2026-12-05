@@ -13,6 +13,7 @@ import androidx.core.content.FileProvider
 import com.pocketdev.advance_erp.R
 import com.pocketdev.advance_erp.core.model.AppLanguage
 import com.pocketdev.advance_erp.core.model.CurrencyCode
+import com.pocketdev.advance_erp.core.pdf.udre.adapters.UdreInventoryOperationsAdapter
 import com.pocketdev.advance_erp.core.theme.ActiveDocumentTheme
 import com.pocketdev.advance_erp.core.theme.DocumentThemeColors
 import com.pocketdev.advance_erp.core.theme.DocumentThemePalette
@@ -110,6 +111,26 @@ object InventoryPdfGenerator {
     }
 
     fun generateValuationPdf(
+        context: Context,
+        profile: BusinessProfile?,
+        breakdown: InventoryValuationBreakdown,
+        language: AppLanguage,
+        currency: CurrencyCode,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
+    ): File = runCatching {
+        UdreInventoryOperationsAdapter.renderValuationToFile(
+            context = context,
+            profile = profile,
+            breakdown = breakdown,
+            language = language,
+            currency = currency,
+            themePreset = themePreset
+        ).file
+    }.getOrElse {
+        generateLegacyValuationPdf(context, profile, breakdown, language, currency, themePreset)
+    }
+
+    private fun generateLegacyValuationPdf(
         context: Context,
         profile: BusinessProfile?,
         breakdown: InventoryValuationBreakdown,
@@ -241,6 +262,26 @@ object InventoryPdfGenerator {
         language: AppLanguage,
         currency: CurrencyCode,
         themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
+    ): File = runCatching {
+        UdreInventoryOperationsAdapter.renderMovementLedgerToFile(
+            context = context,
+            profile = profile,
+            movements = movements,
+            language = language,
+            currency = currency,
+            themePreset = themePreset
+        ).file
+    }.getOrElse {
+        generateLegacyMovementLedgerPdf(context, profile, movements, language, currency, themePreset)
+    }
+
+    private fun generateLegacyMovementLedgerPdf(
+        context: Context,
+        profile: BusinessProfile?,
+        movements: List<StockMovementWithDetails>,
+        language: AppLanguage,
+        currency: CurrencyCode,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
     ): File {
         val docTheme = DocumentThemePalette.forPreset(themePreset)
         val document = PdfDocument()
@@ -341,6 +382,28 @@ object InventoryPdfGenerator {
     }
 
     fun generateReconciliationPdf(
+        context: Context,
+        profile: BusinessProfile?,
+        reconciliation: InventoryReconciliation,
+        items: List<InventoryReconciliationItemWithDetails>,
+        language: AppLanguage,
+        currency: CurrencyCode,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
+    ): File = runCatching {
+        UdreInventoryOperationsAdapter.renderReconciliationToFile(
+            context = context,
+            profile = profile,
+            reconciliation = reconciliation,
+            items = items,
+            language = language,
+            currency = currency,
+            themePreset = themePreset
+        ).file
+    }.getOrElse {
+        generateLegacyReconciliationPdf(context, profile, reconciliation, items, language, currency, themePreset)
+    }
+
+    private fun generateLegacyReconciliationPdf(
         context: Context,
         profile: BusinessProfile?,
         reconciliation: InventoryReconciliation,

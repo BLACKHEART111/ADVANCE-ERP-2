@@ -9,6 +9,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
+import com.pocketdev.advance_erp.core.pdf.udre.adapters.UdreLabelPrintingAdapter
 import com.pocketdev.advance_erp.core.theme.ActiveDocumentTheme
 import com.pocketdev.advance_erp.core.theme.DocumentThemeColors
 import com.pocketdev.advance_erp.core.theme.DocumentThemePalette
@@ -47,6 +48,22 @@ object LabelPrintingEngine {
      * Generates a multi-page PDF for thermal roll printers (50x30mm) with [count] labels.
      */
     fun generateThermalRollPdf(
+        context: Context,
+        labelData: ProductLabelData,
+        count: Int = 1,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
+    ): File = runCatching {
+        UdreLabelPrintingAdapter.generateThermalRollPdf(
+            context = context,
+            labelData = labelData,
+            count = count,
+            themePreset = themePreset
+        )
+    }.getOrElse {
+        generateLegacyThermalRollPdf(context, labelData, count, themePreset)
+    }
+
+    private fun generateLegacyThermalRollPdf(
         context: Context,
         labelData: ProductLabelData,
         count: Int = 1,
@@ -111,6 +128,24 @@ object LabelPrintingEngine {
      * Generates an A4 sticker sheet PDF (grid of 24 or 30 labels) repeated [count] times.
      */
     fun generateA4StickerSheetPdf(
+        context: Context,
+        labelData: ProductLabelData,
+        format: LabelSheetFormat = LabelSheetFormat.A4_24_LABELS,
+        totalLabelsToPrint: Int = 24,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
+    ): File = runCatching {
+        UdreLabelPrintingAdapter.generateA4StickerSheetPdf(
+            context = context,
+            labelData = labelData,
+            format = format,
+            totalLabelsToPrint = totalLabelsToPrint,
+            themePreset = themePreset
+        )
+    }.getOrElse {
+        generateLegacyA4StickerSheetPdf(context, labelData, format, totalLabelsToPrint, themePreset)
+    }
+
+    private fun generateLegacyA4StickerSheetPdf(
         context: Context,
         labelData: ProductLabelData,
         format: LabelSheetFormat = LabelSheetFormat.A4_24_LABELS,
@@ -209,6 +244,20 @@ object LabelPrintingEngine {
      * Uses the actual validated carton allocations (single and mixed cartons).
      */
     fun generatePoCartonLabelsPdf(
+        context: Context,
+        exportData: ValidatedSupplierPoExport,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
+    ): File = runCatching {
+        UdreLabelPrintingAdapter.generatePoCartonLabelsPdf(
+            context = context,
+            exportData = exportData,
+            themePreset = themePreset
+        )
+    }.getOrElse {
+        generateLegacyPoCartonLabelsPdf(context, exportData, themePreset)
+    }
+
+    private fun generateLegacyPoCartonLabelsPdf(
         context: Context,
         exportData: ValidatedSupplierPoExport,
         themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
