@@ -471,6 +471,20 @@ object UdrePdfRenderEngine {
                 }
             }
 
+            // Optional embedded square product thumbnail cell
+            if (!cell.thumbnailPath.isNullOrBlank()) {
+                val side = tokens.radiusAndStroke.thumbnailSizePt.coerceAtMost(minOf(col.widthPt - 4f, row.heightPt - 4f))
+                val tLeft = colLeft + (col.widthPt - side) / 2f
+                val tTop = row.topY + (row.heightPt - side) / 2f
+                com.pocketdev.advance_erp.core.pdf.udre.components.ProductThumbnailComponent.drawThumbnail(
+                    canvas = canvas,
+                    imagePath = cell.thumbnailPath,
+                    destRect = RectF(tLeft, tTop, tLeft + side, tTop + side),
+                    tokens = tokens
+                )
+                return@forEachIndexed
+            }
+
             // Optional semantic status pill badge inside cell
             val badge = cell.badgePair
             if (badge != null && cell.primaryLines.isNotEmpty()) {

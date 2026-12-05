@@ -616,16 +616,19 @@ object UdrePaginationEngine {
                 } else {
                     measurer.wrapLines(rawCell.secondaryText, textW, subStyle)
                 }
-                val h = pLines.size * primaryLineH +
+                val textH = pLines.size * primaryLineH +
                     (if (sLines.isNotEmpty()) 1.5f + sLines.size * subLineH else 0f) +
                     (if (rawCell.badgePair != null) 4f else 0f)
+                val thumbH = if (!rawCell.thumbnailPath.isNullOrBlank()) 28f else 0f
+                val h = max(textH, thumbH)
                 if (h > maxCellContentH) maxCellContentH = h
                 UdreMeasuredCellSlice(
                     primaryLines = pLines,
                     secondaryLines = sLines,
                     textColorArgb = rawCell.textColorArgb,
                     badgePair = rawCell.badgePair,
-                    isBold = rawCell.isBold || row.isTotalRow || row.isSubtotalRow
+                    isBold = rawCell.isBold || row.isTotalRow || row.isSubtotalRow,
+                    thumbnailPath = rawCell.thumbnailPath
                 )
             }
         }

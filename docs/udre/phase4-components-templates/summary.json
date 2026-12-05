@@ -1,0 +1,77 @@
+{
+  "phase": "Phase 4 — 23 Components & 6 Master Layout Templates (A-F)",
+  "templates": [
+    {
+      "name": "Template A — Commercial Invoice",
+      "file": "01_template_a_commercial_invoice.pdf",
+      "totalPages": 1,
+      "fileBytes": 192849,
+      "renderDurationMs": 141,
+      "totalTableRowsPlaced": 4,
+      "continuationTableHeadersCount": 0,
+      "page1TopSectionRatio": 0.2556818127632141,
+      "withinLedgerTopBudget": false,
+      "hasAnyFooterOverlap": false
+    },
+    {
+      "name": "Template B — Ledger Statement",
+      "file": "02_template_b_ledger_statement.pdf",
+      "totalPages": 2,
+      "fileBytes": 199687,
+      "renderDurationMs": 81,
+      "totalTableRowsPlaced": 38,
+      "continuationTableHeadersCount": 1,
+      "page1TopSectionRatio": 0.15529999136924744,
+      "withinLedgerTopBudget": true,
+      "hasAnyFooterOverlap": false
+    },
+    {
+      "name": "Template C — Business Analytics",
+      "file": "03_template_c_business_analytics.pdf",
+      "totalPages": 1,
+      "fileBytes": 141100,
+      "renderDurationMs": 54,
+      "totalTableRowsPlaced": 4,
+      "continuationTableHeadersCount": 0,
+      "page1TopSectionRatio": 0.16875000298023224,
+      "withinLedgerTopBudget": true,
+      "hasAnyFooterOverlap": false
+    },
+    {
+      "name": "Template D — Purchase & Operations",
+      "file": "04_template_d_purchase_operations.pdf",
+      "totalPages": 1,
+      "fileBytes": 189519,
+      "renderDurationMs": 116,
+      "totalTableRowsPlaced": 7,
+      "continuationTableHeadersCount": 0,
+      "page1TopSectionRatio": 0.24062499403953552,
+      "withinLedgerTopBudget": true,
+      "hasAnyFooterOverlap": false
+    },
+    {
+      "name": "Template E — Payment Receipt",
+      "file": "05_template_e_receipt_voucher.pdf",
+      "totalPages": 1,
+      "fileBytes": 185644,
+      "renderDurationMs": 66,
+      "totalTableRowsPlaced": 3,
+      "continuationTableHeadersCount": 0,
+      "page1TopSectionRatio": 0.29103535413742065,
+      "withinLedgerTopBudget": false,
+      "hasAnyFooterOverlap": false
+    },
+    {
+      "name": "Template F — Financial Report (P&L)",
+      "file": "06_template_f_financial_report.pdf",
+      "totalPages": 2,
+      "fileBytes": 179421,
+      "renderDurationMs": 68,
+      "totalTableRowsPlaced": 44,
+      "continuationTableHeadersCount": 1,
+      "page1TopSectionRatio": 0.16124999523162842,
+      "withinLedgerTopBudget": true,
+      "hasAnyFooterOverlap": false
+    }
+  ]
+}

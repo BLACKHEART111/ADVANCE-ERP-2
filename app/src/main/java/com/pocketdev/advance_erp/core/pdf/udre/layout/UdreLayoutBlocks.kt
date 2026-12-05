@@ -14,7 +14,8 @@ data class UdreTableCellData(
     val secondaryText: String? = null,
     val textColorArgb: Int? = null,
     val badgePair: UdreSemanticPair? = null,
-    val isBold: Boolean = false
+    val isBold: Boolean = false,
+    val thumbnailPath: String? = null
 )
 
 /**
@@ -164,7 +165,8 @@ data class UdreMeasuredCellSlice(
     val secondaryLines: List<String>,
     val textColorArgb: Int?,
     val badgePair: UdreSemanticPair?,
-    val isBold: Boolean
+    val isBold: Boolean,
+    val thumbnailPath: String? = null
 )
 
 data class UdrePlacedTableRow(
