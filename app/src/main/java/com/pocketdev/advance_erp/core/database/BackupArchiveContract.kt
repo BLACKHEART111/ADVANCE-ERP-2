@@ -14,7 +14,14 @@ data class PortableBackupPreferences(
     val companyLogoRelativePath: String? = null,
     val fridayAutoBackupEnabled: Boolean? = null,
     val legacyMode: Boolean = false,
-    val themePresetId: String? = null
+    val themePresetId: String? = null,
+    val pdfLayoutDensity: String? = null,
+    val pdfDocumentLanguage: String? = null,
+    val pdfShowCompanyLogo: Boolean? = null,
+    val pdfShowProductThumbnails: Boolean? = null,
+    val pdfShowQrBarcodes: Boolean? = null,
+    val pdfShowSignatureArea: Boolean? = null,
+    val pdfShowNotesSection: Boolean? = null
 )
 
 /**
@@ -165,7 +172,14 @@ object BackupArchiveContract {
         appendField("userRole", prefs.userRole, trailingComma = true)
         appendField("profilePhotoRelativePath", prefs.profilePhotoRelativePath, trailingComma = true)
         appendField("companyLogoRelativePath", prefs.companyLogoRelativePath, trailingComma = true)
-        append("  \"fridayAutoBackupEnabled\": ").append(prefs.fridayAutoBackupEnabled?.toString() ?: "null").append(",\n")
+        appendBooleanField("fridayAutoBackupEnabled", prefs.fridayAutoBackupEnabled, trailingComma = true)
+        appendField("pdfLayoutDensity", prefs.pdfLayoutDensity, trailingComma = true)
+        appendField("pdfDocumentLanguage", prefs.pdfDocumentLanguage, trailingComma = true)
+        appendBooleanField("pdfShowCompanyLogo", prefs.pdfShowCompanyLogo, trailingComma = true)
+        appendBooleanField("pdfShowProductThumbnails", prefs.pdfShowProductThumbnails, trailingComma = true)
+        appendBooleanField("pdfShowQrBarcodes", prefs.pdfShowQrBarcodes, trailingComma = true)
+        appendBooleanField("pdfShowSignatureArea", prefs.pdfShowSignatureArea, trailingComma = true)
+        appendBooleanField("pdfShowNotesSection", prefs.pdfShowNotesSection, trailingComma = true)
         append("  \"legacyMode\": ").append(prefs.legacyMode).append('\n')
         append('}')
     }
@@ -182,7 +196,14 @@ object BackupArchiveContract {
             companyLogoRelativePath = map.optionalString("companyLogoRelativePath"),
             fridayAutoBackupEnabled = map.optionalBoolean("fridayAutoBackupEnabled"),
             legacyMode = map.optionalBoolean("legacyMode") ?: false,
-            themePresetId = map.optionalString("themePresetId")
+            themePresetId = map.optionalString("themePresetId"),
+            pdfLayoutDensity = map.optionalString("pdfLayoutDensity"),
+            pdfDocumentLanguage = map.optionalString("pdfDocumentLanguage"),
+            pdfShowCompanyLogo = map.optionalBoolean("pdfShowCompanyLogo"),
+            pdfShowProductThumbnails = map.optionalBoolean("pdfShowProductThumbnails"),
+            pdfShowQrBarcodes = map.optionalBoolean("pdfShowQrBarcodes"),
+            pdfShowSignatureArea = map.optionalBoolean("pdfShowSignatureArea"),
+            pdfShowNotesSection = map.optionalBoolean("pdfShowNotesSection")
         )
     }
 
@@ -214,6 +235,13 @@ object BackupArchiveContract {
         } else {
             append('"').append(escapeJsonString(value)).append('"')
         }
+        if (trailingComma) append(',')
+        append('\n')
+    }
+
+    private fun StringBuilder.appendBooleanField(key: String, value: Boolean?, trailingComma: Boolean) {
+        append("  \"").append(escapeJsonString(key)).append("\": ")
+        append(value?.toString() ?: "null")
         if (trailingComma) append(',')
         append('\n')
     }

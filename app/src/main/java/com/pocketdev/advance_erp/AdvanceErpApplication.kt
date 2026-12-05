@@ -3,6 +3,7 @@ package com.pocketdev.advance_erp
 import android.app.Application
 import com.pocketdev.advance_erp.core.database.StagedRestore
 import com.pocketdev.advance_erp.core.datastore.UserPreferencesRepository
+import com.pocketdev.advance_erp.core.pdf.udre.PdfAppearanceManager
 import com.pocketdev.advance_erp.core.worker.FridayBackupScheduler
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.Dispatchers
@@ -15,6 +16,9 @@ class AdvanceErpApplication : Application() {
 
     @Inject
     lateinit var preferencesRepository: UserPreferencesRepository
+
+    @Inject
+    lateinit var pdfAppearanceManager: PdfAppearanceManager
 
     override fun attachBaseContext(base: android.content.Context) {
         super.attachBaseContext(base)

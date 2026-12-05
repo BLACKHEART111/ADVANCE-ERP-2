@@ -111,6 +111,7 @@ class BackupRepositoryImpl @Inject constructor(
             val resolvedLogoRelativePath = verifiedManagedRelativePath(rawPrefCompanyLogo)
                 ?: verifiedManagedRelativePath(businessProfile?.logoPath)
 
+            val pdfPrefs = runCatching { preferencesRepository.pdfAppearancePreferences.firstOrNull() }.getOrNull()
             val portablePrefs = PortableBackupPreferences(
                 appTheme = runCatching { preferencesRepository.selectedTheme.firstOrNull() }.getOrNull(),
                 appLanguage = runCatching { preferencesRepository.selectedLanguage.firstOrNull()?.code }.getOrNull(),
@@ -123,7 +124,16 @@ class BackupRepositoryImpl @Inject constructor(
                 fridayAutoBackupEnabled = runCatching { preferencesRepository.isFridayAutoBackupEnabled.firstOrNull() }
                     .getOrNull(),
                 legacyMode = false,
-                themePresetId = runCatching { preferencesRepository.selectedThemePreset.firstOrNull()?.id }.getOrNull()
+                themePresetId = runCatching { preferencesRepository.selectedThemePreset.firstOrNull()?.id }.getOrNull(),
+                pdfLayoutDensity = pdfPrefs?.layoutDensity?.code,
+                pdfDocumentLanguage = pdfPrefs?.let {
+                    if (it.hasExplicitLanguageOverride) it.documentLanguage.code else null
+                },
+                pdfShowCompanyLogo = pdfPrefs?.showCompanyLogo,
+                pdfShowProductThumbnails = pdfPrefs?.showProductThumbnails,
+                pdfShowQrBarcodes = pdfPrefs?.showQrAndBarcodes,
+                pdfShowSignatureArea = pdfPrefs?.showSignatureArea,
+                pdfShowNotesSection = pdfPrefs?.showNotesSection
             )
             val preferencesJsonText = BackupArchiveContract.encodePreferencesJson(portablePrefs)
 

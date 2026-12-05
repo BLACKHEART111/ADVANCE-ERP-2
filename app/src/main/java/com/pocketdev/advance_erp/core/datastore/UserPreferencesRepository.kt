@@ -13,6 +13,9 @@ import com.pocketdev.advance_erp.core.database.BackupArchiveContract
 import com.pocketdev.advance_erp.core.database.PortableBackupPreferences
 import com.pocketdev.advance_erp.core.model.AppLanguage
 import com.pocketdev.advance_erp.core.model.CurrencyCode
+import com.pocketdev.advance_erp.core.pdf.udre.PdfAppearancePreferences
+import com.pocketdev.advance_erp.core.pdf.udre.PdfDocumentLanguage
+import com.pocketdev.advance_erp.core.pdf.udre.PdfLayoutDensity
 import com.pocketdev.advance_erp.core.theme.AppearanceMode
 import com.pocketdev.advance_erp.core.theme.ThemePreferences
 import com.pocketdev.advance_erp.core.theme.ThemePreset
@@ -28,21 +31,24 @@ import javax.inject.Singleton
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "user_preferences")
 
 @Singleton
-class UserPreferencesRepository @Inject constructor(
-    @ApplicationContext private val context: Context
+class UserPreferencesRepository internal constructor(
+    private val dataStore: DataStore<Preferences>
 ) {
+    @Inject
+    constructor(@ApplicationContext context: Context) : this(context.dataStore)
+
     private val keyTheme = stringPreferencesKey("app_theme")
     private val keyThemePreset = stringPreferencesKey("theme_preset_id")
 
-    val selectedTheme: Flow<String> = context.dataStore.data
+    val selectedTheme: Flow<String> = dataStore.data
         .catch { if (it is IOException) emit(emptyPreferences()) else throw it }
         .map { it[keyTheme]?.takeIf { mode -> mode in setOf("system", "light", "dark") } ?: "system" }
 
-    val selectedThemePreset: Flow<ThemePreset> = context.dataStore.data
+    val selectedThemePreset: Flow<ThemePreset> = dataStore.data
         .catch { if (it is IOException) emit(emptyPreferences()) else throw it }
         .map { ThemePreset.fromId(it[keyThemePreset]) }
 
-    val themePreferences: Flow<ThemePreferences> = context.dataStore.data
+    val themePreferences: Flow<ThemePreferences> = dataStore.data
         .catch { if (it is IOException) emit(emptyPreferences()) else throw it }
         .map { prefs ->
             ThemePreferences(
@@ -53,22 +59,22 @@ class UserPreferencesRepository @Inject constructor(
 
     suspend fun setTheme(mode: String) {
         require(mode in setOf("system", "light", "dark"))
-        context.dataStore.edit { it[keyTheme] = mode }
+        dataStore.edit { it[keyTheme] = mode }
     }
 
     suspend fun setThemePreset(preset: ThemePreset) {
-        context.dataStore.edit { it[keyThemePreset] = preset.id }
+        dataStore.edit { it[keyThemePreset] = preset.id }
     }
 
     suspend fun setThemePreferences(preset: ThemePreset, mode: AppearanceMode) {
-        context.dataStore.edit {
+        dataStore.edit {
             it[keyThemePreset] = preset.id
             it[keyTheme] = mode.code
         }
     }
 
     suspend fun resetThemeToDefault() {
-        context.dataStore.edit {
+        dataStore.edit {
             it[keyThemePreset] = ThemePreset.ROYAL_PURPLE.id
             it[keyTheme] = AppearanceMode.SYSTEM.code
         }
@@ -80,6 +86,16 @@ class UserPreferencesRepository @Inject constructor(
     private val keyCompanyLogoPath = stringPreferencesKey("company_logo_path")
     private val keyUserName = stringPreferencesKey("user_profile_name")
     private val keyUserRole = stringPreferencesKey("user_role")
+
+    // UDRE PDF Appearance Keys (no color theme key — synchronized automatically from ThemePreset)
+    private val keyPdfLayoutDensity = stringPreferencesKey("pdf_layout_density")
+    private val keyPdfDocumentLanguage = stringPreferencesKey("pdf_document_language")
+    private val keyPdfLanguageExplicit = booleanPreferencesKey("pdf_language_explicit")
+    private val keyPdfShowCompanyLogo = booleanPreferencesKey("pdf_show_company_logo")
+    private val keyPdfShowProductThumbnails = booleanPreferencesKey("pdf_show_product_thumbnails")
+    private val keyPdfShowQrBarcodes = booleanPreferencesKey("pdf_show_qr_barcodes")
+    private val keyPdfShowSignatureArea = booleanPreferencesKey("pdf_show_signature_area")
+    private val keyPdfShowNotesSection = booleanPreferencesKey("pdf_show_notes_section")
 
     // Security & App Lock Keys
     private val keyAppLockEnabled = booleanPreferencesKey("app_lock_enabled")
@@ -93,39 +109,64 @@ class UserPreferencesRepository @Inject constructor(
     private val keyBackupFolderUri = stringPreferencesKey("backup_folder_uri")
     private val keyBackupPassphrase = stringPreferencesKey("backup_passphrase")
 
-    val isAppLockEnabled: Flow<Boolean> = context.dataStore.data
+    val pdfAppearancePreferences: Flow<PdfAppearancePreferences> = dataStore.data
+        .catch { if (it is IOException) emit(emptyPreferences()) else throw it }
+        .map { prefs ->
+            val appLang = AppLanguage.fromCode(prefs[keyLanguage] ?: "bn")
+            val hasExplicitLang = prefs[keyPdfLanguageExplicit] ?: false
+            val resolvedDocLang = if (hasExplicitLang) {
+                PdfDocumentLanguage.fromCode(
+                    prefs[keyPdfDocumentLanguage],
+                    fallback = PdfDocumentLanguage.fromAppLanguage(appLang)
+                )
+            } else {
+                PdfDocumentLanguage.fromAppLanguage(appLang)
+            }
+            PdfAppearancePreferences(
+                layoutDensity = PdfLayoutDensity.fromCode(prefs[keyPdfLayoutDensity]),
+                documentLanguage = resolvedDocLang,
+                hasExplicitLanguageOverride = hasExplicitLang,
+                showCompanyLogo = prefs[keyPdfShowCompanyLogo] ?: true,
+                showProductThumbnails = prefs[keyPdfShowProductThumbnails] ?: true,
+                showQrAndBarcodes = prefs[keyPdfShowQrBarcodes] ?: true,
+                showSignatureArea = prefs[keyPdfShowSignatureArea] ?: true,
+                showNotesSection = prefs[keyPdfShowNotesSection] ?: true
+            )
+        }
+
+    val isAppLockEnabled: Flow<Boolean> = dataStore.data
         .catch { if (it is IOException) emit(emptyPreferences()) else throw it }
         .map { it[keyAppLockEnabled] ?: false }
 
-    val pinCodeHash: Flow<String?> = context.dataStore.data
+    val pinCodeHash: Flow<String?> = dataStore.data
         .catch { if (it is IOException) emit(emptyPreferences()) else throw it }
         .map { it[keyPinCodeHash] }
 
-    val pinSalt: Flow<String?> = context.dataStore.data
+    val pinSalt: Flow<String?> = dataStore.data
         .catch { if (it is IOException) emit(emptyPreferences()) else throw it }
         .map { it[keyPinSalt] }
 
-    val isBiometricEnabled: Flow<Boolean> = context.dataStore.data
+    val isBiometricEnabled: Flow<Boolean> = dataStore.data
         .catch { if (it is IOException) emit(emptyPreferences()) else throw it }
         .map { it[keyBiometricEnabled] ?: false }
 
-    val isFridayAutoBackupEnabled: Flow<Boolean> = context.dataStore.data
+    val isFridayAutoBackupEnabled: Flow<Boolean> = dataStore.data
         .catch { if (it is IOException) emit(emptyPreferences()) else throw it }
         .map { it[keyFridayAutoBackup] ?: true }
 
-    val lastAutoBackupTime: Flow<Long?> = context.dataStore.data
+    val lastAutoBackupTime: Flow<Long?> = dataStore.data
         .catch { if (it is IOException) emit(emptyPreferences()) else throw it }
         .map { it[keyLastAutoBackupTime] }
 
-    val backupFolderUri: Flow<String?> = context.dataStore.data
+    val backupFolderUri: Flow<String?> = dataStore.data
         .catch { if (it is IOException) emit(emptyPreferences()) else throw it }
         .map { it[keyBackupFolderUri] }
 
-    val backupPassphrase: Flow<String?> = context.dataStore.data
+    val backupPassphrase: Flow<String?> = dataStore.data
         .catch { if (it is IOException) emit(emptyPreferences()) else throw it }
         .map { it[keyBackupPassphrase] }
 
-    val selectedUserRole: Flow<com.pocketdev.advance_erp.core.security.UserRole> = context.dataStore.data
+    val selectedUserRole: Flow<com.pocketdev.advance_erp.core.security.UserRole> = dataStore.data
         .catch { exception ->
             if (exception is IOException) {
                 emit(emptyPreferences())
@@ -138,7 +179,7 @@ class UserPreferencesRepository @Inject constructor(
             com.pocketdev.advance_erp.core.security.UserRole.fromCode(code)
         }
 
-    val selectedLanguage: Flow<AppLanguage> = context.dataStore.data
+    val selectedLanguage: Flow<AppLanguage> = dataStore.data
         .catch { exception ->
             if (exception is IOException) {
                 emit(emptyPreferences())
@@ -151,7 +192,7 @@ class UserPreferencesRepository @Inject constructor(
             AppLanguage.fromCode(code)
         }
 
-    val selectedCurrency: Flow<CurrencyCode> = context.dataStore.data
+    val selectedCurrency: Flow<CurrencyCode> = dataStore.data
         .catch { exception ->
             if (exception is IOException) {
                 emit(emptyPreferences())
@@ -164,7 +205,7 @@ class UserPreferencesRepository @Inject constructor(
             CurrencyCode.fromCode(code)
         }
 
-    val profilePhotoUri: Flow<String?> = context.dataStore.data
+    val profilePhotoUri: Flow<String?> = dataStore.data
         .catch { exception ->
             if (exception is IOException) {
                 emit(emptyPreferences())
@@ -176,7 +217,7 @@ class UserPreferencesRepository @Inject constructor(
             preferences[keyProfilePhotoUri]
         }
 
-    val companyLogoPath: Flow<String?> = context.dataStore.data
+    val companyLogoPath: Flow<String?> = dataStore.data
         .catch { exception ->
             if (exception is IOException) {
                 emit(emptyPreferences())
@@ -188,7 +229,7 @@ class UserPreferencesRepository @Inject constructor(
             preferences[keyCompanyLogoPath]
         }
 
-    val userName: Flow<String?> = context.dataStore.data
+    val userName: Flow<String?> = dataStore.data
         .catch { exception ->
             if (exception is IOException) {
                 emit(emptyPreferences())
@@ -201,19 +242,19 @@ class UserPreferencesRepository @Inject constructor(
         }
 
     suspend fun setLanguage(language: AppLanguage) {
-        context.dataStore.edit { preferences ->
+        dataStore.edit { preferences ->
             preferences[keyLanguage] = language.code
         }
     }
 
     suspend fun setCurrency(currency: CurrencyCode) {
-        context.dataStore.edit { preferences ->
+        dataStore.edit { preferences ->
             preferences[keyCurrency] = currency.code
         }
     }
 
     suspend fun setProfilePhotoUri(uri: String?) {
-        context.dataStore.edit { preferences ->
+        dataStore.edit { preferences ->
             if (uri != null) {
                 preferences[keyProfilePhotoUri] = uri
             } else {
@@ -223,7 +264,7 @@ class UserPreferencesRepository @Inject constructor(
     }
 
     suspend fun setCompanyLogoPath(path: String?) {
-        context.dataStore.edit { preferences ->
+        dataStore.edit { preferences ->
             if (path != null) {
                 preferences[keyCompanyLogoPath] = path
             } else {
@@ -233,7 +274,7 @@ class UserPreferencesRepository @Inject constructor(
     }
 
     suspend fun setUserName(name: String?) {
-        context.dataStore.edit { preferences ->
+        dataStore.edit { preferences ->
             if (!name.isNullOrBlank()) {
                 preferences[keyUserName] = name
             } else {
@@ -243,13 +284,13 @@ class UserPreferencesRepository @Inject constructor(
     }
 
     suspend fun setUserRole(role: com.pocketdev.advance_erp.core.security.UserRole) {
-        context.dataStore.edit { preferences ->
+        dataStore.edit { preferences ->
             preferences[keyUserRole] = role.code
         }
     }
 
     suspend fun setAppLock(enabled: Boolean, pinHash: String? = null, salt: String? = null) {
-        context.dataStore.edit { preferences ->
+        dataStore.edit { preferences ->
             preferences[keyAppLockEnabled] = enabled
             if (pinHash != null && salt != null) {
                 preferences[keyPinCodeHash] = pinHash
@@ -263,25 +304,25 @@ class UserPreferencesRepository @Inject constructor(
     }
 
     suspend fun setBiometricEnabled(enabled: Boolean) {
-        context.dataStore.edit { preferences ->
+        dataStore.edit { preferences ->
             preferences[keyBiometricEnabled] = enabled
         }
     }
 
     suspend fun setFridayAutoBackupEnabled(enabled: Boolean) {
-        context.dataStore.edit { preferences ->
+        dataStore.edit { preferences ->
             preferences[keyFridayAutoBackup] = enabled
         }
     }
 
     suspend fun setLastAutoBackupTime(time: Long) {
-        context.dataStore.edit { preferences ->
+        dataStore.edit { preferences ->
             preferences[keyLastAutoBackupTime] = time
         }
     }
 
     suspend fun setBackupFolderUri(uri: String?) {
-        context.dataStore.edit { preferences ->
+        dataStore.edit { preferences ->
             if (!uri.isNullOrBlank()) {
                 preferences[keyBackupFolderUri] = uri
             } else {
@@ -291,13 +332,73 @@ class UserPreferencesRepository @Inject constructor(
     }
 
     suspend fun setBackupPassphrase(passphrase: String?) {
-        context.dataStore.edit { preferences ->
+        dataStore.edit { preferences ->
             if (!passphrase.isNullOrBlank()) {
                 preferences[keyBackupPassphrase] = passphrase.trim()
             } else {
                 preferences.remove(keyBackupPassphrase)
             }
         }
+    }
+
+    suspend fun updatePdfAppearancePreferences(prefs: PdfAppearancePreferences) {
+        dataStore.edit { mutable ->
+            mutable[keyPdfLayoutDensity] = prefs.layoutDensity.code
+            if (prefs.hasExplicitLanguageOverride) {
+                mutable[keyPdfDocumentLanguage] = prefs.documentLanguage.code
+                mutable[keyPdfLanguageExplicit] = true
+            } else {
+                mutable.remove(keyPdfDocumentLanguage)
+                mutable[keyPdfLanguageExplicit] = false
+            }
+            mutable[keyPdfShowCompanyLogo] = prefs.showCompanyLogo
+            mutable[keyPdfShowProductThumbnails] = prefs.showProductThumbnails
+            mutable[keyPdfShowQrBarcodes] = prefs.showQrAndBarcodes
+            mutable[keyPdfShowSignatureArea] = prefs.showSignatureArea
+            mutable[keyPdfShowNotesSection] = prefs.showNotesSection
+        }
+    }
+
+    suspend fun setPdfLayoutDensity(density: PdfLayoutDensity) {
+        dataStore.edit { it[keyPdfLayoutDensity] = density.code }
+    }
+
+    suspend fun setPdfDocumentLanguage(language: PdfDocumentLanguage) {
+        dataStore.edit {
+            it[keyPdfDocumentLanguage] = language.code
+            it[keyPdfLanguageExplicit] = true
+        }
+    }
+
+    suspend fun clearPdfDocumentLanguageOverride() {
+        dataStore.edit {
+            it.remove(keyPdfDocumentLanguage)
+            it[keyPdfLanguageExplicit] = false
+        }
+    }
+
+    suspend fun setPdfShowCompanyLogo(show: Boolean) {
+        dataStore.edit { it[keyPdfShowCompanyLogo] = show }
+    }
+
+    suspend fun setPdfShowProductThumbnails(show: Boolean) {
+        dataStore.edit { it[keyPdfShowProductThumbnails] = show }
+    }
+
+    suspend fun setPdfShowQrAndBarcodes(show: Boolean) {
+        dataStore.edit { it[keyPdfShowQrBarcodes] = show }
+    }
+
+    suspend fun setPdfShowSignatureArea(show: Boolean) {
+        dataStore.edit { it[keyPdfShowSignatureArea] = show }
+    }
+
+    suspend fun setPdfShowNotesSection(show: Boolean) {
+        dataStore.edit { it[keyPdfShowNotesSection] = show }
+    }
+
+    suspend fun resetPdfAppearanceToDefault() {
+        updatePdfAppearancePreferences(PdfAppearancePreferences.DEFAULT)
     }
 
     /**
@@ -317,7 +418,7 @@ class UserPreferencesRepository @Inject constructor(
             return cleaned.takeIf { File(it).isFile }
         }
 
-        context.dataStore.edit { mutablePrefs ->
+        dataStore.edit { mutablePrefs ->
             if (!prefs.legacyMode) {
                 prefs.appTheme?.takeIf { it in setOf("system", "light", "dark") }?.let {
                     mutablePrefs[keyTheme] = it
@@ -343,6 +444,22 @@ class UserPreferencesRepository @Inject constructor(
                 prefs.fridayAutoBackupEnabled?.let {
                     mutablePrefs[keyFridayAutoBackup] = it
                 }
+                prefs.pdfLayoutDensity?.takeIf { it.isNotBlank() }?.let {
+                    mutablePrefs[keyPdfLayoutDensity] = PdfLayoutDensity.fromCode(it).code
+                }
+                val rawPdfLang = prefs.pdfDocumentLanguage?.takeIf { it.isNotBlank() }
+                if (rawPdfLang != null) {
+                    mutablePrefs[keyPdfDocumentLanguage] = PdfDocumentLanguage.fromCode(rawPdfLang).code
+                    mutablePrefs[keyPdfLanguageExplicit] = true
+                } else {
+                    mutablePrefs.remove(keyPdfDocumentLanguage)
+                    mutablePrefs[keyPdfLanguageExplicit] = false
+                }
+                prefs.pdfShowCompanyLogo?.let { mutablePrefs[keyPdfShowCompanyLogo] = it }
+                prefs.pdfShowProductThumbnails?.let { mutablePrefs[keyPdfShowProductThumbnails] = it }
+                prefs.pdfShowQrBarcodes?.let { mutablePrefs[keyPdfShowQrBarcodes] = it }
+                prefs.pdfShowSignatureArea?.let { mutablePrefs[keyPdfShowSignatureArea] = it }
+                prefs.pdfShowNotesSection?.let { mutablePrefs[keyPdfShowNotesSection] = it }
 
                 val resolvedProfilePhoto = existingFileOrNull(
                     BackupArchiveContract.anchorManagedRelativePath(
