@@ -6,6 +6,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
+import com.pocketdev.advance_erp.core.pdf.udre.adapters.UdreLedgerStatementAdapter
 import com.pocketdev.advance_erp.core.theme.ActiveDocumentTheme
 import com.pocketdev.advance_erp.core.theme.DocumentThemePalette
 import com.pocketdev.advance_erp.core.theme.ThemePreset
@@ -22,6 +23,24 @@ object LedgerStatementExporter {
     fun csvCell(value: String): String = "\"" + (if (value.trimStart().firstOrNull() in listOf('=', '+', '-', '@')) "'" else "") + value.replace("\"", "\"\"") + "\""
 
     fun pdf(
+        context: Context,
+        report: LedgerReport,
+        profile: BusinessProfile?,
+        bn: Boolean,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
+    ): File = runCatching {
+        UdreLedgerStatementAdapter.renderToFile(
+            context = context,
+            report = report,
+            profile = profile,
+            bn = bn,
+            themePreset = themePreset
+        ).file
+    }.getOrElse {
+        renderLegacyPdf(context, report, profile, bn, themePreset)
+    }
+
+    private fun renderLegacyPdf(
         context: Context,
         report: LedgerReport,
         profile: BusinessProfile?,

@@ -1,0 +1,226 @@
+{
+  "phase": "Phase 5 — Ledger, Party Statements & Financial Reports Migration (21 PDFs + 1 Stress Proof)",
+  "totalVerifiedPdfs": 22,
+  "entries": [
+    {
+      "id": "03_comm_ledger",
+      "generator": "BrandedCommunicationPdfGenerator (UDRE Template B)",
+      "template": "Template B",
+      "fileName": "03_comm_ledger.pdf",
+      "fileBytes": 724702,
+      "pageCount": 2,
+      "pageSizePt": "595x842",
+      "parity": "bal=3950000"
+    },
+    {
+      "id": "04_comm_reminder",
+      "generator": "BrandedCommunicationPdfGenerator (UDRE Template B)",
+      "template": "Template B",
+      "fileName": "04_comm_reminder.pdf",
+      "fileBytes": 700850,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "bal=3950000"
+    },
+    {
+      "id": "13_comm_statement",
+      "generator": "BrandedCommunicationPdfGenerator (UDRE Template B)",
+      "template": "Template B",
+      "fileName": "13_comm_statement.pdf",
+      "fileBytes": 723557,
+      "pageCount": 2,
+      "pageSizePt": "595x842",
+      "parity": "bal=3950000"
+    },
+    {
+      "id": "14_comm_supplier_statement",
+      "generator": "BrandedCommunicationPdfGenerator (UDRE Template B)",
+      "template": "Template B",
+      "fileName": "14_comm_supplier_statement.pdf",
+      "fileBytes": 716743,
+      "pageCount": 2,
+      "pageSizePt": "595x842",
+      "parity": "bal=10200000"
+    },
+    {
+      "id": "15_cc_party_statement_customer",
+      "generator": "LedgerStatementExporter (UDRE Template B)",
+      "template": "Template B",
+      "fileName": "party_statement_মেসার্স_আল-নূর_ট্রেডিং_কর্পোরেশন_Al-Noor_Corpora.pdf",
+      "fileBytes": 217800,
+      "pageCount": 3,
+      "pageSizePt": "595x842",
+      "parity": "open=1500000,close=3950000"
+    },
+    {
+      "id": "16_cc_party_statement_supplier",
+      "generator": "LedgerStatementExporter (UDRE Template B)",
+      "template": "Template B",
+      "fileName": "party_statement_Shenzhen_Sino-Link_Smart_Hardware_Co._Ltd._17964.pdf",
+      "fileBytes": 196758,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "open=0,close=10200000"
+    },
+    {
+      "id": "17_cc_master_ledger_report",
+      "generator": "ControlCenterPdfGenerator (UDRE Template B)",
+      "template": "Template B",
+      "fileName": "ব্যবসা_নিয়ন্ত্রণ_কেন্দ্র_সার্বিক_রিপোর্ট_1796466020123.pdf",
+      "fileBytes": 196505,
+      "pageCount": 3,
+      "pageSizePt": "595x842",
+      "parity": "sales=11450000,gp=4540000,np=2440000"
+    },
+    {
+      "id": "18_cc_custom_modular_report",
+      "generator": "ControlCenterPdfGenerator (UDRE Template F)",
+      "template": "Template F",
+      "fileName": "সর্বাত্মক_ব্যবসা_ও_বকেয়া_সারসংক্ষেপ_1796466020598.pdf",
+      "fileBytes": 243607,
+      "pageCount": 4,
+      "pageSizePt": "595x842",
+      "parity": "ar=6450000,ap=15000000,gp=4540000,np=2440000"
+    },
+    {
+      "id": "19_fin_profit_and_loss",
+      "generator": "FinancialPdfGenerator (UDRE Template F)",
+      "template": "Template F",
+      "fileName": "pnl_report_1796466020946.pdf",
+      "fileBytes": 199723,
+      "pageCount": 2,
+      "pageSizePt": "595x842",
+      "parity": "netRev=11050000,gp=4540000,opEx=2030000,np=2390000"
+    },
+    {
+      "id": "20_fin_balance_sheet",
+      "generator": "FinancialPdfGenerator (UDRE Template F)",
+      "template": "Template F",
+      "fileName": "balance_sheet_1796466021147.pdf",
+      "fileBytes": 71851,
+      "pageCount": 2,
+      "pageSizePt": "595x842",
+      "parity": "assets=70000000,liab=16000000,eq=54000000"
+    },
+    {
+      "id": "19b_fin_pnl_multipage_stress",
+      "generator": "FinancialPdfGenerator (UDRE Template F Stress)",
+      "template": "Template F",
+      "fileName": "pnl_report_1796466021285.pdf",
+      "fileBytes": 194041,
+      "pageCount": 2,
+      "pageSizePt": "595x842",
+      "parity": "30_opex_multipage_no_clip"
+    },
+    {
+      "id": "reg_05_sales_due",
+      "generator": "CentralizedPdfEngine (UDRE Phase 5)",
+      "template": "Template B",
+      "fileName": "RPT-05-SALES-DUE_1796466021368.pdf",
+      "fileBytes": 127310,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-05-SALES-DUE"
+    },
+    {
+      "id": "reg_06_customer_ledger",
+      "generator": "CentralizedPdfEngine (UDRE Phase 5)",
+      "template": "Template B",
+      "fileName": "RPT-06-CUSTOMER-LEDGER_1796466021423.pdf",
+      "fileBytes": 119981,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-06-CUSTOMER-LEDGER"
+    },
+    {
+      "id": "reg_13_supplier_ledger",
+      "generator": "CentralizedPdfEngine (UDRE Phase 5)",
+      "template": "Template B",
+      "fileName": "RPT-13-SUPPLIER-LEDGER_1796466021479.pdf",
+      "fileBytes": 98948,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-13-SUPPLIER-LEDGER"
+    },
+    {
+      "id": "reg_27_chart_of_accounts",
+      "generator": "CentralizedPdfEngine (UDRE Phase 5)",
+      "template": "Template F",
+      "fileName": "RPT-27-CHART-OF-ACCOUNTS_1796466021522.pdf",
+      "fileBytes": 95722,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-27-CHART-OF-ACCOUNTS"
+    },
+    {
+      "id": "reg_29_general_ledger",
+      "generator": "CentralizedPdfEngine (UDRE Phase 5)",
+      "template": "Template B",
+      "fileName": "RPT-29-GENERAL-LEDGER_1796466021563.pdf",
+      "fileBytes": 95922,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-29-GENERAL-LEDGER"
+    },
+    {
+      "id": "reg_30_trial_balance",
+      "generator": "CentralizedPdfEngine (UDRE Phase 5)",
+      "template": "Template F",
+      "fileName": "RPT-30-TRIAL-BALANCE_1796466021606.pdf",
+      "fileBytes": 102861,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-30-TRIAL-BALANCE"
+    },
+    {
+      "id": "reg_31_profit_and_loss",
+      "generator": "CentralizedPdfEngine (UDRE Phase 5)",
+      "template": "Template F",
+      "fileName": "RPT-31-PROFIT-AND-LOSS_1796466021738.pdf",
+      "fileBytes": 121444,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-31-PROFIT-AND-LOSS"
+    },
+    {
+      "id": "reg_32_balance_sheet",
+      "generator": "CentralizedPdfEngine (UDRE Phase 5)",
+      "template": "Template F",
+      "fileName": "RPT-32-BALANCE-SHEET_1796466021788.pdf",
+      "fileBytes": 140822,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-32-BALANCE-SHEET"
+    },
+    {
+      "id": "reg_33_cash_flow",
+      "generator": "CentralizedPdfEngine (UDRE Phase 5)",
+      "template": "Template F",
+      "fileName": "RPT-33-CASH-FLOW_1796466021854.pdf",
+      "fileBytes": 113033,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-33-CASH-FLOW"
+    },
+    {
+      "id": "reg_34_cash_bank_register",
+      "generator": "CentralizedPdfEngine (UDRE Phase 5)",
+      "template": "Template F",
+      "fileName": "RPT-34-CASH-BANK-REGISTER_1796466021904.pdf",
+      "fileBytes": 104755,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-34-CASH-BANK-REGISTER"
+    },
+    {
+      "id": "reg_36_ar_aging",
+      "generator": "CentralizedPdfEngine (UDRE Phase 5)",
+      "template": "Template F",
+      "fileName": "RPT-36-AR-AGING_1796466021947.pdf",
+      "fileBytes": 132676,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-36-AR-AGING"
+    }
+  ]
+}

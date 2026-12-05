@@ -11,6 +11,7 @@ import android.graphics.pdf.PdfDocument
 import com.pocketdev.advance_erp.R
 import com.pocketdev.advance_erp.core.model.AppLanguage
 import com.pocketdev.advance_erp.core.model.CurrencyCode
+import com.pocketdev.advance_erp.core.pdf.udre.adapters.UdreControlCenterAdapter
 import com.pocketdev.advance_erp.core.theme.ActiveDocumentTheme
 import com.pocketdev.advance_erp.core.theme.DocumentThemeColors
 import com.pocketdev.advance_erp.core.theme.DocumentThemePalette
@@ -47,6 +48,34 @@ object ControlCenterPdfGenerator {
     private const val MARGIN = 32f
 
     fun generateReportPdf(
+        context: Context,
+        title: String,
+        filterState: ControlCenterFilterState,
+        summary: BusinessSummaryDashboardData,
+        transactions: List<UnifiedTransactionItem>,
+        businessProfile: BusinessProfile?,
+        canViewProfit: Boolean,
+        isBangla: Boolean = false,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
+    ): File = runCatching {
+        UdreControlCenterAdapter.renderMasterReportToFile(
+            context = context,
+            title = title,
+            filterState = filterState,
+            summary = summary,
+            transactions = transactions,
+            businessProfile = businessProfile,
+            canViewProfit = canViewProfit,
+            isBangla = isBangla,
+            themePreset = themePreset
+        ).file
+    }.getOrElse {
+        generateLegacyReportPdf(
+            context, title, filterState, summary, transactions, businessProfile, canViewProfit, isBangla, themePreset
+        )
+    }
+
+    private fun generateLegacyReportPdf(
         context: Context,
         title: String,
         filterState: ControlCenterFilterState,
@@ -461,6 +490,40 @@ object ControlCenterPdfGenerator {
      * using centralized single-source-of-truth customer/supplier balances and ledger aggregates.
      */
     fun generateCustomModularReportPdf(
+        context: Context,
+        config: CustomReportPdfConfig,
+        filterState: ControlCenterFilterState,
+        summary: BusinessSummaryDashboardData,
+        transactions: List<UnifiedTransactionItem>,
+        customers: List<Customer>,
+        suppliers: List<Supplier>,
+        products: List<Product>,
+        businessProfile: BusinessProfile?,
+        canViewProfit: Boolean,
+        isBangla: Boolean = false,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
+    ): File = runCatching {
+        UdreControlCenterAdapter.renderCustomModularReportToFile(
+            context = context,
+            config = config,
+            filterState = filterState,
+            summary = summary,
+            transactions = transactions,
+            customers = customers,
+            suppliers = suppliers,
+            products = products,
+            businessProfile = businessProfile,
+            canViewProfit = canViewProfit,
+            isBangla = isBangla,
+            themePreset = themePreset
+        ).file
+    }.getOrElse {
+        generateLegacyCustomModularReportPdf(
+            context, config, filterState, summary, transactions, customers, suppliers, products, businessProfile, canViewProfit, isBangla, themePreset
+        )
+    }
+
+    private fun generateLegacyCustomModularReportPdf(
         context: Context,
         config: CustomReportPdfConfig,
         filterState: ControlCenterFilterState,

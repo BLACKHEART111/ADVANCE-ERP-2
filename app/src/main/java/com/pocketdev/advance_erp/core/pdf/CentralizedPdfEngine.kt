@@ -11,6 +11,7 @@ import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import androidx.core.content.FileProvider
 import com.pocketdev.advance_erp.R
+import com.pocketdev.advance_erp.core.pdf.udre.adapters.UdreCentralizedReportAdapter
 import com.pocketdev.advance_erp.core.theme.ActiveDocumentTheme
 import com.pocketdev.advance_erp.core.theme.DocumentThemeColors
 import com.pocketdev.advance_erp.core.theme.DocumentThemePalette
@@ -73,6 +74,25 @@ object CentralizedPdfEngine {
     private const val HEADER_ROW_HEIGHT = 24f
 
     fun generatePdf(
+        context: Context,
+        report: CentralizedPdfReport,
+        businessProfile: BusinessProfile?,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
+    ): File {
+        if (UdreCentralizedReportAdapter.supportsPhase5(report.reportId)) {
+            runCatching {
+                return UdreCentralizedReportAdapter.renderToFile(
+                    context = context,
+                    report = report,
+                    businessProfile = businessProfile,
+                    themePreset = themePreset
+                ).file
+            }
+        }
+        return generateLegacyPdf(context, report, businessProfile, themePreset)
+    }
+
+    private fun generateLegacyPdf(
         context: Context,
         report: CentralizedPdfReport,
         businessProfile: BusinessProfile?,

@@ -11,6 +11,7 @@ import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import androidx.core.content.FileProvider
 import com.pocketdev.advance_erp.R
+import com.pocketdev.advance_erp.core.pdf.udre.adapters.UdreFinancialReportAdapter
 import com.pocketdev.advance_erp.core.theme.ActiveDocumentTheme
 import com.pocketdev.advance_erp.core.theme.DocumentThemeColors
 import com.pocketdev.advance_erp.core.theme.DocumentThemePalette
@@ -32,6 +33,24 @@ object FinancialPdfGenerator {
     private const val PAGE_HEIGHT = 842 // A4 height
 
     fun generateProfitAndLossPdf(
+        context: Context,
+        pnl: ProfitAndLossStatement,
+        businessProfile: BusinessProfile?,
+        isBangla: Boolean = false,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
+    ): File = runCatching {
+        UdreFinancialReportAdapter.renderProfitAndLossToFile(
+            context = context,
+            pnl = pnl,
+            businessProfile = businessProfile,
+            isBangla = isBangla,
+            themePreset = themePreset
+        ).file
+    }.getOrElse {
+        generateLegacyProfitAndLossPdf(context, pnl, businessProfile, isBangla, themePreset)
+    }
+
+    private fun generateLegacyProfitAndLossPdf(
         context: Context,
         pnl: ProfitAndLossStatement,
         businessProfile: BusinessProfile?,
@@ -114,6 +133,24 @@ object FinancialPdfGenerator {
     }
 
     fun generateBalanceSheetPdf(
+        context: Context,
+        bs: BalanceSheet,
+        businessProfile: BusinessProfile?,
+        isBangla: Boolean = false,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
+    ): File = runCatching {
+        UdreFinancialReportAdapter.renderBalanceSheetToFile(
+            context = context,
+            bs = bs,
+            businessProfile = businessProfile,
+            isBangla = isBangla,
+            themePreset = themePreset
+        ).file
+    }.getOrElse {
+        generateLegacyBalanceSheetPdf(context, bs, businessProfile, isBangla, themePreset)
+    }
+
+    private fun generateLegacyBalanceSheetPdf(
         context: Context,
         bs: BalanceSheet,
         businessProfile: BusinessProfile?,
