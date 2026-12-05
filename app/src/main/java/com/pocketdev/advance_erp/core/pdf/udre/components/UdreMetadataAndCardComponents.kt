@@ -556,20 +556,22 @@ object FinancialSummarySection {
             return UdreAtomicBlockNode(id = id, heightPt = 0f, isEmpty = true)
         }
         val rowH = 14f
-        val summaryH = tokens.spacing.cardPaddingVerticalPt * 2f + 16f + rows.size * rowH
-        val totalH = max(summaryH, if (sideBalanceCard != null) 58f else 0f)
+        val summaryH = if (rows.isEmpty()) 0f else tokens.spacing.cardPaddingVerticalPt * 2f + 16f + rows.size * rowH
+        val totalH = max(summaryH, if (sideBalanceCard != null) (if (rows.isEmpty()) 46f else 58f) else 0f)
 
         return UdreAtomicBlockNode(id = id, heightPt = totalH) { canvas, rect, t ->
             val ctx = context ?: return@UdreAtomicBlockNode
-            if (sideBalanceCard == null) {
-                drawSummaryCard(ctx, canvas, rect, titleBn, titleEn, rows, t)
-            } else {
-                val gap = t.spacing.kpiGapPt + 2f
-                val leftW = (rect.width() - gap) * 0.56f
-                val leftRect = RectF(rect.left, rect.top, rect.left + leftW, rect.bottom)
-                val rightRect = RectF(leftRect.right + gap, rect.top, rect.right, rect.bottom)
-                drawSummaryCard(ctx, canvas, leftRect, titleBn, titleEn, rows, t)
-                OutstandingBalanceCard.drawInRect(ctx, canvas, rightRect, sideBalanceCard, t)
+            when {
+                sideBalanceCard == null -> drawSummaryCard(ctx, canvas, rect, titleBn, titleEn, rows, t)
+                rows.isEmpty() -> OutstandingBalanceCard.drawInRect(ctx, canvas, rect, sideBalanceCard, t)
+                else -> {
+                    val gap = t.spacing.kpiGapPt + 2f
+                    val leftW = (rect.width() - gap) * 0.56f
+                    val leftRect = RectF(rect.left, rect.top, rect.left + leftW, rect.bottom)
+                    val rightRect = RectF(leftRect.right + gap, rect.top, rect.right, rect.bottom)
+                    drawSummaryCard(ctx, canvas, leftRect, titleBn, titleEn, rows, t)
+                    OutstandingBalanceCard.drawInRect(ctx, canvas, rightRect, sideBalanceCard, t)
+                }
             }
         }
     }

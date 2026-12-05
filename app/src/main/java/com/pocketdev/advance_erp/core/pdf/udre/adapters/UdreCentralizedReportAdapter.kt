@@ -57,7 +57,25 @@ object UdreCentralizedReportAdapter {
 
     val PHASE5_ALL_REPORT_IDS: Set<String> = PHASE5_LEDGER_REPORT_IDS + PHASE5_FINANCIAL_REPORT_IDS
 
+    val PHASE6_COMMERCIAL_REPORT_IDS: Set<String> = setOf(
+        "RPT-01-SALES-INVOICE",
+        "RPT-07-SALES-RETURN",
+        "RPT-43-DELIVERY-CHALLAN",
+        "RPT-44-QUOTATION"
+    )
+
+    val PHASE6_VOUCHER_REPORT_IDS: Set<String> = setOf(
+        "RPT-28-JOURNAL-VOUCHER",
+        "RPT-35-EXPENSE-SUMMARY"
+    )
+
+    val PHASE6_ALL_REPORT_IDS: Set<String> = PHASE6_COMMERCIAL_REPORT_IDS + PHASE6_VOUCHER_REPORT_IDS
+
+    val MIGRATED_REPORT_IDS: Set<String> = PHASE5_ALL_REPORT_IDS + PHASE6_ALL_REPORT_IDS
+
     fun supportsPhase5(reportId: String): Boolean = reportId in PHASE5_ALL_REPORT_IDS
+
+    fun supportsMigrated(reportId: String): Boolean = reportId in MIGRATED_REPORT_IDS
 
     fun buildLayoutRequest(
         context: Context?,
@@ -68,10 +86,11 @@ object UdreCentralizedReportAdapter {
         brandingOverride: UdreResolvedBranding? = null,
         generatedAtMs: Long = System.currentTimeMillis()
     ): UdreDocumentLayoutRequest {
-        val family = if (report.reportId in PHASE5_LEDGER_REPORT_IDS) {
-            UdreDocumentFamily.LEDGER_STATEMENT_B
-        } else {
-            UdreDocumentFamily.FINANCIAL_REPORT_F
+        val family = when (report.reportId) {
+            in PHASE5_LEDGER_REPORT_IDS -> UdreDocumentFamily.LEDGER_STATEMENT_B
+            in PHASE6_COMMERCIAL_REPORT_IDS -> UdreDocumentFamily.COMMERCIAL_A
+            in PHASE6_VOUCHER_REPORT_IDS -> UdreDocumentFamily.RECEIPT_VOUCHER_E
+            else -> UdreDocumentFamily.FINANCIAL_REPORT_F
         }
         val tokens = UdreDesignSystem.resolve(
             preset = themePreset,

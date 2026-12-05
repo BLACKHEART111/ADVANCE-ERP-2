@@ -17,6 +17,7 @@ import android.graphics.pdf.PdfDocument
 import android.net.Uri
 import androidx.core.content.FileProvider
 import com.pocketdev.advance_erp.R
+import com.pocketdev.advance_erp.core.pdf.udre.adapters.UdreSupplierVoucherAdapter
 import com.pocketdev.advance_erp.core.theme.ActiveDocumentTheme
 import com.pocketdev.advance_erp.core.theme.DocumentThemeColors
 import com.pocketdev.advance_erp.core.theme.DocumentThemePalette
@@ -1615,6 +1616,28 @@ object ImportPdfGenerator {
 
     // 2. SUPPLIER PAYMENT RECEIPT VOUCHER PDF
     fun generateSupplierPaymentReceiptPdf(
+        context: Context,
+        payment: SupplierPayment,
+        order: PurchaseOrder?,
+        supplier: Supplier?,
+        businessProfile: BusinessProfile?,
+        isBangla: Boolean = false,
+        themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
+    ): File = runCatching {
+        UdreSupplierVoucherAdapter.renderToFile(
+            context = context,
+            payment = payment,
+            order = order,
+            supplier = supplier,
+            businessProfile = businessProfile,
+            isBangla = isBangla,
+            themePreset = themePreset
+        ).file
+    }.getOrElse {
+        generateLegacySupplierPaymentReceiptPdf(context, payment, order, supplier, businessProfile, isBangla, themePreset)
+    }
+
+    private fun generateLegacySupplierPaymentReceiptPdf(
         context: Context,
         payment: SupplierPayment,
         order: PurchaseOrder?,

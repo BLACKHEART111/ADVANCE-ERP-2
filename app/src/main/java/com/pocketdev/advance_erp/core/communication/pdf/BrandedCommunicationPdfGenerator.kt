@@ -23,6 +23,7 @@ import com.pocketdev.advance_erp.core.communication.graphics.BrandedTextLayout
 import com.pocketdev.advance_erp.core.communication.graphics.BrandedTypefaceProvider
 import com.pocketdev.advance_erp.core.communication.graphics.BrandedVectorIcons
 import com.pocketdev.advance_erp.core.communication.graphics.DocumentFontWeight
+import com.pocketdev.advance_erp.core.pdf.udre.adapters.UdreCommunicationCommercialAdapter
 import com.pocketdev.advance_erp.core.pdf.udre.adapters.UdreCommunicationStatementAdapter
 import com.pocketdev.advance_erp.core.theme.ActiveDocumentTheme
 import com.pocketdev.advance_erp.core.theme.ThemePreset
@@ -61,6 +62,18 @@ object BrandedCommunicationPdfGenerator {
         if (UdreCommunicationStatementAdapter.supports(document.request.module)) {
             runCatching {
                 return UdreCommunicationStatementAdapter.renderToFile(
+                    context = context,
+                    document = document,
+                    settings = settings,
+                    language = language,
+                    outputFile = outputFile,
+                    themePreset = themePreset
+                ).file
+            }
+        }
+        if (UdreCommunicationCommercialAdapter.supports(document.request.module)) {
+            runCatching {
+                return UdreCommunicationCommercialAdapter.renderToFile(
                     context = context,
                     document = document,
                     settings = settings,

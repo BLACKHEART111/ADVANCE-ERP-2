@@ -8,6 +8,7 @@ import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import androidx.core.content.FileProvider
+import com.pocketdev.advance_erp.core.pdf.udre.adapters.UdreThermalReceiptAdapter
 import com.pocketdev.advance_erp.data.entity.BusinessProfile
 import com.pocketdev.advance_erp.data.entity.SalesInvoice
 import com.pocketdev.advance_erp.data.entity.SalesInvoiceItem
@@ -28,6 +29,32 @@ object InvoicePdfGenerator {
      * Generates a thermal receipt PDF formatted for standard 80mm (226pt) or 58mm (164pt) ESC/POS thermal printers.
      */
     fun generateThermalReceiptPdf(
+        context: Context,
+        invoice: SalesInvoice,
+        items: List<SalesInvoiceItem>,
+        businessProfile: BusinessProfile?,
+        cashTenderedMinor: Long = invoice.paidAmountMinor,
+        changeReturnedMinor: Long = 0L,
+        isBangla: Boolean = false,
+        is80mm: Boolean = true
+    ): File = runCatching {
+        UdreThermalReceiptAdapter.renderToFile(
+            context = context,
+            invoice = invoice,
+            items = items,
+            businessProfile = businessProfile,
+            cashTenderedMinor = cashTenderedMinor,
+            changeReturnedMinor = changeReturnedMinor,
+            isBangla = isBangla,
+            is80mm = is80mm
+        ).file
+    }.getOrElse {
+        generateLegacyThermalReceiptPdf(
+            context, invoice, items, businessProfile, cashTenderedMinor, changeReturnedMinor, isBangla, is80mm
+        )
+    }
+
+    private fun generateLegacyThermalReceiptPdf(
         context: Context,
         invoice: SalesInvoice,
         items: List<SalesInvoiceItem>,

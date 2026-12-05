@@ -256,10 +256,11 @@ object UniversalDocumentHeader {
 
         val hasDocNo = !spec.documentNumber.isNullOrBlank()
         val hasSub = !spec.subtitle.isNullOrBlank()
+        val hasStatusPill = !spec.statusText.isNullOrBlank() && spec.statusPair != null && !spec.compact && !hasSub
         val titleY = bannerRect.top + bannerRect.height() * when {
             spec.compact -> 0.44f
-            hasDocNo && hasSub -> 0.34f
-            hasDocNo || hasSub -> 0.43f
+            hasDocNo && (hasSub || hasStatusPill) -> 0.30f
+            hasDocNo || hasSub || hasStatusPill -> 0.42f
             else -> 0.56f
         }
         UdreTypography.drawFittedSingleLine(
@@ -269,7 +270,12 @@ object UniversalDocumentHeader {
 
         if (hasDocNo) {
             val docNoText = spec.documentNumber.orEmpty()
-            val docNoY = bannerRect.top + bannerRect.height() * if (spec.compact) 0.78f else if (hasSub) 0.60f else 0.75f
+            val docNoY = bannerRect.top + bannerRect.height() * when {
+                spec.compact -> 0.78f
+                hasStatusPill -> 0.56f
+                hasSub -> 0.60f
+                else -> 0.75f
+            }
             UdreTypography.drawFittedSingleLine(
                 canvas, docNoText, rightAnchorX, docNoY,
                 rightReserveW, subPaint, Paint.Align.RIGHT, ty.minReadableFloorPt
@@ -284,11 +290,12 @@ object UniversalDocumentHeader {
             )
         }
 
-        if (!spec.statusText.isNullOrBlank() && spec.statusPair != null && !spec.compact && !hasSub) {
-            val pillH = 14f
-            val pillW = 72f.coerceAtMost(rightReserveW)
-            val pillRect = RectF(rightAnchorX - pillW, bannerRect.bottom - pillH - 6f, rightAnchorX, bannerRect.bottom - 6f)
-            StatusIndicator.drawInRect(context, canvas, pillRect, spec.statusText, spec.statusPair, tokens)
+        val statusPair = spec.statusPair
+        if (hasStatusPill && statusPair != null) {
+            val pillH = 13f
+            val pillW = 78f.coerceAtMost(rightReserveW)
+            val pillRect = RectF(rightAnchorX - pillW, bannerRect.bottom - pillH - 4.5f, rightAnchorX, bannerRect.bottom - 4.5f)
+            StatusIndicator.drawInRect(context, canvas, pillRect, spec.statusText.orEmpty(), statusPair, tokens)
         }
     }
 }

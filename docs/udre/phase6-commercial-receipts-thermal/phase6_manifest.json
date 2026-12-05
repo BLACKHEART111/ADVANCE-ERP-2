@@ -1,0 +1,176 @@
+{
+  "phase": "Phase 6 — Commercial Documents, Receipts\/Vouchers & POS Thermal (16 Canonical + 58mm Proof)",
+  "totalVerifiedPdfs": 17,
+  "entries": [
+    {
+      "id": "01_comm_invoice",
+      "generator": "BrandedCommunicationPdfGenerator (UDRE Template A)",
+      "template": "Template A",
+      "fileName": "01_comm_invoice.pdf",
+      "fileBytes": 708758,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "bal=3950000"
+    },
+    {
+      "id": "02_comm_payment",
+      "generator": "BrandedCommunicationPdfGenerator (UDRE Template E)",
+      "template": "Template E",
+      "fileName": "02_comm_payment.pdf",
+      "fileBytes": 696045,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "bal=3950000"
+    },
+    {
+      "id": "05_comm_delivery",
+      "generator": "BrandedCommunicationPdfGenerator (UDRE Template A)",
+      "template": "Template A",
+      "fileName": "05_comm_delivery.pdf",
+      "fileBytes": 683349,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "bal=3950000"
+    },
+    {
+      "id": "06_comm_return",
+      "generator": "BrandedCommunicationPdfGenerator (UDRE Template A)",
+      "template": "Template A",
+      "fileName": "06_comm_return.pdf",
+      "fileBytes": 698564,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "bal=3950000"
+    },
+    {
+      "id": "07_comm_exchange",
+      "generator": "BrandedCommunicationPdfGenerator (UDRE Template A)",
+      "template": "Template A",
+      "fileName": "07_comm_exchange.pdf",
+      "fileBytes": 705935,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "bal=3950000"
+    },
+    {
+      "id": "08_comm_quotation",
+      "generator": "BrandedCommunicationPdfGenerator (UDRE Template A)",
+      "template": "Template A",
+      "fileName": "08_comm_quotation.pdf",
+      "fileBytes": 693174,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "bal=3950000"
+    },
+    {
+      "id": "09_comm_sales_order",
+      "generator": "BrandedCommunicationPdfGenerator (UDRE Template A)",
+      "template": "Template A",
+      "fileName": "09_comm_sales_order.pdf",
+      "fileBytes": 693138,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "bal=3950000"
+    },
+    {
+      "id": "12_comm_supplier_payment",
+      "generator": "BrandedCommunicationPdfGenerator (UDRE Template E)",
+      "template": "Template E",
+      "fileName": "12_comm_supplier_payment.pdf",
+      "fileBytes": 686070,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "bal=10200000"
+    },
+    {
+      "id": "25_imp_supplier_payment_voucher",
+      "generator": "ImportPdfGenerator (UDRE Template E)",
+      "template": "Template E",
+      "fileName": "SP-2025-301.pdf",
+      "fileBytes": 185967,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "cny=900000,bdt=15300000"
+    },
+    {
+      "id": "41_pos_thermal_receipt_80mm",
+      "generator": "InvoicePdfGenerator (UDRE Thermal 80mm)",
+      "template": "Thermal 80mm",
+      "fileName": "Receipt_INV-2025-1001.pdf",
+      "fileBytes": 114205,
+      "pageCount": 1,
+      "pageSizePt": "226x397",
+      "parity": "total=6450000"
+    },
+    {
+      "id": "41b_pos_thermal_receipt_58mm",
+      "generator": "InvoicePdfGenerator (UDRE Thermal 58mm)",
+      "template": "Thermal 58mm",
+      "fileName": "Receipt_POS-58MM-001.pdf",
+      "fileBytes": 114211,
+      "pageCount": 1,
+      "pageSizePt": "164x417",
+      "parity": "total=6450000"
+    },
+    {
+      "id": "reg_01_sales_invoice",
+      "generator": "CentralizedPdfEngine (UDRE Phase 6)",
+      "template": "Template A",
+      "fileName": "RPT-01-SALES-INVOICE_1796468061395.pdf",
+      "fileBytes": 123921,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-01-SALES-INVOICE"
+    },
+    {
+      "id": "reg_07_sales_return",
+      "generator": "CentralizedPdfEngine (UDRE Phase 6)",
+      "template": "Template A",
+      "fileName": "RPT-07-SALES-RETURN_1796468061477.pdf",
+      "fileBytes": 116832,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-07-SALES-RETURN"
+    },
+    {
+      "id": "reg_28_journal_voucher",
+      "generator": "CentralizedPdfEngine (UDRE Phase 6)",
+      "template": "Template E",
+      "fileName": "RPT-28-JOURNAL-VOUCHER_1796468061538.pdf",
+      "fileBytes": 101765,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-28-JOURNAL-VOUCHER"
+    },
+    {
+      "id": "reg_35_expense_summary",
+      "generator": "CentralizedPdfEngine (UDRE Phase 6)",
+      "template": "Template E",
+      "fileName": "RPT-35-EXPENSE-SUMMARY_1796468061671.pdf",
+      "fileBytes": 102655,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-35-EXPENSE-SUMMARY"
+    },
+    {
+      "id": "reg_43_delivery_challan",
+      "generator": "CentralizedPdfEngine (UDRE Phase 6)",
+      "template": "Template A",
+      "fileName": "RPT-43-DELIVERY-CHALLAN_1796468061715.pdf",
+      "fileBytes": 118870,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-43-DELIVERY-CHALLAN"
+    },
+    {
+      "id": "reg_44_quotation",
+      "generator": "CentralizedPdfEngine (UDRE Phase 6)",
+      "template": "Template A",
+      "fileName": "RPT-44-QUOTATION_1796468061762.pdf",
+      "fileBytes": 120294,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-44-QUOTATION"
+    }
+  ]
+}

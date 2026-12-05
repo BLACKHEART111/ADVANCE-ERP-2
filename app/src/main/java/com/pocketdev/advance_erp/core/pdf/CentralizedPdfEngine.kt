@@ -79,7 +79,7 @@ object CentralizedPdfEngine {
         businessProfile: BusinessProfile?,
         themePreset: ThemePreset = ActiveDocumentTheme.currentPreset
     ): File {
-        if (UdreCentralizedReportAdapter.supportsPhase5(report.reportId)) {
+        if (UdreCentralizedReportAdapter.supportsMigrated(report.reportId)) {
             runCatching {
                 return UdreCentralizedReportAdapter.renderToFile(
                     context = context,
