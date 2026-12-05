@@ -1,0 +1,7 @@
+{
+  "ledger42": {"pages": 2, "rows": 43, "topRatio": 0.114, "ms": 199, "bytes": 160571},
+  "landscape28": {"pages": 2, "ms": 82, "bytes": 75889},
+  "oversizedSplit": {"pages": 3, "splits": 1, "ms": 77},
+  "thermal80mm": {"pages": 1, "ms": 61, "bytes": 80804},
+  "stress1050": {"pages": 32, "rows": 1050, "contHeaders": 31, "ms": 847, "bytes": 598688}
+}
