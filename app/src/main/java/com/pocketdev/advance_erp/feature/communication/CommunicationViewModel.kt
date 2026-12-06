@@ -3,6 +3,7 @@ package com.pocketdev.advance_erp.feature.communication
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pocketdev.advance_erp.core.communication.*
+import com.pocketdev.advance_erp.core.pdf.udre.PdfAppearanceManager
 import com.pocketdev.advance_erp.core.theme.ThemeManager
 import com.pocketdev.advance_erp.data.entity.*
 import com.pocketdev.advance_erp.domain.repository.CommunicationRepository
@@ -55,7 +56,8 @@ data class CommunicationUiState(
 class CommunicationViewModel @Inject constructor(
     private val repository: CommunicationRepository,
     private val salesRepository: SalesRepository,
-    private val themeManager: ThemeManager
+    private val themeManager: ThemeManager,
+    private val pdfAppearanceManager: PdfAppearanceManager
 ) : ViewModel() {
 
     private val mutable = MutableStateFlow(CommunicationUiState())
@@ -94,8 +96,8 @@ class CommunicationViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
-            themeManager.savedPreferences
-                .map { it.preset }
+            pdfAppearanceManager.effectiveState
+                .map { it.cacheSignature }
                 .distinctUntilChanged()
                 .drop(1)
                 .collect {

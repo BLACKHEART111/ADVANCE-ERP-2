@@ -24,6 +24,7 @@ import com.pocketdev.advance_erp.feature.more.MoreHubScreen
 import com.pocketdev.advance_erp.feature.product.ProductListScreen
 import com.pocketdev.advance_erp.feature.sales.SalesScreen
 import com.pocketdev.advance_erp.feature.settings.SettingsScreen
+import com.pocketdev.advance_erp.feature.settings.pdfappearance.PdfAppearanceSettingsScreen
 import com.pocketdev.advance_erp.feature.settings.themestudio.ThemeStudioScreen
 
 object Destinations {
@@ -43,6 +44,7 @@ object Destinations {
     const val REPORTS = "reports"
     const val SETTINGS = "settings"
     const val THEME_STUDIO = "theme_studio"
+    const val PDF_APPEARANCE = "pdf_appearance"
 }
 
 @Composable
@@ -192,6 +194,9 @@ fun AdvanceErpNavGraph(
                 viewModel = hiltViewModel(),
                 onOpenThemeStudio = {
                     navController.navigate(Destinations.THEME_STUDIO) { launchSingleTop = true }
+                },
+                onOpenPdfAppearance = {
+                    navController.navigate(Destinations.PDF_APPEARANCE) { launchSingleTop = true }
                 }
             )
         }
@@ -200,6 +205,16 @@ fun AdvanceErpNavGraph(
             ThemeStudioScreen(
                 viewModel = hiltViewModel(),
                 onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(Destinations.PDF_APPEARANCE) {
+            PdfAppearanceSettingsScreen(
+                viewModel = hiltViewModel(),
+                onNavigateBack = { navController.popBackStack() },
+                onOpenThemeStudio = {
+                    navController.navigate(Destinations.THEME_STUDIO) { launchSingleTop = true }
+                }
             )
         }
     }

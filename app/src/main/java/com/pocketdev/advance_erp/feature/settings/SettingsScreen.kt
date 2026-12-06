@@ -53,6 +53,7 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.LockReset
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Payments
+import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material.icons.outlined.Tune
@@ -124,6 +125,7 @@ import com.pocketdev.advance_erp.core.designsystem.TextPrimary
 import com.pocketdev.advance_erp.core.designsystem.TextSecondary
 import com.pocketdev.advance_erp.core.model.AppLanguage
 import com.pocketdev.advance_erp.core.model.CurrencyCode
+import com.pocketdev.advance_erp.core.pdf.udre.PdfAppearancePreferences
 import com.pocketdev.advance_erp.core.security.BiometricHelper
 import com.pocketdev.advance_erp.core.theme.ErpTheme
 import com.pocketdev.advance_erp.core.theme.ThemePreset
@@ -147,7 +149,8 @@ import java.io.File
 fun SettingsScreen(
     viewModel: SettingsViewModel,
     modifier: Modifier = Modifier,
-    onOpenThemeStudio: () -> Unit = {}
+    onOpenThemeStudio: () -> Unit = {},
+    onOpenPdfAppearance: () -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -330,14 +333,18 @@ fun SettingsScreen(
                     )
                 }
                 item(key = "smart_communication") {
-                    SettingsCommunicationCard(isBn = isBn, tokens = tokens)
+                    SettingsCommunicationCard(
+                        isBn = isBn,
+                        tokens = tokens,
+                        onOpenPdfAppearance = onOpenPdfAppearance
+                    )
                 }
 
                 // Category 1: Appearance & Language
                 item(key = "cat_appearance") {
                     SettingsAccordionCard(
                         title = if (isBn) "চেহারা ও ভাষা" else "Appearance & Language",
-                        subtitle = if (isBn) "থিম, বাংলা/English, মুদ্রা" else "Theme, বাংলা/English, Currency",
+                        subtitle = if (isBn) "থিম, PDF স্টুডিও, বাংলা/English, মুদ্রা" else "Theme, PDF Studio, বাংলা/English, Currency",
                         icon = Icons.Outlined.Palette,
                         expanded = expandAppearance,
                         onToggle = { expandAppearance = !expandAppearance },
@@ -352,6 +359,16 @@ fun SettingsScreen(
                             isBangla = isBn,
                             tokens = tokens,
                             onClick = onOpenThemeStudio
+                        )
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        // 0b. Universal Document & PDF Appearance Studio Card
+                        PdfAppearanceLaunchCard(
+                            pdfAppearance = state.pdfAppearance,
+                            appLanguage = state.language,
+                            tokens = tokens,
+                            onClick = onOpenPdfAppearance
                         )
 
                         Spacer(modifier = Modifier.height(16.dp))
@@ -1271,6 +1288,87 @@ private fun ThemeStudioLaunchCard(
 }
 
 @Composable
+private fun PdfAppearanceLaunchCard(
+    pdfAppearance: PdfAppearancePreferences,
+    appLanguage: AppLanguage,
+    tokens: SettingsColorTokens,
+    onClick: () -> Unit
+) {
+    val isBn = appLanguage == AppLanguage.BANGLA
+    val design = ErpTheme.design
+    val colors = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(design.cardCornerRadius)
+    val densityLabel = pdfAppearance.layoutDensity.label(appLanguage)
+    val langLabel = if (pdfAppearance.hasExplicitLanguageOverride) {
+        pdfAppearance.documentLanguage.label(appLanguage)
+    } else {
+        if (isBn) "অ্যাপ ভাষা অনুযায়ী" else "Follow App"
+    }
+
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .defaultMinSize(minHeight = 64.dp)
+            .clip(shape)
+            .clickable(onClick = onClick)
+            .testTag("settings_open_pdf_appearance"),
+        shape = shape,
+        color = tokens.innerPanelBg,
+        border = BorderStroke(1.dp, tokens.innerPanelBorder)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(colors.secondaryContainer),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.PictureAsPdf,
+                    contentDescription = null,
+                    tint = colors.onSecondaryContainer,
+                    modifier = Modifier.size(design.standardIconSize)
+                )
+            }
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = if (isBn) "ডকুমেন্ট ও PDF অ্যাপিয়ারেন্স" else "Document & PDF Appearance",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = tokens.titleText
+                )
+                Text(
+                    text = "$densityLabel • $langLabel",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = tokens.subtitleText
+                )
+                Text(
+                    text = if (isBn) "লাইভ ৬-টেমপ্লেট প্রিভিউ ও লেআউট কন্ট্রোল" else "Live 6-template preview & layout controls",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = tokens.subtitleText
+                )
+            }
+
+            Icon(
+                imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                contentDescription = if (isBn) "PDF অ্যাপিয়ারেন্স খুলুন" else "Open PDF Appearance",
+                tint = tokens.chevronTint,
+                modifier = Modifier.size(design.standardIconSize)
+            )
+        }
+    }
+}
+
+@Composable
 private fun SubSectionTitle(
     icon: ImageVector,
     title: String,
@@ -1460,7 +1558,8 @@ private fun AuthorizedSignaturePadDialog(
 @Composable
 private fun SettingsCommunicationCard(
     isBn: Boolean,
-    tokens: SettingsColorTokens
+    tokens: SettingsColorTokens,
+    onOpenPdfAppearance: () -> Unit = {}
 ) {
     var openTab by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -1542,6 +1641,16 @@ private fun SettingsCommunicationCard(
                     Icon(Icons.Outlined.Forum, null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(5.dp))
                     Text(if (isBn) "ডকুমেন্ট" else "Documents", style = MaterialTheme.typography.labelMedium)
+                }
+                OutlinedButton(
+                    onClick = onOpenPdfAppearance,
+                    shape = RoundedCornerShape(10.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                    modifier = Modifier.testTag("settings_hub_pdf_appearance")
+                ) {
+                    Icon(Icons.Outlined.PictureAsPdf, null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(5.dp))
+                    Text(if (isBn) "PDF অ্যাপিয়ারেন্স" else "PDF Appearance", style = MaterialTheme.typography.labelMedium)
                 }
             }
         }

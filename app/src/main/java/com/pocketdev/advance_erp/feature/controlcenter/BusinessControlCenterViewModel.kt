@@ -12,6 +12,9 @@ import com.pocketdev.advance_erp.data.entity.PaymentMethod
 import com.pocketdev.advance_erp.data.entity.Product
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.CancellationException
@@ -188,6 +191,21 @@ class BusinessControlCenterViewModel @Inject constructor(
 
     private val _previewPdfFile = MutableStateFlow<Pair<File, String>?>(null)
     val previewPdfFile: StateFlow<Pair<File, String>?> = _previewPdfFile.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            combine(
+                preferencesRepository.selectedThemePreset,
+                preferencesRepository.selectedLanguage,
+                preferencesRepository.pdfAppearancePreferences
+            ) { t, l, p -> Triple(t, l, p) }
+                .distinctUntilChanged()
+                .drop(1)
+                .collect {
+                    _previewPdfFile.value = null
+                }
+        }
+    }
 
     private val _actionMessage = MutableStateFlow<String?>(null)
     val actionMessage: StateFlow<String?> = _actionMessage.asStateFlow()

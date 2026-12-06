@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.pocketdev.advance_erp.core.datastore.UserPreferencesRepository
 import com.pocketdev.advance_erp.core.model.AppLanguage
 import com.pocketdev.advance_erp.core.model.CurrencyCode
+import com.pocketdev.advance_erp.core.pdf.udre.PdfAppearancePreferences
 import com.pocketdev.advance_erp.core.security.BiometricHelper
 import com.pocketdev.advance_erp.core.security.PinSecurityHelper
 import com.pocketdev.advance_erp.core.security.UserRole
@@ -48,7 +49,8 @@ data class SettingsUiState(
     val userMessage: String? = null,
     val userRole: UserRole = UserRole.OWNER_ADMIN,
     val dataClearPreview: DataClearImpactPreview? = null,
-    val activeThemePreset: ThemePreset = ThemePreset.ROYAL_PURPLE
+    val activeThemePreset: ThemePreset = ThemePreset.ROYAL_PURPLE,
+    val pdfAppearance: PdfAppearancePreferences = PdfAppearancePreferences.DEFAULT
 )
 
 @HiltViewModel
@@ -79,7 +81,8 @@ class SettingsViewModel @Inject constructor(
         preferencesRepository.selectedTheme,
         preferencesRepository.selectedUserRole,
         _dataClearPreview,
-        preferencesRepository.selectedThemePreset
+        preferencesRepository.selectedThemePreset,
+        preferencesRepository.pdfAppearancePreferences
     ) { args: Array<Any?> ->
         val profile = args[2] as? BusinessProfile
         val prefLogoPath = args[3] as? String
@@ -102,7 +105,8 @@ class SettingsViewModel @Inject constructor(
             userMessage = args[12] as? String,
             userRole = (args[14] as? UserRole) ?: UserRole.OWNER_ADMIN,
             dataClearPreview = args[15] as? DataClearImpactPreview,
-            activeThemePreset = (args[16] as? ThemePreset) ?: ThemePreset.ROYAL_PURPLE
+            activeThemePreset = (args[16] as? ThemePreset) ?: ThemePreset.ROYAL_PURPLE,
+            pdfAppearance = (args[17] as? PdfAppearancePreferences) ?: PdfAppearancePreferences.DEFAULT
         )
     }.stateIn(
         scope = viewModelScope,

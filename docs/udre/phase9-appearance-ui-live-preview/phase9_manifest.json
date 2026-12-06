@@ -1,0 +1,94 @@
+{
+  "phase": "Phase 9 — Document & PDF Appearance UI, Live 6-Template Preview & Delivery",
+  "totalVerifiedRenders": 8,
+  "entries": [
+    {
+      "id": "01_live_invoice_compact_bn_purple",
+      "templateOption": "INVOICE_A",
+      "themePreset": "royal_purple",
+      "density": "compact",
+      "effectiveLanguage": "bn",
+      "fileName": "udre_live_invoice_a_5b45964b__sig_royal_purple_light_bn_bn_compact_11111__.pdf",
+      "fileBytes": 212953,
+      "pageCount": 1,
+      "pageSizePt": "595x842"
+    },
+    {
+      "id": "02_live_invoice_spacious_bilingual_teal",
+      "templateOption": "INVOICE_A",
+      "themePreset": "ocean_teal",
+      "density": "spacious",
+      "effectiveLanguage": "bilingual",
+      "fileName": "udre_live_invoice_a_5b45964b__sig_ocean_teal_light_bn_bilingual_spacious_11111__.pdf",
+      "fileBytes": 195599,
+      "pageCount": 1,
+      "pageSizePt": "595x842"
+    },
+    {
+      "id": "03_live_invoice_minimal_toggles_off_gold",
+      "templateOption": "INVOICE_A",
+      "themePreset": "champagne_gold",
+      "density": "standard",
+      "effectiveLanguage": "en",
+      "fileName": "udre_live_invoice_a_5b45964b__sig_champagne_gold_dark_en_en_standard_00000__.pdf",
+      "fileBytes": 91419,
+      "pageCount": 1,
+      "pageSizePt": "595x842"
+    },
+    {
+      "id": "04_live_analytics_c_sage",
+      "templateOption": "ANALYTICS_C",
+      "themePreset": "sage_green",
+      "density": "standard",
+      "effectiveLanguage": "bilingual",
+      "fileName": "udre_live_analytics_c_5b45964b__sig_sage_green_light_bn_bilingual_standard_11111__.pdf",
+      "fileBytes": 165859,
+      "pageCount": 1,
+      "pageSizePt": "595x842"
+    },
+    {
+      "id": "05_live_financial_f_graphite",
+      "templateOption": "FINANCIAL_F",
+      "themePreset": "graphite",
+      "density": "compact",
+      "effectiveLanguage": "bn",
+      "fileName": "udre_live_financial_f_5b45964b__sig_graphite_dark_bn_bn_compact_11111__.pdf",
+      "fileBytes": 186862,
+      "pageCount": 1,
+      "pageSizePt": "595x842"
+    },
+    {
+      "id": "06_live_statement_b",
+      "templateOption": "STATEMENT_B",
+      "themePreset": "royal_purple",
+      "density": "compact",
+      "effectiveLanguage": "bn",
+      "fileName": "udre_live_statement_b_5b45964b__sig_royal_purple_light_bn_bn_compact_11111__.pdf",
+      "fileBytes": 196134,
+      "pageCount": 1,
+      "pageSizePt": "595x842"
+    },
+    {
+      "id": "07_live_operations_d",
+      "templateOption": "OPERATIONS_D",
+      "themePreset": "royal_purple",
+      "density": "compact",
+      "effectiveLanguage": "bn",
+      "fileName": "udre_live_operations_d_5b45964b__sig_royal_purple_light_bn_bn_compact_11111__.pdf",
+      "fileBytes": 190364,
+      "pageCount": 1,
+      "pageSizePt": "595x842"
+    },
+    {
+      "id": "08_live_voucher_e",
+      "templateOption": "VOUCHER_E",
+      "themePreset": "royal_purple",
+      "density": "compact",
+      "effectiveLanguage": "bn",
+      "fileName": "udre_live_voucher_e_5b45964b__sig_royal_purple_light_bn_bn_compact_11111__.pdf",
+      "fileBytes": 193088,
+      "pageCount": 1,
+      "pageSizePt": "595x842"
+    }
+  ]
+}

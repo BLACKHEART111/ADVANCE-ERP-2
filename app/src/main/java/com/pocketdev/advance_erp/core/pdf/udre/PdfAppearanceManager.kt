@@ -308,6 +308,10 @@ class PdfAppearanceManager internal constructor(
         preferencesRepository.setPdfDocumentLanguage(language)
     }
 
+    suspend fun clearDocumentLanguageOverride() {
+        preferencesRepository.clearPdfDocumentLanguageOverride()
+    }
+
     suspend fun setShowCompanyLogo(show: Boolean) {
         preferencesRepository.setPdfShowCompanyLogo(show)
     }

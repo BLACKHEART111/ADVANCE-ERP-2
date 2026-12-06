@@ -19,6 +19,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onStart
@@ -79,6 +81,22 @@ class DashboardViewModel @Inject constructor(
     )
     private val _generatedPdf = MutableStateFlow<File?>(null)
     private val _generatedPdfTitle = MutableStateFlow("")
+
+    init {
+        viewModelScope.launch {
+            combine(
+                preferencesRepository.selectedThemePreset,
+                preferencesRepository.selectedLanguage,
+                preferencesRepository.pdfAppearancePreferences
+            ) { t, l, p -> Triple(t, l, p) }
+                .distinctUntilChanged()
+                .drop(1)
+                .collect {
+                    _generatedPdf.value = null
+                    _generatedPdfTitle.value = ""
+                }
+        }
+    }
 
     private val _streamA = _dateSelection.flatMapLatest { sel ->
         if (sel.isCustomRange) {
