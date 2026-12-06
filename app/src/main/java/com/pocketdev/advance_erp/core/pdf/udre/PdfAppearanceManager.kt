@@ -12,8 +12,10 @@ import com.pocketdev.advance_erp.core.theme.ThemePreset
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -68,6 +70,16 @@ object ActivePdfDesignState {
 
     private val threadOverride = ThreadLocal<EffectivePdfDesignState?>()
 
+    private val _cacheSignatureFlow = MutableStateFlow(
+        PdfPreviewCacheValidator.computeSignature(
+            preset = ActiveDocumentTheme.currentPreset,
+            appearanceMode = AppearanceMode.SYSTEM,
+            appLanguage = AppLanguage.BANGLA,
+            appearance = PdfAppearancePreferences.DEFAULT
+        )
+    )
+    val cacheSignatureFlow: StateFlow<String> = _cacheSignatureFlow.asStateFlow()
+
     val currentPreset: ThemePreset
         get() = threadOverride.get()?.themePreset ?: ActiveDocumentTheme.currentPreset
 
@@ -90,6 +102,12 @@ object ActivePdfDesignState {
         syncedAppearanceMode = appearanceMode
         syncedAppLanguage = appLanguage
         syncedAppearance = appearance
+        _cacheSignatureFlow.value = PdfPreviewCacheValidator.computeSignature(
+            preset = themePreset,
+            appearanceMode = appearanceMode,
+            appLanguage = appLanguage,
+            appearance = appearance
+        )
     }
 
     fun currentState(): EffectivePdfDesignState {

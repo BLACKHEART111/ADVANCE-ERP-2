@@ -1,0 +1,906 @@
+{
+  "phase": "Phase 10 — Complete 90\/90 ERP PDF Parity & Verification",
+  "totalVerifiedPdfs": 90,
+  "items": [
+    {
+      "index": 1,
+      "id": "comm_invoice",
+      "templateTarget": "Template A",
+      "pdfFileName": "comm_invoice.pdf",
+      "pdfBytes": 708895,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 2,
+      "id": "comm_payment",
+      "templateTarget": "Template E",
+      "pdfFileName": "comm_payment.pdf",
+      "pdfBytes": 696173,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 3,
+      "id": "comm_ledger",
+      "templateTarget": "Template B",
+      "pdfFileName": "comm_ledger.pdf",
+      "pdfBytes": 724702,
+      "pageCount": 2,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 4,
+      "id": "comm_reminder",
+      "templateTarget": "Template B",
+      "pdfFileName": "comm_reminder.pdf",
+      "pdfBytes": 700850,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 5,
+      "id": "comm_delivery",
+      "templateTarget": "Template A",
+      "pdfFileName": "comm_delivery.pdf",
+      "pdfBytes": 683433,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 6,
+      "id": "comm_return",
+      "templateTarget": "Template A",
+      "pdfFileName": "comm_return.pdf",
+      "pdfBytes": 698691,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 7,
+      "id": "comm_exchange",
+      "templateTarget": "Template A",
+      "pdfFileName": "comm_exchange.pdf",
+      "pdfBytes": 705993,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 8,
+      "id": "comm_quotation",
+      "templateTarget": "Template A",
+      "pdfFileName": "comm_quotation.pdf",
+      "pdfBytes": 693219,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 9,
+      "id": "comm_sales_order",
+      "templateTarget": "Template A",
+      "pdfFileName": "comm_sales_order.pdf",
+      "pdfBytes": 693169,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 10,
+      "id": "comm_purchase_order",
+      "templateTarget": "Template D",
+      "pdfFileName": "comm_purchase_order.pdf",
+      "pdfBytes": 706150,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 11,
+      "id": "comm_packing",
+      "templateTarget": "Template D",
+      "pdfFileName": "comm_packing.pdf",
+      "pdfBytes": 687001,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 12,
+      "id": "comm_supplier_payment",
+      "templateTarget": "Template E",
+      "pdfFileName": "comm_supplier_payment.pdf",
+      "pdfBytes": 686165,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 13,
+      "id": "comm_statement",
+      "templateTarget": "Template B",
+      "pdfFileName": "comm_statement.pdf",
+      "pdfBytes": 723557,
+      "pageCount": 2,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 14,
+      "id": "comm_supplier_statement",
+      "templateTarget": "Template B",
+      "pdfFileName": "comm_supplier_statement.pdf",
+      "pdfBytes": 716743,
+      "pageCount": 2,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 15,
+      "id": "cc_party_statement_customer",
+      "templateTarget": "Template B",
+      "pdfFileName": "party_statement_মেসার্স_আল-নূর_ট্রেডিং_কর্পোরেশন_Al-Noor_Corpora.pdf",
+      "pdfBytes": 216551,
+      "pageCount": 3,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 16,
+      "id": "cc_party_statement_supplier",
+      "templateTarget": "Template B",
+      "pdfFileName": "party_statement_Shenzhen_Sino-Link_Smart_Hardware_Co._Ltd._17965.pdf",
+      "pdfBytes": 195514,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 17,
+      "id": "cc_master_ledger_report",
+      "templateTarget": "Template B",
+      "pdfFileName": "ব্যবসা_নিয়ন্ত্রণ_কেন্দ্র_সার্বিক_রিপোর্ট_1796535971207.pdf",
+      "pdfBytes": 195094,
+      "pageCount": 3,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 18,
+      "id": "cc_custom_modular_report",
+      "templateTarget": "Template B \/ F",
+      "pdfFileName": "সর্বাত্মক_ব্যবসা_ও_বকেয়া_সারসংক্ষেপ_1796535971349.pdf",
+      "pdfBytes": 242219,
+      "pageCount": 4,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 19,
+      "id": "fin_profit_and_loss",
+      "templateTarget": "Template F",
+      "pdfFileName": "pnl_report_1796535971608.pdf",
+      "pdfBytes": 198501,
+      "pageCount": 2,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 20,
+      "id": "fin_balance_sheet",
+      "templateTarget": "Template F",
+      "pdfFileName": "balance_sheet_1796535971741.pdf",
+      "pdfBytes": 71584,
+      "pageCount": 2,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 21,
+      "id": "imp_company_internal_po",
+      "templateTarget": "Template D",
+      "pdfFileName": "Internal_PO_PO-CN-2025-018.pdf",
+      "pdfBytes": 215393,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 22,
+      "id": "imp_supplier_commercial_po",
+      "templateTarget": "Template D",
+      "pdfFileName": "Supplier_PO_PO-CN-2025-018.pdf",
+      "pdfBytes": 91023,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 23,
+      "id": "imp_forwarder_packing_list",
+      "templateTarget": "Template D",
+      "pdfFileName": "PackingList_PO-CN-2025-018.pdf",
+      "pdfBytes": 88626,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 24,
+      "id": "imp_purchase_order_alias",
+      "templateTarget": "Template D",
+      "pdfFileName": "Internal_PO_PO-US-2025-019.pdf",
+      "pdfBytes": 75786,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 25,
+      "id": "imp_supplier_payment_voucher",
+      "templateTarget": "Template E",
+      "pdfFileName": "SP-2025-301.pdf",
+      "pdfBytes": 186011,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 26,
+      "id": "imp_shipment_packing_list",
+      "templateTarget": "Template D",
+      "pdfFileName": "Shipment_Packing_SHP-CN-2025-012.pdf",
+      "pdfBytes": 156759,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 27,
+      "id": "imp_landed_cost_report",
+      "templateTarget": "Template D",
+      "pdfFileName": "LandedCost_SHP-CN-2025-012.pdf",
+      "pdfBytes": 182965,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 28,
+      "id": "imp_warehouse_receiving",
+      "templateTarget": "Template D",
+      "pdfFileName": "Receiving_WR-2025-044.pdf",
+      "pdfBytes": 140796,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 29,
+      "id": "imp_cost_variance",
+      "templateTarget": "Template D",
+      "pdfFileName": "CostVariance_SHP-CN-2025-012.pdf",
+      "pdfBytes": 63417,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 30,
+      "id": "imp_damage_loss",
+      "templateTarget": "Template D",
+      "pdfFileName": "DamageLoss_WR-2025-044.pdf",
+      "pdfBytes": 59610,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 31,
+      "id": "imp_inventory_cost_layers",
+      "templateTarget": "Template D",
+      "pdfFileName": "FIFO_Cost_Layers_1796535974626.pdf",
+      "pdfBytes": 63285,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 32,
+      "id": "imp_cbm_volume_report",
+      "templateTarget": "Template D",
+      "pdfFileName": "CBM_Report_SHP-CN-2025-012.pdf",
+      "pdfBytes": 72265,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 33,
+      "id": "inv_valuation_report",
+      "templateTarget": "Template D",
+      "pdfFileName": "Inventory_Valuation_1796535974704.pdf",
+      "pdfBytes": 163413,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 34,
+      "id": "inv_movement_ledger",
+      "templateTarget": "Template D",
+      "pdfFileName": "Stock_Movements_1796535974839.pdf",
+      "pdfBytes": 177662,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 35,
+      "id": "inv_reconciliation_audit",
+      "templateTarget": "Template D",
+      "pdfFileName": "Reconciliation_RECON-2025-011.pdf",
+      "pdfBytes": 193436,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 36,
+      "id": "vault_portfolio",
+      "templateTarget": "Template C",
+      "pdfFileName": "vault_portfolio_portfolio_1_shp_2_po_1796535971949.pdf",
+      "pdfBytes": 307537,
+      "pageCount": 2,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 37,
+      "id": "vault_shipment",
+      "templateTarget": "Template C",
+      "pdfFileName": "vault_shipment_shp_cn_2025_012_1796535972221.pdf",
+      "pdfBytes": 302630,
+      "pageCount": 2,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 38,
+      "id": "vault_purchase_order",
+      "templateTarget": "Template C",
+      "pdfFileName": "vault_purchase_order_po_cn_2025_018_1796535972383.pdf",
+      "pdfBytes": 97636,
+      "pageCount": 2,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 39,
+      "id": "vault_product",
+      "templateTarget": "Template C",
+      "pdfFileName": "vault_product_sku_scn_pro_1796535972460.pdf",
+      "pdfBytes": 291001,
+      "pageCount": 2,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 40,
+      "id": "vault_variant",
+      "templateTarget": "Template C",
+      "pdfFileName": "vault_variant_sku_scn_pro_blk_1796535972623.pdf",
+      "pdfBytes": 291314,
+      "pageCount": 2,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 41,
+      "id": "pos_thermal_receipt_80mm",
+      "templateTarget": "Thermal 80mm",
+      "pdfFileName": "Receipt_INV-2025-1001.pdf",
+      "pdfBytes": 114205,
+      "pageCount": 1,
+      "pageWidthPt": 226,
+      "pageHeightPt": 397
+    },
+    {
+      "index": 42,
+      "id": "lbl_thermal_roll_50x30",
+      "templateTarget": "Label Thermal 50x30mm",
+      "pdfFileName": "Label_SKU-SCN-PRO-BLK_1796535975027.pdf",
+      "pdfBytes": 39670,
+      "pageCount": 2,
+      "pageWidthPt": 142,
+      "pageHeightPt": 85
+    },
+    {
+      "index": 43,
+      "id": "lbl_a4_sticker_sheet",
+      "templateTarget": "Label A4 Sheet",
+      "pdfFileName": "Sheet_SKU-SCN-PRO-BLK_1796535975071.pdf",
+      "pdfBytes": 53032,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 44,
+      "id": "lbl_po_carton_labels",
+      "templateTarget": "Label Carton A4",
+      "pdfFileName": "CartonLabels_PO-CN-2025-018_1796535975100.pdf",
+      "pdfBytes": 66951,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 45,
+      "id": "reg_01_sales_invoice",
+      "templateTarget": "Template A",
+      "pdfFileName": "RPT-01-SALES-INVOICE_1796535976181.pdf",
+      "pdfBytes": 122647,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 46,
+      "id": "reg_02_sales_summary",
+      "templateTarget": "Template C",
+      "pdfFileName": "RPT-02-SALES-SUMMARY_1796535976411.pdf",
+      "pdfBytes": 141512,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 47,
+      "id": "reg_03_customer_wise_sales",
+      "templateTarget": "Template C",
+      "pdfFileName": "RPT-03-CUSTOMER-WISE-SALES_1796535976507.pdf",
+      "pdfBytes": 156648,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 48,
+      "id": "reg_04_product_wise_sales",
+      "templateTarget": "Template C",
+      "pdfFileName": "RPT-04-PRODUCT-WISE-SALES_1796535976605.pdf",
+      "pdfBytes": 120559,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 49,
+      "id": "reg_05_sales_due",
+      "templateTarget": "Template B",
+      "pdfFileName": "RPT-05-SALES-DUE_1796535976683.pdf",
+      "pdfBytes": 126092,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 50,
+      "id": "reg_06_customer_ledger",
+      "templateTarget": "Template B",
+      "pdfFileName": "RPT-06-CUSTOMER-LEDGER_1796535976773.pdf",
+      "pdfBytes": 118688,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 51,
+      "id": "reg_07_sales_return",
+      "templateTarget": "Template A",
+      "pdfFileName": "RPT-07-SALES-RETURN_1796535976859.pdf",
+      "pdfBytes": 115667,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 52,
+      "id": "reg_08_po_doc",
+      "templateTarget": "Template D",
+      "pdfFileName": "RPT-08-PURCHASE-ORDER_1796535976947.pdf",
+      "pdfBytes": 106164,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 53,
+      "id": "reg_09_purchase_summary",
+      "templateTarget": "Template D",
+      "pdfFileName": "RPT-09-PURCHASE-SUMMARY_1796535977018.pdf",
+      "pdfBytes": 101596,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 54,
+      "id": "reg_10_supplier_wise_purchase",
+      "templateTarget": "Template D",
+      "pdfFileName": "RPT-10-SUPPLIER-WISE-PURCHASE_1796535977090.pdf",
+      "pdfBytes": 101886,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 55,
+      "id": "reg_11_landed_cost_sheet",
+      "templateTarget": "Template D",
+      "pdfFileName": "RPT-11-LANDED-COST-SHEET_1796535977161.pdf",
+      "pdfBytes": 118350,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 56,
+      "id": "reg_12_import_profitability",
+      "templateTarget": "Template C",
+      "pdfFileName": "RPT-12-IMPORT-PROFITABILITY_1796535977240.pdf",
+      "pdfBytes": 113106,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 57,
+      "id": "reg_13_supplier_ledger",
+      "templateTarget": "Template B",
+      "pdfFileName": "RPT-13-SUPPLIER-LEDGER_1796535977312.pdf",
+      "pdfBytes": 97713,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 58,
+      "id": "reg_14_stock_summary_all",
+      "templateTarget": "Template D",
+      "pdfFileName": "RPT-14-STOCK-SUMMARY-ALL_1796535977377.pdf",
+      "pdfBytes": 112822,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 59,
+      "id": "reg_15_warehouse_stock",
+      "templateTarget": "Template D",
+      "pdfFileName": "RPT-15-WAREHOUSE-STOCK_1796535977448.pdf",
+      "pdfBytes": 114514,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 60,
+      "id": "reg_16_product_stock_card",
+      "templateTarget": "Template D",
+      "pdfFileName": "RPT-16-STOCK-CARD_1796535977520.pdf",
+      "pdfBytes": 103336,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 61,
+      "id": "reg_17_low_stock_alert",
+      "templateTarget": "Template D",
+      "pdfFileName": "RPT-17-LOW-STOCK-ALERT_1796535977591.pdf",
+      "pdfBytes": 109136,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 62,
+      "id": "reg_18_out_of_stock",
+      "templateTarget": "Template D",
+      "pdfFileName": "RPT-18-OUT-OF-STOCK_1796535977661.pdf",
+      "pdfBytes": 96854,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 63,
+      "id": "reg_19_overstock",
+      "templateTarget": "Template D",
+      "pdfFileName": "RPT-19-OVERSTOCK_1796535977727.pdf",
+      "pdfBytes": 112112,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 64,
+      "id": "reg_20_slow_moving",
+      "templateTarget": "Template D",
+      "pdfFileName": "RPT-20-SLOW-MOVING_1796535977809.pdf",
+      "pdfBytes": 95437,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 65,
+      "id": "reg_21_stock_valuation",
+      "templateTarget": "Template D",
+      "pdfFileName": "RPT-21-STOCK-VALUATION_1796535977875.pdf",
+      "pdfBytes": 120254,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 66,
+      "id": "reg_22_stock_transfer_challan",
+      "templateTarget": "Template D",
+      "pdfFileName": "RPT-22-STOCK-TRANSFER-CHALLAN_1796535977951.pdf",
+      "pdfBytes": 109035,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 67,
+      "id": "reg_23_stock_adjustment",
+      "templateTarget": "Template D",
+      "pdfFileName": "RPT-23-STOCK-ADJUSTMENT_1796535978027.pdf",
+      "pdfBytes": 108501,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 68,
+      "id": "reg_24_damaged_stock",
+      "templateTarget": "Template D",
+      "pdfFileName": "RPT-24-DAMAGED-STOCK_1796535978104.pdf",
+      "pdfBytes": 102122,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 69,
+      "id": "reg_25_physical_count_sheet",
+      "templateTarget": "Template D",
+      "pdfFileName": "RPT-25-PHYSICAL-COUNT-SHEET_1796535978173.pdf",
+      "pdfBytes": 110800,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 70,
+      "id": "reg_26_inventory_reconciliation",
+      "templateTarget": "Template D",
+      "pdfFileName": "RPT-26-INVENTORY-RECONCILIATION_1796535978243.pdf",
+      "pdfBytes": 105411,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 71,
+      "id": "reg_27_chart_of_accounts",
+      "templateTarget": "Template F",
+      "pdfFileName": "RPT-27-CHART-OF-ACCOUNTS_1796535978318.pdf",
+      "pdfBytes": 94480,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 72,
+      "id": "reg_28_journal_voucher",
+      "templateTarget": "Template E",
+      "pdfFileName": "RPT-28-JOURNAL-VOUCHER_1796535978384.pdf",
+      "pdfBytes": 100717,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 73,
+      "id": "reg_29_general_ledger",
+      "templateTarget": "Template B",
+      "pdfFileName": "RPT-29-GENERAL-LEDGER_1796535978453.pdf",
+      "pdfBytes": 94673,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 74,
+      "id": "reg_30_trial_balance",
+      "templateTarget": "Template F",
+      "pdfFileName": "RPT-30-TRIAL-BALANCE_1796535978522.pdf",
+      "pdfBytes": 101603,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 75,
+      "id": "reg_31_profit_and_loss",
+      "templateTarget": "Template F",
+      "pdfFileName": "RPT-31-PROFIT-AND-LOSS_1796535978592.pdf",
+      "pdfBytes": 120208,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 76,
+      "id": "reg_32_balance_sheet",
+      "templateTarget": "Template F",
+      "pdfFileName": "RPT-32-BALANCE-SHEET_1796535978670.pdf",
+      "pdfBytes": 139585,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 77,
+      "id": "reg_33_cash_flow",
+      "templateTarget": "Template F",
+      "pdfFileName": "RPT-33-CASH-FLOW_1796535978765.pdf",
+      "pdfBytes": 111792,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 78,
+      "id": "reg_34_cash_bank_register",
+      "templateTarget": "Template F",
+      "pdfFileName": "RPT-34-CASH-BANK-REGISTER_1796535978841.pdf",
+      "pdfBytes": 103515,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 79,
+      "id": "reg_35_expense_summary",
+      "templateTarget": "Template E",
+      "pdfFileName": "RPT-35-EXPENSE-SUMMARY_1796535978911.pdf",
+      "pdfBytes": 101415,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 80,
+      "id": "reg_36_ar_aging",
+      "templateTarget": "Template F",
+      "pdfFileName": "RPT-36-AR-AGING_1796535978982.pdf",
+      "pdfBytes": 131420,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 81,
+      "id": "reg_37a_daily_snapshot",
+      "templateTarget": "Template C",
+      "pdfFileName": "RPT-37-DAILY-SNAPSHOT_1796535979077.pdf",
+      "pdfBytes": 156936,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 82,
+      "id": "reg_37b_range_snapshot",
+      "templateTarget": "Template C",
+      "pdfFileName": "RPT-37-RANGE-SNAPSHOT_1796535979180.pdf",
+      "pdfBytes": 155388,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 83,
+      "id": "reg_38_monthly_performance",
+      "templateTarget": "Template C",
+      "pdfFileName": "RPT-38-MONTHLY-PERFORMANCE_1796535979280.pdf",
+      "pdfBytes": 127917,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 84,
+      "id": "reg_39_sales_vs_purchase",
+      "templateTarget": "Template C",
+      "pdfFileName": "RPT-39-SALES-VS-PURCHASE_1796535979369.pdf",
+      "pdfBytes": 114819,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 85,
+      "id": "reg_40_cash_flow_summary",
+      "templateTarget": "Template C",
+      "pdfFileName": "RPT-40-CASH-FLOW-SUMMARY_1796535979455.pdf",
+      "pdfBytes": 122803,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 86,
+      "id": "reg_41_top_products",
+      "templateTarget": "Template C",
+      "pdfFileName": "RPT-41-TOP-SELLING-PRODUCTS_1796535979539.pdf",
+      "pdfBytes": 112103,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 87,
+      "id": "reg_42_top_customers",
+      "templateTarget": "Template C",
+      "pdfFileName": "RPT-42-TOP-CUSTOMERS_1796535979616.pdf",
+      "pdfBytes": 153266,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 88,
+      "id": "reg_43_delivery_challan",
+      "templateTarget": "Template A",
+      "pdfFileName": "RPT-43-DELIVERY-CHALLAN_1796535979711.pdf",
+      "pdfBytes": 117627,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 89,
+      "id": "reg_44_quotation",
+      "templateTarget": "Template A",
+      "pdfFileName": "RPT-44-QUOTATION_1796535979788.pdf",
+      "pdfBytes": 119015,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    },
+    {
+      "index": 90,
+      "id": "reg_45_stock_forecast",
+      "templateTarget": "Template C",
+      "pdfFileName": "RPT-45-AI-STOCK-FORECAST_1796535979867.pdf",
+      "pdfBytes": 140669,
+      "pageCount": 1,
+      "pageWidthPt": 595,
+      "pageHeightPt": 842
+    }
+  ]
+}

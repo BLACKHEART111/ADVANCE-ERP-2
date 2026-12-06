@@ -19,6 +19,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.pocketdev.advance_erp.core.designsystem.FullScreenImageDialog
 import com.pocketdev.advance_erp.core.model.AppLanguage
 import com.pocketdev.advance_erp.core.pdf.PdfViewerDialog
+import com.pocketdev.advance_erp.core.pdf.udre.ActivePdfDesignState
 import com.pocketdev.advance_erp.core.util.ControlCenterShareService
 import com.pocketdev.advance_erp.core.util.ImportVaultAttachmentFileStore
 import com.pocketdev.advance_erp.core.util.ImportVaultAttachmentStorage
@@ -44,6 +45,17 @@ fun ImportVaultRootScreen(
     var pendingAttachScope by remember { mutableStateOf<Pair<String, String>?>(null) }
     var pickedAttachment by remember { mutableStateOf<Pair<Uri, String>?>(null) }
     var pendingDeleteAttachmentId by remember { mutableStateOf<String?>(null) }
+    val activePdfSig by ActivePdfDesignState.cacheSignatureFlow.collectAsState()
+    var lastSeenPdfSig by remember { mutableStateOf(activePdfSig) }
+    LaunchedEffect(activePdfSig) {
+        if (activePdfSig != lastSeenPdfSig) {
+            lastSeenPdfSig = activePdfSig
+            val currentPreview = previewPdfPair?.first
+            if (currentPreview != null && currentPreview.absolutePath.startsWith(context.cacheDir.absolutePath)) {
+                previewPdfPair = null
+            }
+        }
+    }
 
     val openDocumentLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()

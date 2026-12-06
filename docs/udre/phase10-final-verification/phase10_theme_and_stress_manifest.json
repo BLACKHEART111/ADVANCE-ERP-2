@@ -1,0 +1,80 @@
+{
+  "phase": "Phase 10 — 6-Theme Matrix & 1,050-Row Stress Results",
+  "entries": [
+    {
+      "id": "matrix_royal_purple_light_bn_compact",
+      "themePreset": "royal_purple",
+      "appearanceMode": "LIGHT",
+      "effectiveLanguage": "bn",
+      "density": "compact",
+      "pdfFileName": "matrix_purple.pdf",
+      "pdfBytes": 708895,
+      "pageCount": 1,
+      "pageSizePt": "595x842"
+    },
+    {
+      "id": "matrix_ocean_teal_light_bilingual_spacious",
+      "themePreset": "ocean_teal",
+      "appearanceMode": "LIGHT",
+      "effectiveLanguage": "bilingual",
+      "density": "spacious",
+      "pdfFileName": "matrix_teal.pdf",
+      "pdfBytes": 692316,
+      "pageCount": 2,
+      "pageSizePt": "595x842"
+    },
+    {
+      "id": "matrix_sage_green_light_bilingual_analytics",
+      "themePreset": "sage_green",
+      "appearanceMode": "LIGHT",
+      "effectiveLanguage": "bilingual",
+      "density": "standard",
+      "pdfFileName": "vault_portfolio_portfolio_1_shp_2_po_1796535981365.pdf",
+      "pdfBytes": 315243,
+      "pageCount": 3,
+      "pageSizePt": "595x842"
+    },
+    {
+      "id": "matrix_dusty_rose_light_bn_voucher",
+      "themePreset": "dusty_rose",
+      "appearanceMode": "LIGHT",
+      "effectiveLanguage": "bn",
+      "density": "standard",
+      "pdfFileName": "matrix_rose_voucher.pdf",
+      "pdfBytes": 696037,
+      "pageCount": 1,
+      "pageSizePt": "595x842"
+    },
+    {
+      "id": "matrix_champagne_gold_dark_en_invoice",
+      "themePreset": "champagne_gold",
+      "appearanceMode": "DARK",
+      "effectiveLanguage": "en",
+      "density": "standard",
+      "pdfFileName": "matrix_gold_dark.pdf",
+      "pdfBytes": 593419,
+      "pageCount": 1,
+      "pageSizePt": "595x842"
+    },
+    {
+      "id": "matrix_graphite_dark_bn_compact_pnl",
+      "themePreset": "graphite",
+      "appearanceMode": "DARK",
+      "effectiveLanguage": "bn",
+      "density": "compact",
+      "pdfFileName": "pnl_report_1796535982222.pdf",
+      "pdfBytes": 198497,
+      "pageCount": 2,
+      "pageSizePt": "595x842"
+    },
+    {
+      "id": "stress_1050rows_ledger_statement",
+      "rowCount": 1050,
+      "elapsedMs": 911,
+      "pdfFileName": "party_statement_মেসার্স_আল-নূর_ট্রেডিং_কর্পোরেশন_Al-Noor_Corpora.pdf",
+      "pdfBytes": 730569,
+      "pageCount": 56,
+      "pageSizePt": "595x842"
+    }
+  ]
+}

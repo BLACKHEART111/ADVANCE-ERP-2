@@ -60,6 +60,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -82,6 +84,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.pocketdev.advance_erp.core.communication.CommunicationModule
 import com.pocketdev.advance_erp.core.communication.CommunicationRequest
+import com.pocketdev.advance_erp.core.pdf.udre.ActivePdfDesignState
 import com.pocketdev.advance_erp.core.designsystem.ERPDivider
 import com.pocketdev.advance_erp.core.designsystem.ERPSurfaceVariant
 import com.pocketdev.advance_erp.core.designsystem.PrimaryPurple
@@ -180,6 +183,14 @@ fun PoShareDialog(
     var exportError by remember { mutableStateOf<String?>(null) }
     var previewPdfFile by remember { mutableStateOf<File?>(null) }
     var previewPdfTitle by remember { mutableStateOf("") }
+    val activePdfSig by ActivePdfDesignState.cacheSignatureFlow.collectAsState()
+    var lastSeenPdfSig by remember { mutableStateOf(activePdfSig) }
+    LaunchedEffect(activePdfSig) {
+        if (activePdfSig != lastSeenPdfSig) {
+            lastSeenPdfSig = activePdfSig
+            previewPdfFile = null
+        }
+    }
     var exportSelectedOnly by rememberSaveable(order.id) { mutableStateOf(false) }
 
     val baseExportPreview = remember(order, items, cartons, productsMap, variantsMap, supplier, businessProfile) {
