@@ -380,22 +380,12 @@ class UdrePhase7MigrationParityTest {
     }
 
     @Test
-    fun centralizedReportAdapter_migratesAll17Phase7OperationalReports_andLeavesPhase8Untouched() {
+    fun centralizedReportAdapter_migratesAll17Phase7OperationalReports() {
         assertEquals(17, UdreCentralizedReportAdapter.PHASE7_OPERATIONS_REPORT_IDS.size)
-        assertEquals(34, UdreCentralizedReportAdapter.MIGRATED_REPORT_IDS.size)
+        assertTrue(UdreCentralizedReportAdapter.MIGRATED_REPORT_IDS.size >= 34)
 
         UdreCentralizedReportAdapter.PHASE7_OPERATIONS_REPORT_IDS.forEach { rptId ->
             assertTrue("Phase 7 must migrate $rptId", UdreCentralizedReportAdapter.supportsMigrated(rptId))
-        }
-
-        // Phase 8 Analytics reports must remain unmigrated until Phase 8
-        listOf(
-            "RPT-02-SALES-SUMMARY",
-            "RPT-12-IMPORT-PROFITABILITY",
-            "RPT-37-DAILY-SNAPSHOT",
-            "RPT-45-STOCK-FORECAST"
-        ).forEach { rptId ->
-            assertFalse("Phase 8 report $rptId must NOT be marked migrated in Phase 7", UdreCentralizedReportAdapter.supportsMigrated(rptId))
         }
     }
 }

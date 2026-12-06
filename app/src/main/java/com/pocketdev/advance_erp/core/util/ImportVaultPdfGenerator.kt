@@ -8,6 +8,7 @@ import com.pocketdev.advance_erp.core.pdf.PdfKpiBadge
 import com.pocketdev.advance_erp.core.pdf.PdfReportColumn
 import com.pocketdev.advance_erp.core.pdf.PdfReportRow
 import com.pocketdev.advance_erp.core.pdf.PdfReportSection
+import com.pocketdev.advance_erp.core.pdf.udre.adapters.UdreImportVaultAdapter
 import com.pocketdev.advance_erp.core.security.ImportVaultAccessGuard
 import com.pocketdev.advance_erp.core.security.UserRole
 import com.pocketdev.advance_erp.domain.model.StockAgingBucket
@@ -114,7 +115,7 @@ object ImportVaultPdfGenerator {
         if (pkg.variants.isNotEmpty() || pkg.products.isNotEmpty()) {
             val itemRows = mutableListOf<PdfReportRow>()
             if (pkg.variants.isNotEmpty()) {
-                pkg.variants.take(35).forEach { (prod, v) ->
+                pkg.variants.forEach { (prod, v) ->
                     val name = if (isBn) "${prod.productNameBn} (${v.variantLabel})" else "${prod.productNameEn} (${v.variantLabel})"
                     itemRows += PdfReportRow(
                         listOf(
@@ -127,7 +128,7 @@ object ImportVaultPdfGenerator {
                     )
                 }
             } else {
-                pkg.products.take(35).forEach { prod ->
+                pkg.products.forEach { prod ->
                     val name = if (isBn) prod.productNameBn else prod.productNameEn
                     itemRows += PdfReportRow(
                         listOf(
@@ -156,17 +157,17 @@ object ImportVaultPdfGenerator {
 
         // Section 4: Expenses, Receivables & Documents Register
         val registerRows = mutableListOf<PdfReportRow>()
-        pkg.expenses.take(20).forEach { exp ->
+        pkg.expenses.forEach { exp ->
             registerRows += PdfReportRow(
                 listOf("EXP · ${exp.expenseType}", "${exp.referenceNumber} · ${exp.description}", money(exp.amountBdtMinor))
             )
         }
-        pkg.receivables.take(15).forEach { rec ->
+        pkg.receivables.forEach { rec ->
             registerRows += PdfReportRow(
                 listOf("DUE · ${rec.invoiceNumber}", "${rec.customerName} (${rec.ageDays}d)", money(rec.receivableMinor))
             )
         }
-        pkg.documentsIndex.take(20).forEach { doc ->
+        pkg.documentsIndex.forEach { doc ->
             val tag = when {
                 doc.isLiveRegeneratedReport -> "LIVE"
                 doc.isImmutableSnapshot -> "SNAPSHOT"
@@ -213,6 +214,19 @@ object ImportVaultPdfGenerator {
     }
 
     fun generatePdfFile(
+        context: Context,
+        pkg: VaultExportPackage,
+        role: UserRole = UserRole.OWNER_ADMIN
+    ): File {
+        ImportVaultAccessGuard.requireVaultAccess(role)
+        return runCatching {
+            UdreImportVaultAdapter.renderToFile(context = context, pkg = pkg, role = role).file
+        }.getOrElse {
+            generateLegacyPdfFile(context, pkg, role)
+        }
+    }
+
+    private fun generateLegacyPdfFile(
         context: Context,
         pkg: VaultExportPackage,
         role: UserRole = UserRole.OWNER_ADMIN

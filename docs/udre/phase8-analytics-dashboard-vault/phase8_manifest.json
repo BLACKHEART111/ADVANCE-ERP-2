@@ -1,0 +1,176 @@
+{
+  "phase": "Phase 8 — Analytics, Dashboard & Import Vault Profit Migration (90\/90 ERP PDFs Complete)",
+  "totalVerifiedPdfs": 17,
+  "entries": [
+    {
+      "id": "36_vault_portfolio",
+      "generator": "ImportVaultPdfGenerator (UDRE Template C)",
+      "template": "Template C",
+      "fileName": "vault_portfolio_portfolio_1_shp_2_po_1796528103848.pdf",
+      "fileBytes": 310369,
+      "pageCount": 3,
+      "pageSizePt": "595x842",
+      "parity": "scope=PORTFOLIO,netProfit=1840000"
+    },
+    {
+      "id": "37_vault_shipment",
+      "generator": "ImportVaultPdfGenerator (UDRE Template C)",
+      "template": "Template C",
+      "fileName": "vault_shipment_shp_cn_2025_012_1796528104734.pdf",
+      "fileBytes": 305314,
+      "pageCount": 3,
+      "pageSizePt": "595x842",
+      "parity": "scope=SHIPMENT,netProfit=1990000"
+    },
+    {
+      "id": "38_vault_purchase_order",
+      "generator": "ImportVaultPdfGenerator (UDRE Template C)",
+      "template": "Template C",
+      "fileName": "vault_purchase_order_po_cn_2025_018_1796528105070.pdf",
+      "fileBytes": 99833,
+      "pageCount": 3,
+      "pageSizePt": "595x842",
+      "parity": "scope=PURCHASE_ORDER,netProfit=1990000"
+    },
+    {
+      "id": "39_vault_product",
+      "generator": "ImportVaultPdfGenerator (UDRE Template C)",
+      "template": "Template C",
+      "fileName": "vault_product_sku_scn_pro_1796528105152.pdf",
+      "fileBytes": 292019,
+      "pageCount": 2,
+      "pageSizePt": "595x842",
+      "parity": "scope=PRODUCT,netProfit=1100354"
+    },
+    {
+      "id": "40_vault_variant",
+      "generator": "ImportVaultPdfGenerator (UDRE Template C)",
+      "template": "Template C",
+      "fileName": "vault_variant_sku_scn_pro_blk_1796528105318.pdf",
+      "fileBytes": 292434,
+      "pageCount": 2,
+      "pageSizePt": "595x842",
+      "parity": "scope=VARIANT,netProfit=1100354"
+    },
+    {
+      "id": "reg_02_sales_summary",
+      "generator": "CentralizedPdfEngine (UDRE Phase 8 Template C)",
+      "template": "Template C",
+      "fileName": "RPT-02-SALES-SUMMARY_1796528105484.pdf",
+      "fileBytes": 143869,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-02-SALES-SUMMARY"
+    },
+    {
+      "id": "reg_03_customer_wise_sales",
+      "generator": "CentralizedPdfEngine (UDRE Phase 8 Template C)",
+      "template": "Template C",
+      "fileName": "RPT-03-CUSTOMER-WISE-SALES_1796528105731.pdf",
+      "fileBytes": 158776,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-03-CUSTOMER-WISE-SALES"
+    },
+    {
+      "id": "reg_04_product_wise_sales",
+      "generator": "CentralizedPdfEngine (UDRE Phase 8 Template C)",
+      "template": "Template C",
+      "fileName": "RPT-04-PRODUCT-WISE-SALES_1796528105829.pdf",
+      "fileBytes": 122773,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-04-PRODUCT-WISE-SALES"
+    },
+    {
+      "id": "reg_12_import_profitability",
+      "generator": "CentralizedPdfEngine (UDRE Phase 8 Template C)",
+      "template": "Template C",
+      "fileName": "RPT-12-IMPORT-PROFITABILITY_1796528105913.pdf",
+      "fileBytes": 115244,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-12-IMPORT-PROFITABILITY"
+    },
+    {
+      "id": "reg_37a_daily_snapshot",
+      "generator": "CentralizedPdfEngine (UDRE Phase 8 Template C)",
+      "template": "Template C",
+      "fileName": "RPT-37-DAILY-SNAPSHOT_1796528106125.pdf",
+      "fileBytes": 159219,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-37-DAILY-SNAPSHOT"
+    },
+    {
+      "id": "reg_37b_range_snapshot",
+      "generator": "CentralizedPdfEngine (UDRE Phase 8 Template C)",
+      "template": "Template C",
+      "fileName": "RPT-37-RANGE-SNAPSHOT_1796528106385.pdf",
+      "fileBytes": 157614,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-37-RANGE-SNAPSHOT"
+    },
+    {
+      "id": "reg_38_monthly_performance",
+      "generator": "CentralizedPdfEngine (UDRE Phase 8 Template C)",
+      "template": "Template C",
+      "fileName": "RPT-38-MONTHLY-PERFORMANCE_1796528106485.pdf",
+      "fileBytes": 130125,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-38-MONTHLY-PERFORMANCE"
+    },
+    {
+      "id": "reg_39_sales_vs_purchase",
+      "generator": "CentralizedPdfEngine (UDRE Phase 8 Template C)",
+      "template": "Template C",
+      "fileName": "RPT-39-SALES-VS-PURCHASE_1796528106717.pdf",
+      "fileBytes": 117036,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-39-SALES-VS-PURCHASE"
+    },
+    {
+      "id": "reg_40_cash_flow_summary",
+      "generator": "CentralizedPdfEngine (UDRE Phase 8 Template C)",
+      "template": "Template C",
+      "fileName": "RPT-40-CASH-FLOW-SUMMARY_1796528106941.pdf",
+      "fileBytes": 125018,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-40-CASH-FLOW-SUMMARY"
+    },
+    {
+      "id": "reg_41_top_products",
+      "generator": "CentralizedPdfEngine (UDRE Phase 8 Template C)",
+      "template": "Template C",
+      "fileName": "RPT-41-TOP-SELLING-PRODUCTS_1796528107026.pdf",
+      "fileBytes": 114347,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-41-TOP-SELLING-PRODUCTS"
+    },
+    {
+      "id": "reg_42_top_customers",
+      "generator": "CentralizedPdfEngine (UDRE Phase 8 Template C)",
+      "template": "Template C",
+      "fileName": "RPT-42-TOP-CUSTOMERS_1796528107245.pdf",
+      "fileBytes": 155432,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-42-TOP-CUSTOMERS"
+    },
+    {
+      "id": "reg_45_stock_forecast",
+      "generator": "CentralizedPdfEngine (UDRE Phase 8 Template C)",
+      "template": "Template C",
+      "fileName": "RPT-45-AI-STOCK-FORECAST_1796528107341.pdf",
+      "fileBytes": 142872,
+      "pageCount": 1,
+      "pageSizePt": "595x842",
+      "parity": "RPT-45-AI-STOCK-FORECAST"
+    }
+  ]
+}

@@ -12,6 +12,10 @@ import com.pocketdev.advance_erp.core.pdf.udre.UdreFormatters
 import com.pocketdev.advance_erp.core.pdf.udre.UdreLocalizer
 import com.pocketdev.advance_erp.core.pdf.udre.UdrePageProfile
 import com.pocketdev.advance_erp.core.pdf.udre.UdreResolvedBranding
+import com.pocketdev.advance_erp.core.pdf.udre.components.OutstandingBalanceData
+import com.pocketdev.advance_erp.core.pdf.udre.components.UdreChartDataPoint
+import com.pocketdev.advance_erp.core.pdf.udre.components.UdreChartSpec
+import com.pocketdev.advance_erp.core.pdf.udre.components.UdreChartType
 import com.pocketdev.advance_erp.core.pdf.udre.components.UdreKpiCardItem
 import com.pocketdev.advance_erp.core.pdf.udre.layout.UdreColumnSpec
 import com.pocketdev.advance_erp.core.pdf.udre.layout.UdreDocumentLayoutRequest
@@ -20,12 +24,16 @@ import com.pocketdev.advance_erp.core.pdf.udre.layout.UdrePdfRenderEngine
 import com.pocketdev.advance_erp.core.pdf.udre.layout.UdreRenderResult
 import com.pocketdev.advance_erp.core.pdf.udre.layout.UdreTableCellData
 import com.pocketdev.advance_erp.core.pdf.udre.layout.UdreTableRowData
+import com.pocketdev.advance_erp.core.pdf.udre.templates.AnalyticsTableSection
+import com.pocketdev.advance_erp.core.pdf.udre.templates.BusinessAnalyticsInput
 import com.pocketdev.advance_erp.core.pdf.udre.templates.FinancialReportInput
 import com.pocketdev.advance_erp.core.pdf.udre.templates.FinancialStatementSection
+import com.pocketdev.advance_erp.core.pdf.udre.templates.TemplateCBusinessAnalytics
 import com.pocketdev.advance_erp.core.pdf.udre.templates.TemplateFFinancialReport
 import com.pocketdev.advance_erp.core.theme.ThemePreset
 import com.pocketdev.advance_erp.data.entity.BusinessProfile
 import java.io.File
+import kotlin.math.abs
 
 /**
  * Phase 5 UDRE Adapter for the 11 Ledger & Financial Reports in `CentralizedPdfEngine`:
@@ -91,7 +99,31 @@ object UdreCentralizedReportAdapter {
         "RPT-26-INVENTORY-RECONCILIATION"
     )
 
-    val MIGRATED_REPORT_IDS: Set<String> = PHASE5_ALL_REPORT_IDS + PHASE6_ALL_REPORT_IDS + PHASE7_OPERATIONS_REPORT_IDS
+    val PHASE8_ANALYTICS_REPORT_IDS: Set<String> = setOf(
+        "RPT-02-SALES-SUMMARY",
+        "RPT-03-CUSTOMER-WISE-SALES",
+        "RPT-04-PRODUCT-WISE-SALES",
+        "RPT-12-IMPORT-PROFITABILITY",
+        "RPT-37-DAILY-SNAPSHOT",
+        "RPT-37-RANGE-SNAPSHOT",
+        "RPT-38-MONTHLY-PERFORMANCE",
+        "RPT-39-SALES-VS-PURCHASE",
+        "RPT-40-CASH-FLOW-SUMMARY",
+        "RPT-41-TOP-SELLING-PRODUCTS",
+        "RPT-42-TOP-CUSTOMERS",
+        "RPT-45-AI-STOCK-FORECAST"
+    )
+
+    private val COMPARISON_ANALYTICS_IDS: Set<String> = setOf(
+        "RPT-37-DAILY-SNAPSHOT",
+        "RPT-37-RANGE-SNAPSHOT",
+        "RPT-38-MONTHLY-PERFORMANCE",
+        "RPT-39-SALES-VS-PURCHASE",
+        "RPT-40-CASH-FLOW-SUMMARY"
+    )
+
+    val MIGRATED_REPORT_IDS: Set<String> =
+        PHASE5_ALL_REPORT_IDS + PHASE6_ALL_REPORT_IDS + PHASE7_OPERATIONS_REPORT_IDS + PHASE8_ANALYTICS_REPORT_IDS
 
     fun supportsPhase5(reportId: String): Boolean = reportId in PHASE5_ALL_REPORT_IDS
 
@@ -111,6 +143,7 @@ object UdreCentralizedReportAdapter {
             in PHASE6_COMMERCIAL_REPORT_IDS -> UdreDocumentFamily.COMMERCIAL_A
             in PHASE6_VOUCHER_REPORT_IDS -> UdreDocumentFamily.RECEIPT_VOUCHER_E
             in PHASE7_OPERATIONS_REPORT_IDS -> UdreDocumentFamily.OPERATIONS_D
+            in PHASE8_ANALYTICS_REPORT_IDS -> UdreDocumentFamily.ANALYTICS_C
             else -> UdreDocumentFamily.FINANCIAL_REPORT_F
         }
         val tokens = UdreDesignSystem.resolve(
@@ -126,10 +159,14 @@ object UdreCentralizedReportAdapter {
         val branding = brandingOverride ?: UdreBrandingResolver.resolve(context, businessProfile, appearance, loadBitmaps = context != null)
 
         val kpiCards = report.kpiBadges.mapIndexed { idx, badge ->
-            val pair = when (idx % 4) {
-                0 -> sem.creditBlue
-                1 -> sem.positiveGreen
-                2 -> sem.warningAmber
+            val parsedVal = parseSignedNumeric(badge.value)
+            val lblCheck = "${badge.labelEn} ${badge.labelBn.orEmpty()}"
+            val pair = when {
+                parsedVal != null && parsedVal < 0.0 -> sem.dangerRed
+                lblCheck.contains("Dead", ignoreCase = true) || lblCheck.contains("অচল") || lblCheck.contains("Loss", ignoreCase = true) -> sem.warningAmber
+                idx % 4 == 0 -> sem.creditBlue
+                idx % 4 == 1 -> sem.positiveGreen
+                idx % 4 == 2 -> sem.warningAmber
                 else -> sem.neutralTheme
             }
             UdreKpiCardItem(
@@ -152,8 +189,8 @@ object UdreCentralizedReportAdapter {
                     title = title,
                     alignment = if (col.isRightAligned) UdreHorizontalAlignment.END else UdreHorizontalAlignment.START,
                     isNumeric = col.isRightAligned,
-                    minWidthPt = (col.widthWeight * 42f).coerceIn(36f, 130f),
-                    weight = col.widthWeight.coerceAtLeast(0.35f),
+                    minWidthPt = (col.widthWeight * 50f).coerceIn(48f, 130f),
+                    weight = col.widthWeight.coerceAtLeast(0.4f),
                     canWrap = !col.isRightAligned
                 )
             }
@@ -196,6 +233,65 @@ object UdreCentralizedReportAdapter {
 
         val notes = report.additionalNotes?.trim()?.takeIf { it.isNotEmpty() }?.let { listOf(it) } ?: emptyList()
 
+        if (family == UdreDocumentFamily.ANALYTICS_C) {
+            val analyticsSections = sections.map { sec ->
+                AnalyticsTableSection(
+                    id = sec.id,
+                    titleBn = sec.titleBn,
+                    titleEn = sec.titleEn,
+                    columns = sec.columns,
+                    rows = sec.rows
+                )
+            }
+            val charts = extractAnalyticsCharts(report, tokens)
+            val highlightCard = report.kpiBadges.lastOrNull()?.let { badge ->
+                val parsed = parseSignedNumeric(badge.value)
+                val lblCheck = "${badge.labelEn} ${badge.labelBn.orEmpty()}"
+                val isWarningMetric = lblCheck.contains("Dead", ignoreCase = true) ||
+                    lblCheck.contains("অচল") ||
+                    lblCheck.contains("Purchase", ignoreCase = true) ||
+                    lblCheck.contains("Expense", ignoreCase = true) ||
+                    lblCheck.contains("Due", ignoreCase = true) ||
+                    lblCheck.contains("বকেয়া")
+                val pair = when {
+                    parsed != null && parsed < 0.0 -> sem.dangerRed
+                    isWarningMetric -> sem.warningAmber
+                    parsed != null && parsed > 0.0 -> sem.positiveGreen
+                    else -> sem.creditBlue
+                }
+                OutstandingBalanceData(
+                    titleBn = badge.labelBn?.takeIf { it.isNotBlank() } ?: badge.labelEn,
+                    titleEn = badge.labelEn,
+                    amountText = badge.value,
+                    subtitle = report.dateRangeText ?: report.category,
+                    semanticPair = pair
+                )
+            }
+            val analyticsInput = BusinessAnalyticsInput(
+                titleBn = report.titleBn.ifBlank { report.titleEn },
+                titleEn = report.titleEn.ifBlank { report.titleBn },
+                documentNumber = report.reportId,
+                subtitle = report.category.takeIf { it.isNotBlank() },
+                startDateMs = null,
+                endDateMs = null,
+                filterTags = filterTags,
+                kpiCards = kpiCards,
+                charts = charts,
+                tableSections = analyticsSections,
+                highlightCard = highlightCard,
+                notes = notes,
+                signatureSlots = emptyList(),
+                generatedAtMs = generatedAtMs,
+                footerLeftCaption = "ADVANCE ERP • ${report.reportId}"
+            )
+            return TemplateCBusinessAnalytics.buildLayoutRequest(
+                context = context,
+                branding = branding,
+                input = analyticsInput,
+                tokens = tokens
+            )
+        }
+
         val input = FinancialReportInput(
             titleBn = report.titleBn.ifBlank { report.titleEn },
             titleEn = report.titleEn.ifBlank { report.titleBn },
@@ -219,6 +315,137 @@ object UdreCentralizedReportAdapter {
             input = input,
             tokens = tokens
         )
+    }
+
+    /**
+     * Real-data-only chart extractor for Phase 8 Template C Analytics & Dashboard reports.
+     * Parses actual row metrics directly from `report.sections` (never fabricates placeholder numbers).
+     */
+    private fun extractAnalyticsCharts(
+        report: CentralizedPdfReport,
+        tokens: com.pocketdev.advance_erp.core.pdf.udre.UdreMasterTokens
+    ): List<UdreChartSpec> {
+        val primarySection = report.sections.firstOrNull { it.rows.isNotEmpty() && it.columns.size >= 2 } ?: return emptyList()
+        val isComparison = report.reportId in COMPARISON_ANALYTICS_IDS
+
+        // Prefer primary revenue/total/profit/capital right-aligned metric column (avoiding trailing "Due" column when "Total" exists)
+        val primaryKeywords = listOf("total", "revenue", "sales", "profit", "capital", "amount", "value")
+        val metricColIdx = primarySection.columns.indexOfFirst { col ->
+            col.isRightAligned && primaryKeywords.any { kw -> col.titleEn.contains(kw, ignoreCase = true) }
+        }.takeIf { it >= 1 }
+            ?: primarySection.columns.indexOfLast { it.isRightAligned }.takeIf { it >= 1 }
+            ?: primarySection.columns.lastIndex
+
+        // Pick label column: skip pure serial/rank column (# / 1 / 2) when column 1 is textual
+        val firstColTitle = primarySection.columns.first().titleEn.trim()
+        val labelColIdx = if (
+            primarySection.columns.size >= 3 &&
+            (firstColTitle == "#" || firstColTitle.equals("No", ignoreCase = true) || firstColTitle.equals("Rank", ignoreCase = true))
+        ) 1 else 0
+
+        if (isComparison) {
+            val points = mutableListOf<UdreChartDataPoint>()
+            for (row in primarySection.rows) {
+                val rawLabel = row.cells.getOrNull(labelColIdx)?.trim().orEmpty()
+                val rawVal = row.cells.getOrNull(metricColIdx)?.trim().orEmpty()
+                if (rawLabel.isBlank() || rawVal.isBlank()) continue
+                // Skip non-monetary ratio rows (e.g. "0.29 : 1.00") from currency comparison bars
+                if (rawVal.contains(":") || rawLabel.contains("Ratio", ignoreCase = true) || rawLabel.contains("অনুপাত")) continue
+                // Stop before historical closing balances sub-header in Daily/Range snapshot so flow metrics stay crisp
+                if (rawLabel.startsWith("  •") || rawLabel.contains("HISTORICAL CLOSING", ignoreCase = true)) break
+                val parsed = parseSignedNumeric(rawVal) ?: continue
+                if (parsed == 0.0) continue
+                val cleanLabel = cleanBilingualChartLabel(rawLabel, report.isBangla)
+                val color = when {
+                    parsed < 0.0 -> tokens.theme.semantic.dangerRed.foreground
+                    rawLabel.contains("Profit", ignoreCase = true) || rawLabel.contains("লাভ") -> tokens.theme.semantic.positiveGreen.foreground
+                    rawLabel.contains("Sales", ignoreCase = true) || rawLabel.contains("Revenue", ignoreCase = true) -> tokens.theme.primary
+                    rawLabel.contains("Purchase", ignoreCase = true) || rawLabel.contains("Procurement", ignoreCase = true) -> tokens.theme.semantic.warningAmber.foreground
+                    rawLabel.contains("Expense", ignoreCase = true) || rawLabel.contains("Payment", ignoreCase = true) || rawLabel.contains("Outflow", ignoreCase = true) -> tokens.theme.semantic.dangerRed.foreground
+                    else -> null
+                }
+                points += UdreChartDataPoint(
+                    label = cleanLabel,
+                    numericValue = parsed,
+                    formattedValue = rawVal,
+                    colorOverrideArgb = color
+                )
+                if (points.size >= 7) break
+            }
+            if (points.size < 2) return emptyList()
+            return listOf(
+                UdreChartSpec(
+                    titleBn = "মূল আর্থিক প্রবাহ ও মুনাফা তুলনা",
+                    titleEn = "Key Financial Flow & Profit Comparison",
+                    type = UdreChartType.COMPARISON_PAIR,
+                    points = points
+                )
+            )
+        } else {
+            val candidatePoints = primarySection.rows
+                .filterNot { it.isSummary }
+                .mapNotNull { row ->
+                    val rawLabel = row.cells.getOrNull(labelColIdx)?.trim().orEmpty()
+                    val rawVal = row.cells.getOrNull(metricColIdx)?.trim().orEmpty()
+                    if (rawLabel.isBlank() || rawVal.isBlank()) return@mapNotNull null
+                    val parsed = parseSignedNumeric(rawVal) ?: return@mapNotNull null
+                    if (parsed == 0.0) return@mapNotNull null
+                    UdreChartDataPoint(
+                        label = cleanBilingualChartLabel(rawLabel, report.isBangla),
+                        numericValue = parsed,
+                        formattedValue = rawVal
+                    )
+                }
+                .sortedByDescending { abs(it.numericValue) }
+                .take(6)
+
+            if (candidatePoints.isEmpty()) return emptyList()
+            return listOf(
+                UdreChartSpec(
+                    titleBn = "শীর্ষ বিশ্লেষণ সূচক",
+                    titleEn = "Top Analytics Breakdown",
+                    type = UdreChartType.HORIZONTAL_BAR,
+                    points = candidatePoints
+                )
+            )
+        }
+    }
+
+    private fun cleanBilingualChartLabel(raw: String, isBangla: Boolean): String {
+        val trimmed = raw.trim().removePrefix("•").trim()
+        val parts = trimmed.split(" / ")
+        return if (parts.size == 2) {
+            if (isBangla) parts[1].trim() else parts[0].trim()
+        } else {
+            trimmed
+        }
+    }
+
+    internal fun parseSignedNumeric(raw: String): Double? {
+        if (raw.isBlank()) return null
+        val normalized = buildString(raw.length) {
+            for (ch in raw) {
+                append(
+                    when (ch) {
+                        '০' -> '0'
+                        '১' -> '1'
+                        '২' -> '2'
+                        '৩' -> '3'
+                        '৪' -> '4'
+                        '৫' -> '5'
+                        '৬' -> '6'
+                        '৭' -> '7'
+                        '৮' -> '8'
+                        '৯' -> '9'
+                        else -> ch
+                    }
+                )
+            }
+        }
+        val isNegative = normalized.contains("-") || (normalized.trim().startsWith("(") && normalized.trim().endsWith(")"))
+        val match = Regex("""\d[\d,]*(?:\.\d+)?""").find(normalized) ?: return null
+        val value = match.value.replace(",", "").toDoubleOrNull() ?: return null
+        return if (isNegative) -value else value
     }
 
     fun renderToFile(
